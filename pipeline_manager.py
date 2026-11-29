@@ -1,5 +1,5 @@
 # ==============================================================================
-# 🏮 사주박사: (ver 90.5) 신청접수 ~ AI 감명 ~ 솔라피 가동
+# 🏮 사주박사: (ver 90.6) 신청접수 ~ AI 감명 ~ 솔라피 가동
 # ==============================================================================
 import streamlit as st
 import sqlite3
@@ -88,32 +88,23 @@ def get_supabase_client():
     return create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
 
 def _add_page_numbers(pdf_bytes, skip_cover=True, align="center", bottom_mm=7.5):
-    """PDF 각 페이지 하단에 '현재쪽 / 전체쪽'을 찍습니다. (align: 'center' 또는 'right')"""
-    import io
-    from pypdf import PdfReader, PdfWriter
-    from reportlab.pdfgen import canvas
-    reader = PdfReader(io.BytesIO(pdf_bytes))
-    total = len(reader.pages)
-    writer = PdfWriter()
-    for i, page in enumerate(reader.pages, start=1):
-        if not (skip_cover and i == 1):
-            w, h = float(page.mediabox.width), float(page.mediabox.height)
-            buf = io.BytesIO()
-            c = canvas.Canvas(buf, pagesize=(w, h))
-            c.setFont("Helvetica", 9)
-            c.setFillGray(0.35)
-            y = bottom_mm * 72 / 25.4
-            if align == "right":
-                c.drawRightString(w - 14 * 72 / 25.4, y, f"- {i}/{total} -")
-            else:
-                c.drawCentredString(w / 2, y, f"- {i}/{total} -")
-            c.save()
-            buf.seek(0)
-            page.merge_page(PdfReader(buf).pages[0])
-        writer.add_page(page)
-    out = io.BytesIO()
-    writer.write(out)
-    return out.getvalue()
+    """PDF 각 페이지 하단에 '- 현재쪽/전체쪽 -'을 찍습니다. (PyMuPDF 사용: pypdf 버전이 바뀌어도 안전)"""
+    import pymupdf
+    doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
+    total = len(doc)
+    for i, page in enumerate(doc, start=1):
+        if skip_cover and i == 1:
+            continue
+        w, h = page.rect.width, page.rect.height
+        txt = f"- {i}/{total} -"
+        fs = 9
+        tw = pymupdf.get_text_length(txt, fontname="helv", fontsize=fs)
+        y = h - bottom_mm * 72 / 25.4
+        x = (w - 14 * 72 / 25.4 - tw) if align == "right" else (w - tw) / 2
+        page.insert_text((x, y), txt, fontname="helv", fontsize=fs, color=(0.35, 0.35, 0.35))
+    out = doc.tobytes(garbage=3, deflate=True)
+    doc.close()
+    return out
 
 @st.cache_resource
 def _ensure_chromium_installed():
