@@ -138,6 +138,78 @@ def _path(pts, ymin, ymax):
     return d
 
 
+def _yong_oh(engine, ds, gans, jjis):
+    """이 사주의 용신 오행(한글) 목록 — 계산이 안 되면 빈 목록(그림은 그대로 나옵니다)"""
+    try:
+        cnt = {k: 0 for k in "목화토금수"}
+        for c in list(gans) + list(jjis):
+            o = engine.get_color(c)
+            if o in cnt:
+                cnt[o] += 1
+        el = engine.get_yongshin_elements(engine.get_yongshin_analysis(cnt, jjis[2], ds, jjis[1], gans=gans, jjis=jjis))
+        return [x for x in (el.get("용신"), el.get("겸용")) if x]
+    except Exception:
+        return []
+
+
+def _band(xs, vg, va, Y):
+    """용신 선과 평균선 사이 칠하기: 위 = 초록(도움), 아래 = 분홍(부족), 차이가 50 이상이면 진하게"""
+    d = {}
+
+    def poly(p, gap):
+        k = (gap > 0, abs(gap) >= 50)
+        d[k] = d.get(k, "") + "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in p) + "Z "
+
+    for i in range(len(xs) - 1):
+        d0, d1 = vg[i] - va[i], vg[i + 1] - va[i + 1]
+        a0, a1 = (xs[i], Y(vg[i])), (xs[i + 1], Y(vg[i + 1]))
+        b0, b1 = (xs[i], Y(va[i])), (xs[i + 1], Y(va[i + 1]))
+        if d0 * d1 < 0:
+            t = d0 / (d0 - d1)
+            c = (xs[i] + t * (xs[i + 1] - xs[i]), Y(va[i] + t * (va[i + 1] - va[i])))
+            poly([a0, b0, c], d0 / 2)
+            poly([c, a1, b1], d1 / 2)
+        else:
+            poly([a0, a1, b1, b0], (d0 + d1) / 2)
+    return [f"<path d='{v}' fill='{'#43A047' if up else '#E91E63'}' fill-opacity='{(0.38 if up else 0.34) if strong else (0.2 if up else 0.16)}'/>"
+            for (up, strong), v in d.items()]
+
+YONG_LEVELS = ((50, "필요한 기운이 아주 풍성하게 들어오는 시기"), (20, "도움이 되는 기운이 잘 들어오는 시기"),
+               (-20, "고르고 안정된 흐름의 시기"), (-50, "도움이 되는 기운이 조금 적은 시기"),
+               (None, "필요한 기운이 많이 적어 보완이 필요한 시기"))
+
+
+def yong_stage_text(engine, ds, gans, jjis, by, daewun_list):
+    """나이대(10~60대)별로 용신 기운이 평균 대비 얼마나 들어오는지를 순화한 말로 돌려줍니다 (풀이용 팩트, 계산이 안 되면 빈 글)"""
+    try:
+        ys = _yong_oh(engine, ds, gans, jjis)
+        els = _group_elements(engine, ds)
+        grp = [g for g in GROUPS if els[g] in ys]
+        if not grp:
+            return ""
+        data = compute_series(engine, ds, gans, jjis, by, daewun_list, by + 9, by + 68)[0]
+        out = []
+        for a in range(10, 70, 10):
+            gaps = [sum(data[by + k][g] - sum(data[by + k].values()) / 5.0 for g in grp) / len(grp) for k in range(a - 1, a + 9)]
+            gap = sum(gaps) / len(gaps)
+            out.append(f"{a}대 " + next(t for lim, t in YONG_LEVELS if lim is None or gap >= lim))
+        return "; ".join(out)
+    except Exception:
+        return ""
+
+
+def _legend(els, COL, ys):
+    """그림 위 범례 (용신 오행에는 ⭐, 칠 설명 한 줄)"""
+    h = "".join(
+        f"<span style='margin:0 8px; white-space:nowrap; font-size:13px; font-weight:700; color:{COL[g] if els[g] != '토' else '#B07800'};'>"
+        f"<span style='display:inline-block; width:10px; height:10px; background:{COL[g]}; margin-right:4px;'></span>"
+        f"{'⭐' if els[g] in ys else ''}{EL_HANJA.get(els[g], '')} {g}</span>"
+        for g in GROUPS)
+    if ys:
+        h += "<div style='font-size:11px; color:#666; margin-top:3px;'>⭐ 용신 · 초록 칠 = 용신 기운이 평균보다 센 시기(진할수록 풍성) · 분홍 칠 = 평균보다 약한 시기(진할수록 부족)</div>"
+    return h
+
+
 def build_flow_html(engine, ds, gans, jjis, birth_year, daewun_list, curr_year,
                     title="[ 십성의 흐름 ]", max_age=100, mode="life", width=760, focus=None, sub=None, contra=None, height=430):
     """대운표 아래에 붙일 HTML(SVG 포함). 문제가 생기면 빈 문자열을 돌려줘서 화면이 깨지지 않게 합니다."""
@@ -182,6 +254,10 @@ def build_flow_html(engine, ds, gans, jjis, birth_year, daewun_list, curr_year,
             s.append(f"<text x='{L - 6}' y='{yy + 4:.1f}' font-size='11' fill='#6b6458' text-anchor='end'>{gv}</text>")
         # 평균 곡선: 그 해 다섯 기운의 평균 (사주+대운+세운에 따라 굴곡)
         _avg = [sum(sm[g][i] for g in GROUPS) / 5.0 for i in range(idx0, idx1 + 1)]
+        _ys = _yong_oh(engine, ds, gans, jjis)
+        for g in GROUPS:
+            if els[g] in _ys:
+                s += _band([X(ys[i]) for i in range(idx0, idx1 + 1)], sm[g][idx0:idx1 + 1], _avg, Y)
         _apts = [(X(ys[idx0 + k]), Y(_avg[k])) for k in range(len(_avg))]
         s.append(f"<path d='{_path(_apts, T, T + ph)}' fill='none' stroke='#7B1FA2' stroke-width='2.2' stroke-dasharray='5,4' stroke-linecap='round'/>")
         # 대운 경계
@@ -235,10 +311,7 @@ def build_flow_html(engine, ds, gans, jjis, birth_year, daewun_list, curr_year,
                 s.append(f"<text x='{mid:.1f}' y='{T + ph + 90}' font-size='9' fill='#999' text-anchor='middle'>{st_y}~{en_y}년</text>")
         s.append("</svg>")
 
-        legend = "".join(
-            f"<span style='margin:0 8px; white-space:nowrap; font-size:13px; font-weight:700; color:{COL[g] if els[g] != "토" else "#B07800"};'>"
-            f"<span style='display:inline-block; width:10px; height:10px; background:{COL[g]}; margin-right:4px;'></span>{EL_HANJA.get(els[g], '')} {g}</span>"
-            for g in GROUPS)
+        legend = _legend(els, COL, _ys)
         if contra:
             legend += "<span style='margin:0 8px; white-space:nowrap; font-size:12px; color:#555;'>┅ 점선 = 방해가 되는 기운</span>"
 
@@ -340,10 +413,7 @@ def build_flow_month_html(engine, ds, gans, jjis, birth_year, daewun_list, curr_
             s.append(f"<text x='{X(i):.1f}' y='{T + ph + 17}' font-size='{12 if cur else 10.5}' font-weight='{900 if cur else 600}' fill='{'#8a6a00' if cur else '#444'}' text-anchor='middle'>{m}월</text>")
             s.append(f"<text x='{X(i):.1f}' y='{T + ph + 33}' font-size='{11 if cur else 9.5}' font-weight='{800 if cur else 500}' fill='{'#3E2723' if cur else '#8a7a5a'}' text-anchor='middle'>{mg}{mj}</text>")
         s.append("</svg>")
-        legend = "".join(
-            f"<span style='margin:0 8px; white-space:nowrap; font-size:13px; font-weight:700; color:{COL[g] if els[g] != '토' else '#B07800'};'>"
-            f"<span style='display:inline-block; width:10px; height:10px; background:{COL[g]}; margin-right:4px;'></span>{EL_HANJA.get(els[g], '')} {g}</span>"
-            for g in GROUPS)
+        legend = _legend(els, COL, _ys)
         cv = months[curr_month - 1][3]
         cur_vals = (f"<div style='text-align:center; font-size:13px; color:#3E2723; margin-top:4px;'><b>{curr_year}년 {curr_month}월</b> &nbsp; "
                     + " &nbsp; ".join(f"<span style='color:{COL[g] if els[g] != '토' else '#B07800'}; font-weight:700;'>{g} {int(round(cv[g])):+d}</span>" for g in GROUPS) + "</div>")
@@ -426,10 +496,7 @@ def build_flow_dev_year_html(engine, ds, gans, jjis, birth_year, daewun_list, cu
         s.append(f"<text x='{mid:.1f}' y='{T + ph + 77}' font-size='9' fill='#999' text-anchor='middle'>{y0 - by + 1}~{y1 - by + 1}세</text>")
         s.append(f"<text x='{mid:.1f}' y='{T + ph + 90}' font-size='9' fill='#999' text-anchor='middle'>{y0}~{y1}년</text>")
         s.append("</svg>")
-        legend = "".join(
-            f"<span style='margin:0 8px; white-space:nowrap; font-size:13px; font-weight:700; color:{COL[g] if els[g] != '토' else '#B07800'};'>"
-            f"<span style='display:inline-block; width:10px; height:10px; background:{COL[g]}; margin-right:4px;'></span>{EL_HANJA.get(els[g], '')} {g}</span>"
-            for g in GROUPS)
+        legend = _legend(els, COL, _ys)
         cv = dev[curr_year]
         cur_vals = (f"<div style='text-align:center; font-size:13px; color:#3E2723; margin-top:4px;'><b>{curr_year}년 · {curr_year - by + 1}세</b> &nbsp; "
                     + " &nbsp; ".join(f"<span style='color:{COL[g] if els[g] != '토' else '#B07800'}; font-weight:700;'>{g} {int(round(cv[g])):+d}</span>" for g in GROUPS) + "</div>")
@@ -499,6 +566,10 @@ def build_flow_month_html(engine, ds, gans, jjis, birth_year, daewun_list, curr_
             s.append(f"<line x1='{L}' x2='{L + pw}' y1='{yy:.1f}' y2='{yy:.1f}' stroke='#ececec' stroke-width='1'/>")
             s.append(f"<text x='{L - 6}' y='{yy + 4:.1f}' font-size='11' fill='#6b6458' text-anchor='end'>{gv}</text>")
         _avg = [sum(sm[g][i] for g in GROUPS) / 5.0 for i in range(12)]
+        _ys = _yong_oh(engine, ds, gans, jjis)
+        for g in GROUPS:
+            if els[g] in _ys:
+                s += _band([X(i) for i in range(12)], sm[g], _avg, Y)
         s.append(f"<path d='{_path([(X(i), Y(_avg[i])) for i in range(12)], T, T + ph)}' fill='none' stroke='#7B1FA2' stroke-width='2.2' stroke-dasharray='5,4' stroke-linecap='round'/>")
         for g in GROUPS:
             pts = [(X(i), Y(sm[g][i])) for i in range(12)]
@@ -511,10 +582,7 @@ def build_flow_month_html(engine, ds, gans, jjis, birth_year, daewun_list, curr_
             s.append(f"<text x='{X(i):.1f}' y='{T + ph + 30}' font-size='{11 if cur else 9.5}' font-weight='{800 if cur else 500}' fill='{'#8a6a00' if cur else '#888'}' text-anchor='middle'>{_hk.get(mg, mg)}{_hk.get(mj, mj)}</text>")
         s.append("</svg>")
 
-        legend = "".join(
-            f"<span style='margin:0 8px; white-space:nowrap; font-size:13px; font-weight:700; color:{COL[g] if els[g] != '토' else '#B07800'};'>"
-            f"<span style='display:inline-block; width:10px; height:10px; background:{COL[g]}; margin-right:4px;'></span>{EL_HANJA.get(els[g], '')} {g}</span>"
-            for g in GROUPS)
+        legend = _legend(els, COL, _ys)
         cm = months[min(max(curr_month, 1), 12) - 1][3]
         cur_vals = (f"<div style='text-align:center; font-size:13px; color:#3E2723; margin-top:4px;'>"
                     f"<b>{curr_year}년 {curr_month}월</b> &nbsp; "
@@ -591,6 +659,10 @@ def build_flow_week_html(engine, ds, gans, jjis, birth_year, daewun_list, target
             s.append(f"<line x1='{L}' x2='{L + pw}' y1='{yy:.1f}' y2='{yy:.1f}' stroke='#ececec' stroke-width='1'/>")
             s.append(f"<text x='{L - 6}' y='{yy + 4:.1f}' font-size='11' fill='#6b6458' text-anchor='end'>{gv}</text>")
         _avg = [sum(sm[g][i] for g in GROUPS) / 5.0 for i in range(7)]
+        _ys = _yong_oh(engine, ds, gans, jjis)
+        for g in GROUPS:
+            if els[g] in _ys:
+                s += _band([X(i) for i in range(7)], sm[g], _avg, Y)
         s.append(f"<path d='{_path([(X(i), Y(_avg[i])) for i in range(7)], T, T + ph)}' fill='none' stroke='#7B1FA2' stroke-width='2.2' stroke-dasharray='5,4' stroke-linecap='round'/>")
         for g in GROUPS:
             pts = [(X(i), Y(sm[g][i])) for i in range(7)]
@@ -604,10 +676,7 @@ def build_flow_week_html(engine, ds, gans, jjis, birth_year, daewun_list, target
             s.append(f"<text x='{X(i):.1f}' y='{T + ph + 43}' font-size='{11 if is_t else 9.5}' font-weight='{800 if is_t else 500}' fill='{fc}' text-anchor='middle'>{_hk.get(ig, ig or '')}{_hk.get(ij, ij or '')}</text>")
         s.append("</svg>")
 
-        legend = "".join(
-            f"<span style='margin:0 8px; white-space:nowrap; font-size:13px; font-weight:700; color:{COL[g] if els[g] != '토' else '#B07800'};'>"
-            f"<span style='display:inline-block; width:10px; height:10px; background:{COL[g]}; margin-right:4px;'></span>{EL_HANJA.get(els[g], '')} {g}</span>"
-            for g in GROUPS)
+        legend = _legend(els, COL, _ys)
         ti = next((k for k, x in enumerate(days) if x[4]), 0)
         cv = days[ti][3]
         cur_vals = (f"<div style='text-align:center; font-size:13px; color:#3E2723; margin-top:4px;'>"
@@ -615,7 +684,7 @@ def build_flow_week_html(engine, ds, gans, jjis, birth_year, daewun_list, target
                     + " &nbsp; ".join(f"<span style='color:{COL[g] if els[g] != '토' else '#B07800'}; font-weight:700;'>{g} {int(round(cv[g]))}</span>" for g in GROUPS)
                     + "</div>")
         note = ("<div style='text-align:center; font-size:11px; color:#888; margin-top:3px;'>"
-                "※ 점수 = 사주 + 큰 흐름 + 올해·이달 흐름 + 그날의 기운 · 점선(100) = 다섯 기운의 평균 점수</div>")
+                "※ 점수 = 사주 + 큰 흐름 + 올해·이달 흐름 + 그날의 기운 · 보라색 점선 = 다섯 기운의 평균 점수</div>")
         return (f"<div style='margin-top:12px; margin-bottom:10px; font-size:18px; font-weight:900; color:#1A237E;'>{title}</div>"
                 f"<div style='width:{W}px; max-width:100%; margin:0 auto 8px auto; border:2px solid #3E2723; background:white; padding:8px 6px 6px 6px; box-sizing:border-box; page-break-inside:avoid;'>"
                 f"<div style='text-align:center; margin-bottom:4px;'>{legend}</div>{''.join(s)}{cur_vals}{note}</div>")
@@ -642,9 +711,9 @@ def build_flow_couple_html(engine, m, f, curr_year, height=300):
 # ============================================================
 _NOTE_FIX = (
     ("※ 점수 = 타고난 사주 + 10년마다 바뀌는 큰 흐름 + 해마다의 흐름을 합친 값입니다. 점선 100 = 기준선",
-     "※ 점수 = 타고난 사주 + 큰 흐름 + 해마다의 흐름 · 점선(100) = 다섯 기운의 평균 점수"),
+     "※ 점수 = 타고난 사주 + 큰 흐름 + 해마다의 흐름 · 보라색 점선 = 다섯 기운의 평균 점수"),
     ("※ 앞의 큰 그림과 같은 눈금입니다. 점수 = 타고난 사주 + 큰 흐름 + 올해의 흐름 + 달마다 들어오는 기운. 점선 100 = 기준선",
-     "※ 점수 = 사주 + 큰 흐름 + 올해 흐름 + 달의 기운 · 점선(100) = 다섯 기운의 평균 점수"),
+     "※ 점수 = 사주 + 큰 흐름 + 올해 흐름 + 달의 기운 · 보라색 점선 = 다섯 기운의 평균 점수"),
 )
 
 
@@ -655,8 +724,6 @@ def _finish(fn):
             return h
         for _o, _n in _NOTE_FIX:
             h = h.replace(_o, _n)
-        h = h.replace("점선(100) = 다섯 기운의 평균 점수", "보라색 점선 = 그 시기 다섯 기운의 평균")
-        h = h.replace("점선(100) = 다섯 기운의 평균 점수", "점선(100) = 타고난 사주만 볼 때의 다섯 기운 평균(기준선)")
         return "<div style='break-inside:avoid; page-break-inside:avoid;'>" + h + "</div>"
     _w.__name__ = fn.__name__
     return _w
