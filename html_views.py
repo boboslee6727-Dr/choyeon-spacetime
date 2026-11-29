@@ -656,9 +656,10 @@ def get_gunghap_three_page_report(male_saju_html, m_ess, female_saju_html, f_ess
  
 def get_delivery_summary_box(best_days):
     """출산 길일 한눈에 보기 요약 상자 (순위당 2줄: 1줄=출산일·점수·시간·가임기간, 2줄=사주팔자·상위%·낮 시주·최적일)"""
-    def _t(s):
-        # '07:30~09:29 (진)시' → 시간대와 (진)시를 두 줄로 나눔
-        return str(s).replace(" ~ ", "~").replace(" (", "<br>(", 1)
+    def _t(s, ji=None):
+        # '11:30 ~ 13:29 (오)시' → 윗줄 '11:30~13:29'(줄바꿈 없이), 아랫줄 '午시' (괄호 없이)
+        hm = str(s).replace(" ~ ", "~").split(" (")[0]
+        return f"<span style='white-space:nowrap;'>{hm}</span>" + (f"<br>{ji}<span>시</span>" if ji else "")
 
     def _span(a, b):
         try:
@@ -683,9 +684,9 @@ def get_delivery_summary_box(best_days):
     for idx, d in enumerate(best_days or []):
         dt = d.get('delivery_dt')
         date_txt = f"{dt.year}.{dt.month:02d}.{dt.day:02d}({d.get('weekday_kr', '')})" if dt else str(d.get('date', ''))
-        t_any = _t(d.get('best_any_time', {}).get('time_str', d['best_time']['time_str']))
+        t_any = _t(d.get('best_any_time', {}).get('time_str', d['best_time']['time_str']), d.get('best_any_time', {}).get('ji', d['best_time'].get('ji')))
         day_t = d.get('best_day_time', {})
-        t_day = _t(day_t.get('time_str', d['best_time']['time_str']))
+        t_day = _t(day_t.get('time_str', d['best_time']['time_str']), day_t.get('ji', d['best_time'].get('ji')))
         if d.get('cs_closed'):
             t_day = f"<span style='{small}'>수술 불가<br>(휴진일)</span>"
         conc1 = conc2 = ""
@@ -705,9 +706,9 @@ def get_delivery_summary_box(best_days):
     th = "style='background:#1A237E; color:#FFFFFF; font-weight:900; padding:5px 2px; text-align:center; white-space:nowrap;'"
     return f"""
     <div style="background-color:#F0F4F8; border:2px solid #1A237E; border-radius:10px; padding:12px 12px 10px 12px; margin-top:12px; margin-bottom:12px; font-family:'Nanum Myeongjo', serif;">
-        <div style="color:#1A237E; font-weight:900; font-size:15px; margin-bottom:8px;">📋 출산 길일 한눈에 보기 (최적 길일 로드맵)</div>
+        <div style="color:#1A237E; font-weight:900; font-size:15px; margin-bottom:8px;">📋 출산 길일 한눈에 보기 </div>
         <table style="width:100%; border-collapse:collapse; table-layout:fixed; font-size:12px; line-height:1.45; color:#2C3E50;">
-            <colgroup><col style="width:5%"><col style="width:11%"><col style="width:33%"><col style="width:19%"><col style="width:16%"><col style="width:16%"></colgroup>
+            <colgroup><col style="width:5%"><col style="width:10%"><col style="width:29%"><col style="width:19%"><col style="width:19%"><col style="width:18%"></colgroup>
             <tr><th {th}>순위</th><th {th}>점수</th><th {th}>출산일 / 사주팔자</th><th {th}>가임기간</th><th {th}>인공분만</th><th {th}>자연분만</th></tr>
             {rows}
         </table>
