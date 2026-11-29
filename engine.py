@@ -1,5 +1,5 @@
 # ==============================================================================
-# engine.py (ver 90.0 - 상품별 정리판)
+# engine.py (ver 90.1 - 상품별 정리판)
 # ==============================================================================
 import os
 import streamlit as st
@@ -2978,12 +2978,26 @@ def _special_apply(base, note, ds, mb):
            f"고객 글에는 {names} 같은 이름을 쓰지 말며 '{phrase}' 정도로 한 구절만 조심스럽게 쓸 것(단정 금지).]")
     return label + body + msg
 
+def _has_hidden_root(ds, jjis):
+    """일간의 뿌리: 지지 속 지장간(중기·정기)에 일간과 같은 오행(비겁) 또는 일간을 생하는 오행(인성)이 있으면 True"""
+    if not jjis:
+        return False
+    dm = get_color(ds)
+    ok = {dm, _oh_prev(dm)}
+    for j in jjis:
+        for st in JIJANGGAN.get(_to_hanja(j), [])[1:]:
+            if st != '-' and get_color(st) in ok:
+                return True
+    return False
+
 def get_yongshin_analysis(counts, mb, ds, db=None, gans=None, jjis=None):
     """억부·조후 용신 판정(_yongshin_analysis_core) 뒤에 종격 가능성·진용/가용 참고 문장(해당할 때만)을 덧붙입니다.
     gans=[시간,일간,월간,년간], jjis=[시지,일지,월지,년지]를 주면 진용/가용도 점검하고, 주지 않으면 예전과 똑같이 동작합니다."""
     mg = gans[2] if gans and len(gans) >= 3 else None
     base = _yongshin_analysis_core(counts, mb, ds, db, mg)
     note = get_hapwha_note(counts, mb, ds, gans, db) or get_jonggyeok_note(counts, mb, ds)
+    if note and note.startswith(" [종격") and any(k in note for k in ("종아격", "종재격", "종살격")) and _has_hidden_root(ds, jjis):
+        note = ""   # 종아·종재·종살격은 일간에 뿌리가 없을 때만 성립: 지장간에 비겁·인성이 있으면 종격으로 보지 않음
     if note:
         # 종격·일행격 가능성이 붙은 사주는 내격(억부) 기준의 보조 문장(실재 여부·합충·적합도)이 서로 어긋나므로 붙이지 않음
         return _special_apply(base, note, ds, mb)
@@ -7590,7 +7604,6 @@ def _daewun_flow_score(dw_list, chart=None, direction='순행', yong=None):
             bonus = min(0.2, 0.05 * (best_n - 1)) * (_REV_FLOW_FACTOR if reverse else 1.0)
     return round(min(1.0, total + bonus) * _W_DAEWUN, 2), steps
 
-
 def get_baby_daewun_info(chart, delivery_dt, hm, gender):
     """아기 완성 사주 chart=(년주, 월주, 일주, 시주)로 성별(gender='남성'/'여성')별 대운표 데이터를 만듭니다.
     반환: {'dir': '순행'/'역행', 'calc_d': 대운수, 'list': [대운 10개 정보]} (list 형식은 html_views.generate_daewun_layout 과 동일)"""
@@ -7690,10 +7703,18 @@ def get_delivery_facts_str(best_days, baby_gender='미정'):
             for g in _gs:
                 f_ = d['flow'][g]
                 lines.append(f"   └ {g} 대운 흐름 점수 {f_['score']}/{_W_DAEWUN}: " + "; ".join(f_['steps']))
+        if d.get('baby_daewun') and d.get('chart'):
+            import sys as _sys, flow_chart as _fc
+            _ch = d['chart']
+            for g in _gs:
+                _t = _fc.yong_stage_text(_sys.modules[__name__], _ch[2][0], [_ch[3][0], _ch[2][0], _ch[1][0], _ch[0][0]],
+                                         [_ch[3][1], _ch[2][1], _ch[1][1], _ch[0][1]], dt.year, d['baby_daewun'][g]['list'])
+                if _t:
+                    lines.append(f"   └ {g} 용신 흐름(나이대별): {_t}")
         if d.get('parent_dw'):
             lines.append("   └ 출산 시점 부모 대운: " + " / ".join(f"{w} {v['age']}세 (대운 {v['range']} {v['gz']})" for w, v in d['parent_dw'].items()))
         if d.get('baby_daewun'):
-            for g in ('남아', '여아'):
+            for g in _gs:
                 bd = d['baby_daewun'][g]
                 seq = ", ".join(f"{x['age_range']} {x['c_hanja']}{x['j_hanja']}({x['ss_gan']}/{x['ss_ji']}, {x['un_sung']})" for x in bd['list'][:8])
                 lines.append(f"   └ {g} 대운({bd['dir']}, 대운수 {bd['calc_d']}): {seq}")
