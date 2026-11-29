@@ -493,7 +493,8 @@ else:
         _is43 = str(u_product).startswith("4-3")
         if _is43: st.caption("👶 신생아 이름짓기: 이름은 신청인(부모님) 이름이고, 성별·생년월일·태어난 시간은 신생아 기준으로 넣어 주세요.")
         name = st.text_input("신청인 이름" if _is43 else "이름", value=st.session_state.get("u_n", ""), placeholder="심청이", key="u_n", on_change=stop_ai)
-        gender = st.selectbox("신생아 성별" if _is43 else "성별", ["여성", "남성"], key="u_g", on_change=sync_partner_gender)
+        _ug_opts = ["여성", "남성"]
+        gender = st.selectbox("신생아 성별" if _is43 else "성별", _ug_opts, index=_ug_opts.index(st.session_state.get("u_g_saved", "여성")), key="u_g", on_change=sync_partner_gender)
         st.session_state["u_g_saved"] = gender
         st.session_state["f_g_saved"] = "남성" if gender == "여성" else "여성"
         u_marital = st.selectbox("혼인여부", ["미혼", "기혼", "돌싱"], key="u_m_stat", on_change=stop_ai,
@@ -627,7 +628,8 @@ else:
 
             st.markdown("<div style='font-family: \"Nanum Gothic\", sans-serif; font-size: 16px; font-weight: 800; color: #111111; margin-top: 14px; margin-bottom: 8px;'>💕 상대방 기본 정보</div>", unsafe_allow_html=True)
             f_name = st.text_input("상대방 이름", value=st.session_state.get("f_n", ""), placeholder="홍길동", key="f_n", on_change=stop_ai)
-            f_gender = st.selectbox("상대방 성별", ["남성", "여성"], key="f_g", on_change=sync_user_gender)
+            _fg_opts = ["남성", "여성"]
+            f_gender = st.selectbox("상대방 성별", _fg_opts, index=_fg_opts.index(st.session_state.get("f_g_saved", "남성")), key="f_g", on_change=sync_user_gender)
             f_marital = st.selectbox("상대방 혼인여부", ["미혼", "기혼", "돌싱"], key="f_m_stat", on_change=stop_ai,
                                      format_func=lambda x: {"기혼": "기혼 (사실혼·별거 포함)", "돌싱": "돌싱 (이혼·사별)"}.get(x, x))
             f_cal = st.selectbox("상대방 달력", ["양력", "음력(평달)", "음력(윤달)"], key="f_c", on_change=stop_ai)
@@ -2394,6 +2396,10 @@ if st.session_state.get('app_running', False):
                 """순위별 '아기 완성 명식' 머리글 + 사주원국표 + 마스터바 (자연분만 추천 시각 기준)"""
                 if not di or 'chart' not in di:
                     return ""
+                def _ts(t):
+                    s = str(t.get('time_str', ''))
+                    j = t.get('ji', '')
+                    return (s.split(' (')[0] + f" {j}<span>시</span>") if j else 
                 y_p, m_p, d_p, h_p = di['chart']
                 gans = [h_p[0], d_p[0], m_p[0], y_p[0]]
                 jjis = [h_p[1], d_p[1], m_p[1], y_p[1]]
@@ -2409,7 +2415,7 @@ if st.session_state.get('app_running', False):
                 dt_ = di['delivery_dt']
                 _basis = {'제왕절개': '제왕절개 추천 시각 기준', '자연·유도분만': '자연·유도분만 희망 시각 기준'}.get(di.get('delivery_mode', '미정'), '자연분만 추천 시각 기준')
                 head = (f"<div style='text-align:center; margin:10px 0 12px 0; line-height:1.6;'>"
-                        f"<span style='font-size:17px; font-weight:900; color:#1A237E;'>👶 아기 완성 명식 — {dt_.year}년 {dt_.month}월 {dt_.day}일({di['weekday_kr']}) {di['best_time']['time_str']}</span><br>"
+                        f"<span style='font-size:17px; font-weight:900; color:#1A237E;'>👶 아기 완성 명식 — {dt_.year}년 {dt_.month}월 {dt_.day}일({di['weekday_kr']}) {_ts(di['best_time'])}</span><br>"
                         f"<span style='font-size:13px; font-weight:bold; color:#555;'>(명리 종합점수 {di['score']}점 · {_basis})</span></div>")
                 _dw = '/'.join(f"{g}({di['baby_daewun'][g]['calc_d']},{di['baby_daewun'][g]['dir']})" for g in ('남아', '여아') if bg in ('미정', g))
                 bar = ("<div style='border:2px solid #3E2723; margin-top:12px; padding:8px; display:flex; flex-wrap:nowrap; justify-content:space-between; gap:0 6px; white-space:nowrap; "
@@ -2418,15 +2424,23 @@ if st.session_state.get('app_running', False):
                        f"<div>💥 오행: 木{cnt['목']} 火{cnt['화']} 土{cnt['토']} 金{cnt['금']} 水{cnt['수']}</div>"
                        f"<div>🌟 천을귀인: {guiin.replace(', ', '·')}</div>"
                        f"<div>🎯 공망: [일] {i_gong}</div></div>")
+                try:
+                    _ys_txt = engine.get_yongshin_analysis(cnt, m_p[1], d_p[0], d_p[1], gans=gans, jjis=jjis)
+                    _ys_full = html_views.get_master_bar(0, 0, 0, 0, 0, 0, "", "", "", "", "", yongshin_text=_ys_txt)
+                    _ys_i = _ys_full.find("<div style='border:2px solid #3E2723; margin-top:6px")
+                    if _ys_i >= 0:
+                        bar += _ys_full[_ys_i:]
+                except Exception:
+                    pass
                 note = ""
                 day_t = di.get('best_day_time', {})
                 any_t = di.get('best_any_time', {})
                 if di.get('delivery_mode') == '제왕절개':
                     if any_t and any_t.get('time_str') != di['best_time']['time_str']:
-                        note = (f"<div style='margin-top:8px; font-size:13px; font-weight:bold; color:#555;'>🌿 자연·유도분만 희망 시간대는 {any_t['time_str']}이며, 시주는 "
+                        note = (f"<div style='margin-top:8px; font-size:13px; font-weight:bold; color:#555;'>🌿 자연·유도분만 희망 시간대는 {_ts(any_t)}이며, 시주는 "
                                 f"<span style='color:#1A237E;'>{any_t['time_pillar']}</span>입니다. (태어나는 시각은 미리 정할 수 없어 참고용입니다)</div>")
                 elif day_t and day_t.get('time_str') != di['best_time']['time_str']:
-                    note = (f"<div style='margin-top:8px; font-size:13px; font-weight:bold; color:#555;'>🏥 제왕절개(수술 가능 시간) 추천 {day_t['time_str']}에는 시주만 "
+                    note = (f"<div style='margin-top:8px; font-size:13px; font-weight:bold; color:#555;'>🏥 제왕절개(수술 가능 시간) 추천 {_ts(day_t)}에는 시주만 "
                             f"<span style='color:#1A237E;'>{day_t['time_pillar']}</span>(으)로 바뀝니다.</div>")
                 return f"<div style='break-inside: avoid; page-break-inside: avoid;'>{head}{table}{bar}{note}</div>"
 
