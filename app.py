@@ -665,7 +665,7 @@ else:
                             pass
                         stop_ai()
 
-                    last_period_date = st.date_input("마지막 생리 시작일 (산모)", value=today_dt - dt_mod.timedelta(days=30), key="last_period_date", on_change=_sync_delivery_dates)
+                    last_period_date = st.date_input("마지막 생리 시작일 (산모)", value=today_dt, key="last_period_date", on_change=_sync_delivery_dates)
                     period_cycle = st.number_input("평균 생리 주기 (일, 산모)", 20, 45, value=30, key="period_cycle", on_change=_sync_delivery_dates)
                     try:
                         _auto_start = engine.get_earliest_delivery_start(last_period_date, period_cycle)
@@ -678,7 +678,7 @@ else:
                     delivery_mode = st.radio("분만 방식", ["미정", "제왕절개", "자연·유도분만"], key="delivery_mode", on_change=stop_ai, horizontal=True)
                     if delivery_mode == "제왕절개":
                         st.selectbox("수술 가능 시간 (병원 사정)", ["병원 진료시간에 맞춤 (평일 09:00~18:00 · 토 08:30~14:30 · 일 09:00~13:00 · 공휴일 휴진)", "24시간 가능 병원 (전 시간·공휴일 포함)"], key="csection_hours", on_change=stop_ai)
-                    st.caption("※ 탐색 시작·종료일은 마지막 생리 시작일과 주기에서 자동으로 채워집니다(가장 이른 출산 가능일부터 1년). 필요하면 직접 고치세요. 후보 출산일은 임신 39주~41주 사이(계획 분만 기준)에서 고릅니다.")
+                    st.caption("※ 탐색 시작일은 '이번 달에 임신한다면 가장 이른 출산 가능일(임신 39주)'이고, 종료일은 거기서 1년 뒤입니다. 마지막 생리 시작일과 주기를 바꾸면 자동으로 다시 계산되며, 직접 고쳐도 됩니다.")
 
             elif "5-2." in u_product:
                 st.markdown("---")
@@ -1245,7 +1245,7 @@ if st.session_state.get('app_running', False):
 
                 p_info_h = html_views.get_info_header("♀️" if f_gender_val=="여성" else "♂️", p_name_val, f_gender_val, st.session_state.get("f_m_stat","미혼"), p_age_val, p_sol_str_val, p_lun_str_val, p_time_val)
                 p_table_html = html_views.generate_saju_table_data(p_gans, p_jjis, p_ds, f_gender_val, engine)
-                p_master_bar_html = html_views.get_master_bar(p_calc_d, p_counts['목'], p_counts['화'], p_counts['토'], p_counts['금'], p_counts['수'], p_guiin_str, p_n_gong, p_i_gong, p_samjae_color, p_samjae)
+                p_master_bar_html = html_views.get_master_bar(p_calc_d, p_counts['목'], p_counts['화'], p_counts['토'], p_counts['금'], p_counts['수'], p_guiin_str, p_n_gong, p_i_gong, p_samjae_color, p_samjae, yongshin_text=engine.get_yongshin_analysis(p_counts, p_mb, p_ds, p_db, gans=p_gans, jjis=p_jjis))
             except Exception:
                 p_un_html = "<p style='text-align:center;'>상대방 대운 연산 중</p>"
 
@@ -1440,8 +1440,22 @@ if st.session_state.get('app_running', False):
         part_1_fact_gunghap = part_1_fact
 
         if is_2person:
-            u_full = str(info_h or "") + str(table_html or "") + str(master_bar_html or "") + str(un_html or "")
-            p_full = str(p_info_h or "") + str(p_table_html or "") + str(p_master_bar_html or "") + str(p_un_html or "")
+            _un_for_u, _un_for_p = un_html, p_un_html
+            if u_product.startswith("3-3"):
+                # 3-3은 부모 대운표 대신 십성운세 흐름 그림 (그림을 못 만들면 대운표가 그대로 나옴)
+                try:
+                    import flow_chart
+                    _tag_u, _tag_p = ("남명", "여명") if gender == "남성" else ("여명", "남명")
+                    _g_u = flow_chart.build_flow_html(engine, ds_hanja, gans, jjis, int(sol_y), daewun_data_list, curr_year,
+                                                      title=f"[ {_tag_u} · {name} 님의 십성운세 흐름 ]", height=300)
+                    _g_p = flow_chart.build_flow_html(engine, p_ds_hanja, p_gans, p_jjis, int(p_s_year), p_daewun_data_list, curr_year,
+                                                      title=f"[ {_tag_p} · {p_name_val} 님의 십성운세 흐름 ]", height=300)
+                    if _g_u: _un_for_u = _g_u
+                    if _g_p: _un_for_p = _g_p
+                except Exception as _fe8:
+                    st.warning(f"⚠️ [3-3 부모 십성운세 흐름] 그림을 만들지 못했습니다: {type(_fe8).__name__}: {_fe8}")
+            u_full = str(info_h or "") + str(table_html or "") + str(master_bar_html or "") + str(_un_for_u or "")
+            p_full = str(p_info_h or "") + str(p_table_html or "") + str(p_master_bar_html or "") + str(_un_for_p or "")
             
             male_block = u_full if gender == "남성" else p_full
             female_block = p_full if gender == "남성" else u_full
