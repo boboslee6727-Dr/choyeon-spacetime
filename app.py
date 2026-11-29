@@ -2598,6 +2598,7 @@ if st.session_state.get('app_running', False):
             clean_report_html = re.sub(r'재물 창고', '재물 곳간', clean_report_html)
             clean_report_html = re.sub(r'(?:창고|금고)', '곳간', clean_report_html)
             clean_report_html = re.sub(r'쌓아 둔 기운의 곳간', '쌓아 둔 기운의 곳간', clean_report_html)
+            clean_report_html = re.sub(r'곳간가', '곳간이', clean_report_html)
             clean_report_html = re.sub(r"'?나 자신'?\s*자신", '나 자신', clean_report_html)
             clean_report_html = re.sub(r"'시간'의 기운", '말년 자리의 기운', clean_report_html)
             clean_report_html = re.sub(r'(월운|일운|세운)의 천간 기운', r'\1의 기운', clean_report_html)
