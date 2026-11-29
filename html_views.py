@@ -67,7 +67,7 @@ def get_global_css():
     .top-header-cell td { background-color: #1A237E !important; color: #FFFFFF !important; font-weight: 900 !important; font-size: 16px !important; border: 1px solid #444 !important; }
     .header-cell-main, .header-cell-sub { background-color: #E8EAF6 !important; color: #000000 !important; font-weight: 900 !important; font-size: 14px !important; }
     /* 🌟 AI 통변 페이지 최상단 대제목(main-report-title) 전용 이중선 구분 */
-    .main-report-title { text-align: center !important; width: 100% !important; box-sizing: border-box !important; border-bottom: 4px double #1A237E !important; padding-bottom: 20px !important; margin: 10px 0 30px 0 !important; }
+    .main-report-title { text-align: center !important; width: 100% !important; box-sizing: border-box !important; border-bottom: 4px double #1A237E !important; padding-bottom: 10px !important; margin: 0 0 12px 0 !important; }
     /* 📄 감명서 페이지 기본 프레임 (A4 규격) */
     .report-page { width: 210mm; max-width: 100%; margin: 20px auto; background-color: #FFF !important; padding: 6mm 10mm; box-sizing: border-box; color: #000; }
     /* 🖨️ 인쇄 / PDF 저장 전용 규칙 */
@@ -276,7 +276,7 @@ def get_main_title_html(report_title=""):
     """AI 통변 페이지 최상단 대제목 - 표지와 동일한 이중선 구분선(전역 클래스 + 인라인 이중 적용)으로 위엄을 강조"""
     clean_title = str(report_title or "").strip()
     return f"""
-    <div class='main-report-title' style='text-align: center; margin: 10px 0 30px 0; padding: 0 0 20px 0; width: 100%; box-sizing: border-box; border-bottom: 4px double #1A237E;'>
+    <div class='main-report-title' style='text-align: center; margin: 0 0 12px 0; padding: 0 0 10px 0; width: 100%; box-sizing: border-box; border-bottom: 4px double #1A237E;'>
         <h2 style='font-family: "Nanum Myeongjo", serif !important; font-size: 28px !important; font-weight: 900 !important; color: #1A237E !important; letter-spacing: -0.5px !important; margin: 0 !important; padding: 0 !important; display: block !important;'>{clean_title}</h2>
     </div>
     """
