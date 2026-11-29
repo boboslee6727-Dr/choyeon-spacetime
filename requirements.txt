@@ -11,3 +11,4 @@ playwright
 pypdf
 reportlab
 holidays
+pymupdf
