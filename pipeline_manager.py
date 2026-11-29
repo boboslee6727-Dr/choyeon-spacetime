@@ -1,5 +1,5 @@
 # ==============================================================================
-# 🏮 사주박사: (ver 88.9) 신청접수 ~ AI 감명 ~ 솔라피 가동
+# 🏮 사주박사: (ver 90.3) 신청접수 ~ AI 감명 ~ 솔라피 가동
 # ==============================================================================
 import streamlit as st
 import sqlite3
@@ -104,9 +104,9 @@ def _add_page_numbers(pdf_bytes, skip_cover=True, align="center", bottom_mm=7.5)
             c.setFillGray(0.35)
             y = bottom_mm * 72 / 25.4
             if align == "right":
-                c.drawRightString(w - 14 * 72 / 25.4, y, f"{i} / {total}")
+                c.drawRightString(w - 14 * 72 / 25.4, y, f"- {i}/{total} -")
             else:
-                c.drawCentredString(w / 2, y, f"{i} / {total}")
+                c.drawCentredString(w / 2, y, f"- {i}/{total} -")
             c.save()
             buf.seek(0)
             page.merge_page(PdfReader(buf).pages[0])
@@ -128,9 +128,9 @@ def generate_pdf_bytes(result_html):
 
     font_link = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;900&family=Nanum+Gothic:wght@400;700;800;900&family=Nanum+Myeongjo:wght@400;700;800&display=swap">'
     reset_css = "<style>html, body { margin: 0 !important; padding: 0 !important; }</style>"
-    # 서버 PDF는 아래 _add_page_numbers가 '쪽/전체' 번호를 찍으므로, 화면 인쇄용 CSS 쪽 번호는 꺼서 두 번 찍히지 않게 함
     no_css_pn = "<style>@media print { @page { @bottom-center { content: none; } } }</style>"
     full_html = f"""<!DOCTYPE html><html><head><meta charset="utf-8">{font_link}{reset_css}{html_views.get_global_css()}{no_css_pn}</head><body>{result_html}</body></html>"""
+
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page(viewport={"width": 794, "height": 1123})
@@ -144,6 +144,10 @@ def generate_pdf_bytes(result_html):
         return _add_page_numbers(pdf_bytes)
     except Exception as _e:
         print(f"쪽번호 삽입 실패(번호 없이 진행): {_e}")
+        try:
+            st.warning(f"⚠️ 쪽번호를 넣지 못했습니다: {type(_e).__name__}: {_e}")
+        except Exception:
+            pass
         return pdf_bytes
 
 def generate_and_upload_pdf(order_id, name, result_html):
