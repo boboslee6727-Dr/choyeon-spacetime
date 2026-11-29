@@ -1444,7 +1444,7 @@ if st.session_state.get('app_running', False):
         if is_2person:
             _un_for_u, _un_for_p = un_html, p_un_html
             if u_product.startswith("3-3"):
-                # 3-3은 부모 대운표 대신 십성운세 흐름 그림 (그림을 못 만들면 대운표가 그대로 나옴)
+                # 3-3은 부모 대운표 대신 다섯 기운 운세 흐름 그림 (그림을 못 만들면 대운표가 그대로 나옴)
                 try:
                     import flow_chart
                     _tag_u, _tag_p = ("남명", "여명") if gender == "남성" else ("여명", "남명")
@@ -1455,7 +1455,7 @@ if st.session_state.get('app_running', False):
                     if _g_u: _un_for_u = _g_u
                     if _g_p: _un_for_p = _g_p
                 except Exception as _fe8:
-                    st.warning(f"⚠️ [3-3 부모 십성운세 흐름] 그림을 만들지 못했습니다: {type(_fe8).__name__}: {_fe8}")
+                    st.warning(f"⚠️ [3-3 부모 다섯 기운 운세 흐름] 그림을 만들지 못했습니다: {type(_fe8).__name__}: {_fe8}")
             u_full = str(info_h or "") + str(table_html or "") + str(master_bar_html or "") + str(_un_for_u or "")
             p_full = str(p_info_h or "") + str(p_table_html or "") + str(p_master_bar_html or "") + str(_un_for_p or "")
             
@@ -2431,7 +2431,7 @@ if st.session_state.get('app_running', False):
                 try:
                     _ys_txt = engine.get_yongshin_analysis(cnt, m_p[1], d_p[0], d_p[1], gans=gans, jjis=jjis)
                     _ys_full = html_views.get_master_bar(0, 0, 0, 0, 0, 0, "", "", "", "", "", yongshin_text=_ys_txt)
-                    _ys_i = _ys_full.find("<div style='border:2px solid #3E2723; margin-top:4px")
+                    _ys_i = _ys_full.find("<div style='border:2px solid #3E2723; margin-top:6px")
                     if _ys_i >= 0:
                         bar += _ys_full[_ys_i:]
                 except Exception:
