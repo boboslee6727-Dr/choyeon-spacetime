@@ -1,5 +1,5 @@
 # ==============================================================================
-# app.py (ver 90.3 Master - Claude 전용 버젼 - 솔라피 가동)
+# app.py (ver 90.4 Master - Claude 전용 버젼 - 솔라피 가동)
 # ==============================================================================
 import streamlit as st
 import streamlit.components.v1 as components
@@ -30,7 +30,7 @@ get_oh_class = engine.get_oh_class
 # ==============================================================================
 # 1. 초기 설정 및 공통 함수
 # ==============================================================================
-APP_VERSION = "ver 90.3 Master"
+APP_VERSION = "ver 90.4 Master"
 st.set_page_config(page_title=f"초연시공 Claud{APP_VERSION}", layout="wide")
 
 # 화면 하단 "Hosted with Streamlit" 표시와 프로필 사진 숨기기 시도
@@ -51,7 +51,7 @@ setInterval(function(){ hideBadge(window.parent, false); hideBadge(window.top, t
 try:
     import pipeline_manager
     importlib.reload(pipeline_manager)
-    from pipeline_manager import run_pipeline_router, generate_pdf_bytes
+    from pipeline_manager import run_pipeline_router, generate_pdf_bytes, fit_report_html
     run_pipeline_router()
 except Exception as e:
     st.error(f"🚨 파이프라인 라우터 오류: {e}")
@@ -129,6 +129,9 @@ except Exception as _api_e:
 
 # ⚙️ 사용할 모델명. 필요시 여기서 바꾸세요.
 CLAUDE_MODEL_NAME = "claude-sonnet-5"  #"claude-haiku-4-5-20251001"
+
+# 📄 쪽 맞춤: True면 감명서 완성 후 쪽 끝이 비거나 넘친 대목의 본문 문단 길이를 AI로 다듬음(PDF 만드는 시간이 늘어남). 끄려면 False
+PAGE_FIT_ON = True
 
 def _call_claude(prompt_text, max_tokens=64000):
     if client is None: return "<div style='color:red;'>🚨 Claude 모델이 초기화되지 않았습니다. (ANTHROPIC_API_KEY 확인)</div>"
@@ -511,6 +514,8 @@ else:
         b_time = st.selectbox("신생아 태어난 시간" if _is43 else "태어난 시간", idx_list, index=t_idx, key="s_t_select", on_change=stop_ai)
         st.session_state["s_t"] = b_time
         _who_sig = f"{name}|{gender}|{b_year}-{b_month}-{b_day}|{b_time}"
+        if "3-" in u_product:
+            _who_sig += "|" + str(st.session_state.get("f_n", ""))
         if st.session_state.get("_who_sig") not in (None, _who_sig):
             st.session_state.pop('vip_stack_html', None)
         st.session_state["_who_sig"] = _who_sig
@@ -546,7 +551,16 @@ else:
         # 🌟 상품별 특수 입력 분기
         is_1person = not (main_category == "3. 결혼·재혼운 (궁합) 풀이" or "5-2." in u_product)
         is_2person = (main_category == "3. 결혼·재혼운 (궁합) 풀이") or ("5-2." in u_product)
-        
+
+        if is_2person and u_product.startswith("3-"):
+            is_vip_package = st.checkbox("👑 VIP 패키지 모드", value=st.session_state.get("is_vip_package_val", False), key="is_vip_package_val", on_change=stop_ai)
+            if is_vip_package:
+                st.caption("💡 VIP 모드: 같은 커플의 궁합 상품을 하나씩 순서대로 감명하면 이전 내용 위에 계속 쌓여서 저장됩니다. (예: 3-1→3-2→3-3)")
+                if st.button("🗑️ VIP 누적 내용 초기화", key="btn_vip_reset_2p", use_container_width=True):
+                    st.session_state['vip_stack_html'] = []
+                    st.session_state.pop('saved_report_html', None)
+                    st.success("VIP 누적 내용을 초기화했습니다.")
+
         if is_1person:
             if any(u_product.startswith(_p) for _p in ("1-", "2-1", "2-2", "2-3", "2-4", "2-5")):
                 is_vip_package = st.checkbox("👑 VIP 패키지 모드", value=st.session_state.get("is_vip_package_val", False), key="is_vip_package_val", on_change=stop_ai)
@@ -2638,6 +2652,9 @@ if st.session_state.get('app_running', False):
         #           (표지 하단 발행일자/연구소명이 16px 일반 문단체로 나오던 근본 원인)
         clean_lines = [re.sub(r'^[ \t]+(?=<)', '', line) for line in clean_report_html.split('\n') if line.strip() != '']
         final_clean_html = "\n".join(clean_lines)
+        if PAGE_FIT_ON and client is not None:
+            with st.spinner("📄 쪽 모양을 맞추는 중입니다... (여백에 맞춰 풀이 길이를 다듬는 중)"):
+                final_clean_html = fit_report_html(final_clean_html, client, CLAUDE_MODEL_NAME)
         _qc_list = _qc_scan(final_clean_html, u_product)
         if is_admin_mode:
             _qc_gid = st.session_state.get('admin_proc_id', '')
