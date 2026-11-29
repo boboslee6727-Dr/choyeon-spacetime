@@ -73,8 +73,10 @@ def get_global_css():
     /* 🖨️ 인쇄 / PDF 저장 전용 규칙 */
     @media print {
         * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
-        @page { size: A4 portrait; margin: 12mm 10mm; }
-        @page :first { size: A4 portrait; margin: 0; }
+        @page { size: A4 portrait; margin: 12mm 10mm 14mm 10mm;
+        @bottom-center { content: counter(page); font-size: 11px; color: #555; } }
+        @page :first { size: A4 portrait; margin: 0;
+        @bottom-center { content: none; } }
         .stSidebar, button, iframe, .print-hide, header, [data-testid="stHeader"] { display: none !important; }
         body, .stApp { background-color: white !important; }
         .block-container, div[data-testid="stAppViewBlockContainer"] { padding-top: 0 !important; padding-bottom: 0 !important; margin-top: 0 !important; margin-bottom: 0 !important; }
@@ -281,7 +283,7 @@ def get_main_title_html(report_title=""):
  
 def get_info_header(p_icon, name, gender, marital, age, sol_str, lun_str, time_str, p_color="#1A237E"):
     return f"""
-    <div style='text-align:center; font-family:"Nanum Gothic", sans-serif; margin-bottom:15px; line-height:1.5;'>
+    <div style='text-align:center; font-family:"Nanum Gothic", sans-serif; margin-bottom:8px; line-height:1.5;'>
         <span style='font-size:18px; font-weight:900; color:{p_color}; white-space:nowrap;'>{p_icon} {name}님 ({gender}, {marital}, {age}세)</span><br>
         <span style='font-size:14px; font-weight:bold; color:#555; white-space:nowrap;'>[양력: {sol_str} | 음력: {lun_str} {time_str}]</span>
     </div>
@@ -367,11 +369,11 @@ def get_master_bar(calc_d, m, f, e, mtl, w, guiin, n_gong, i_gong, samjae_color,
         else:
             _yong = _y1
         _ys_row = f"""
-    <div style='border:2px solid #3E2723; margin-top:6px; padding:6px 8px; font-weight:900; font-size:12px; border-radius:8px; text-align:center;'>
+    <div style='border:2px solid #3E2723; margin-top:4px; padding:6px 8px; font-weight:900; font-size:12px; border-radius:8px; text-align:center;'>
         ⭐ 용신: {_yong} &nbsp;|&nbsp; 희신: {_pick('희신')} &nbsp;|&nbsp; 기신: {_pick('기신')} &nbsp;|&nbsp; 구신: {_pick('구신')} &nbsp;|&nbsp; 한신: {_pick('한신')}
     </div>"""
     return f"""
-    <div style='border:2px solid #3E2723; margin-top:20px; padding:8px; display:flex; justify-content:space-between; font-weight:900; font-size:12px; border-radius:8px; white-space:nowrap;'>
+    <div style='border:2px solid #3E2723; margin-top:8px; padding:8px; display:flex; justify-content:space-between; font-weight:900; font-size:12px; border-radius:8px; white-space:nowrap;'>
         <div>🔢 대운수: {calc_d}</div>
         <div>💥 오행: 木({m}) 火({f}) 土({e}) 金({mtl}) 水({w})</div>
         <div>🌟 천을귀인: {guiin}</div>
@@ -698,7 +700,7 @@ def get_delivery_summary_box(best_days):
             conc2 = f"<span style='{small}'>(최적 {int(best[5:7])}/{int(best[8:10])})</span>"
         top = f"<span style='{small}'>상위 {d['top_pct']}%</span>" if d.get('top_pct') is not None else ""
         bg = "#FFFFFF" if idx % 2 == 0 else "#F7F8FC"
-        rows += (f"<tr style='background:{bg};'>"
+        rows += (f"<tr style='background:{bg}; height:64px;'>"
                  f"<td style='text-align:center; font-weight:900;'>{idx+1}</td>"
                  f"<td style='text-align:center;'><span style='font-weight:900; color:#C62828;'>{d['score']}</span><br>{top}</td>"
                  f"<td style='text-align:center;'><span style='font-weight:900;'>{date_txt}</span><br><span style='font-size:10.5px;'>{_saju(d.get('four_pillars', ''))}</span></td>"
@@ -708,8 +710,8 @@ def get_delivery_summary_box(best_days):
     th = "style='background:#1A237E; color:#FFFFFF; font-weight:900; padding:5px 2px; text-align:center; white-space:nowrap;'"
     return f"""
     <div style="background-color:#F0F4F8; border:2px solid #1A237E; border-radius:10px; padding:12px 12px 10px 12px; margin-top:12px; margin-bottom:12px; font-family:'Nanum Myeongjo', serif;">
-        <div style="color:#1A237E; font-weight:900; font-size:15px; margin-bottom:8px;">📋 출산 길일 한눈에 보기 </div>
-        <table style="width:100%; border-collapse:collapse; table-layout:fixed; font-size:12px; line-height:1.45; color:#2C3E50;">
+        <div style="color:#1A237E; font-weight:900; font-size:20px; text-align:center; margin-bottom:10px;">📋 출산 길일 한눈에 보기</div>
+        <table style="width:100%; border-collapse:collapse; table-layout:fixed; font-size:13px; line-height:1.5; color:#2C3E50;">
             <colgroup><col style="width:5%"><col style="width:10%"><col style="width:29%"><col style="width:19%"><col style="width:19%"><col style="width:18%"></colgroup>
             <tr><th {th}>순위</th><th {th}>점수</th><th {th}>출산일 / 사주팔자</th><th {th}>가임기간</th><th {th}>인공분만</th><th {th}>자연분만</th></tr>
             {rows}
