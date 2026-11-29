@@ -1,5 +1,5 @@
 # ==============================================================================
-# 🏮 사주박사: (ver 90.4) 신청접수 ~ AI 감명 ~ 솔라피 가동
+# 🏮 사주박사: (ver 90.5) 신청접수 ~ AI 감명 ~ 솔라피 가동
 # ==============================================================================
 import streamlit as st
 import sqlite3
@@ -142,6 +142,9 @@ def fit_report_html(result_html, client, model_name, max_rounds=3):
         return result_html
 
 
+LAST_PN_ERROR = ""   # 마지막 PDF의 쪽번호 삽입 오류 (비어 있으면 정상)
+
+
 def generate_pdf_bytes(result_html):
     """감명서 HTML을 PDF 바이트로 변환합니다 (브라우저와 동일한 방식 - Playwright/Chromium 사용)."""
     from playwright.sync_api import sync_playwright
@@ -159,9 +162,13 @@ def generate_pdf_bytes(result_html):
         page.emulate_media(media="print")
         pdf_bytes = page.pdf(format="A4", print_background=True, margin={"top": "0", "bottom": "0", "left": "0", "right": "0"})
         browser.close()
+    global LAST_PN_ERROR
     try:
-        return _add_page_numbers(pdf_bytes)
+        _out = _add_page_numbers(pdf_bytes)
+        LAST_PN_ERROR = ""
+        return _out
     except Exception as _e:
+        LAST_PN_ERROR = f"{type(_e).__name__}: {_e}"
         print(f"쪽번호 삽입 실패(번호 없이 진행): {_e}")
         try:
             st.warning(f"⚠️ 쪽번호를 넣지 못했습니다: {type(_e).__name__}: {_e}")
