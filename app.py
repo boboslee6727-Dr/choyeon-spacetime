@@ -2399,7 +2399,7 @@ if st.session_state.get('app_running', False):
                 def _ts(t):
                     s = str(t.get('time_str', ''))
                     j = t.get('ji', '')
-                    return (s.split(' (')[0] + f" {j}<span>시</span>") if j else 
+                    return (s.split(' (')[0] + f" {j}<span>시</span>") if j else s 
                 y_p, m_p, d_p, h_p = di['chart']
                 gans = [h_p[0], d_p[0], m_p[0], y_p[0]]
                 jjis = [h_p[1], d_p[1], m_p[1], y_p[1]]
