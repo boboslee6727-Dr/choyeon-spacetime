@@ -686,6 +686,8 @@ def get_delivery_summary_box(best_days):
         t_any = _t(d.get('best_any_time', {}).get('time_str', d['best_time']['time_str']))
         day_t = d.get('best_day_time', {})
         t_day = _t(day_t.get('time_str', d['best_time']['time_str']))
+        if d.get('cs_closed'):
+            t_day = f"<span style='{small}'>수술 불가<br>(휴진일)</span>"
         conc1 = conc2 = ""
         if d.get('conception_start'):
             best = d['conception_date']
