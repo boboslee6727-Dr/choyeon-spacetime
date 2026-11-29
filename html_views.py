@@ -87,6 +87,8 @@ def get_global_css():
         .vip-inset-frame { width: 100% !important; max-width: 100% !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box !important; }
         .report-page h1, .report-page h2, .ai-title-l1 { margin-top: 0 !important; }
         div[style*="display:flex"][style*="row-reverse"] { page-break-inside: avoid !important; break-inside: avoid !important; }
+        table, svg, div:has(> svg) { page-break-inside: avoid !important; break-inside: avoid !important; }
+        h1, h2, h3, .ai-title-l1 { page-break-after: avoid !important; break-after: avoid !important; }
     </style>
     """
  
