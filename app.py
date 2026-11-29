@@ -1,5 +1,5 @@
 # ==============================================================================
-# app.py (ver 90.0 Master - Claude 전용 버젼 - 솔라피 가동)
+# app.py (ver 90.1 Master - Claude 전용 버젼 - 솔라피 가동)
 # ==============================================================================
 import streamlit as st
 import streamlit.components.v1 as components
@@ -30,7 +30,7 @@ get_oh_class = engine.get_oh_class
 # ==============================================================================
 # 1. 초기 설정 및 공통 함수
 # ==============================================================================
-APP_VERSION = "ver 90.0 Master"
+APP_VERSION = "ver 90.1 Master"
 st.set_page_config(page_title=f"초연시공 Claud{APP_VERSION}", layout="wide")
 
 # 화면 하단 "Hosted with Streamlit" 표시와 프로필 사진 숨기기 시도
@@ -677,7 +677,7 @@ else:
                     baby_gender = st.radio("태아 성별", ["미정", "남아", "여아"], key="baby_gender", on_change=stop_ai)
                     delivery_mode = st.radio("분만 방식", ["미정", "제왕절개", "자연·유도분만"], key="delivery_mode", on_change=stop_ai, horizontal=True)
                     if delivery_mode == "제왕절개":
-                        st.selectbox("수술 가능 시간 (병원 사정)", ["낮 시간 (09:30~17:29)", "아침부터 (07:30~17:29)", "24시간 가능 병원 (전 시간)"], key="csection_hours", on_change=stop_ai)
+                        st.selectbox("수술 가능 시간 (병원 사정)", ["병원 진료시간에 맞춤 (평일 09:00~18:00 · 토 08:30~14:30 · 일 09:00~13:00 · 공휴일 휴진)", "24시간 가능 병원 (전 시간·공휴일 포함)"], key="csection_hours", on_change=stop_ai)
                     st.caption("※ 탐색 시작·종료일은 마지막 생리 시작일과 주기에서 자동으로 채워집니다(가장 이른 출산 가능일부터 1년). 필요하면 직접 고치세요. 후보 출산일은 임신 39주~41주 사이(계획 분만 기준)에서 고릅니다.")
 
             elif "5-2." in u_product:
@@ -1270,9 +1270,9 @@ if st.session_state.get('app_running', False):
                     _pa = {'birth_year': int(sol_y), 'dw': daewun_data_list}
                     _pp = {'birth_year': int(p_s_year) if 'p_s_year' in locals() else int(p_y), 'dw': p_daewun_data_list if 'p_daewun_data_list' in locals() else []}
                     _parent_dw_info = {'아버지': _pa if gender == "남성" else _pp, '어머니': _pp if gender == "남성" else _pa}
-                    _cs_ji_map = {"낮 시간 (09:30~17:29)": "巳午未申", "아침부터 (07:30~17:29)": "辰巳午未申", "24시간 가능 병원 (전 시간)": "子丑寅卯辰巳午未申酉戌亥"}
                     _d_mode = st.session_state.get('delivery_mode', '미정')
-                    _d_ji = _cs_ji_map.get(st.session_state.get('csection_hours', ''), '巳午未申') if _d_mode == '제왕절개' else '巳午未申'
+                    _hosp = engine.HOSPITAL_HOURS_24H if st.session_state.get('csection_hours', '').startswith("24시간") else engine.HOSPITAL_HOURS_DEFAULT
+                    _d_ji = '子丑寅卯辰巳午未申酉戌亥'
                     delivery_best_days = engine.get_optimized_delivery_days(
                         _d_start, _d_end, male_data_pack, female_data_pack,
                         st.session_state.get('last_period_date', None),
@@ -1280,7 +1280,8 @@ if st.session_state.get('app_running', False):
                         parent_dw_info=_parent_dw_info,
                         baby_gender=st.session_state.get('baby_gender', '미정'),
                         delivery_mode=_d_mode,
-                        csection_ji=_d_ji)
+                        csection_ji=_d_ji,
+                        hospital_hours=_hosp)
                     delivery_top5_str = engine.get_delivery_facts_str(delivery_best_days, baby_gender=st.session_state.get('baby_gender', '미정'))
                 except Exception as e:
                     st.error(f"⚠️ 출산 택일 계산 오류: {e}")
@@ -2416,16 +2417,20 @@ if st.session_state.get('app_running', False):
                 return f"<div style='break-inside: avoid; page-break-inside: avoid;'>{head}{table}{bar}{note}</div>"
 
             def _baby_daewun_html(di, bg):
-                """순위별 아기 대운표 (성별 미정이면 남아·여아 두 가지, 정해졌으면 해당 성별만)"""
-                if not di or 'baby_daewun' not in di:
+                """순위별 아기 십성운세 흐름 그림 (성별 미정이면 남아·여아 두 장, 정해졌으면 해당 성별만)"""
+                if not di or 'baby_daewun' not in di or 'chart' not in di:
                     return ""
+                import flow_chart
+                y_p, m_p, d_p, h_p = di['chart']
+                _gans = [h_p[0], d_p[0], m_p[0], y_p[0]]
+                _jjis = [h_p[1], d_p[1], m_p[1], y_p[1]]
                 out = ""
-                for g, icon, col in (('남아', '♂️', '#1565C0'), ('여아', '♀️', '#4A148C')):
+                for g, icon in (('남아', '♂️'), ('여아', '♀️')):
                     if bg in ('미정', g):
                         bd = di['baby_daewun'][g]
-                        out += ("<div style='break-inside: avoid; page-break-inside: avoid;'>"
-                                f"<div style='font-size:16px; font-weight:900; color:{col}; margin:10px 0 4px 0;'>{icon} {g}일 때의 대운</div>"
-                                + html_views.generate_daewun_layout(bd['list'], bd['dir'], bd['calc_d'], engine.get_oh_class) + "</div>")
+                        out += flow_chart.build_flow_html(
+                            engine, d_p[0], _gans, _jjis, di['delivery_dt'].year, bd['list'], -1,
+                            title=f"{icon} {g}일 때의 십성운세 흐름 (대운수 {bd['calc_d']}, {bd['dir']})", height=300)
                 return out
 
             def _unwrap_marker(text, name):
@@ -2561,8 +2566,8 @@ if st.session_state.get('app_running', False):
             clean_report_html = re.sub(r'\s*\(\s*(?:천지동|쌍)?복음\s*\)', '', clean_report_html)
             clean_report_html = re.sub(r'쌍복음', '같은 글자가 겹치는 것', clean_report_html)
             _SI_MAP = {'子': '밤 11시 30분~새벽 1시 30분', '丑': '새벽 1시 30분~3시 30분', '寅': '새벽 3시 30분~5시 30분', '卯': '오전 5시 30분~7시 30분', '辰': '오전 7시 30분~9시 30분', '巳': '오전 9시 30분~11시 30분', '午': '오전 11시 30분~오후 1시 30분', '未': '오후 1시 30분~3시 30분', '申': '오후 3시 30분~5시 30분', '酉': '오후 5시 30분~7시 30분', '戌': '오후 7시 30분~9시 30분', '亥': '오후 9시 30분~11시 30분'}
-            clean_report_html = re.sub(r'([子丑寅卯辰巳午未申酉戌亥])시\([^)]*시[^)]*\)', lambda m: _SI_MAP[m.group(1)], clean_report_html)
-            clean_report_html = re.sub(r'(?<![가-힣])([子丑寅卯辰巳午未申酉戌亥])시(?![가-힣]*지)', lambda m: _SI_MAP[m.group(1)], clean_report_html)
+            clean_report_html = re.sub(r'(?<![甲乙丙丁戊己庚辛壬癸])([子丑寅卯辰巳午未申酉戌亥])시\([^)]*시[^)]*\)', lambda m: _SI_MAP[m.group(1)], clean_report_html)
+            clean_report_html = re.sub(r'(?<![가-힣甲乙丙丁戊己庚辛壬癸])([子丑寅卯辰巳午未申酉戌亥])시(?![가-힣]*지)', lambda m: _SI_MAP[m.group(1)], clean_report_html)
             clean_report_html = re.sub(r"'재물 감당력'", '재물을 지키는 힘', clean_report_html)
             clean_report_html = re.sub(r'(관성|재성|식상|비겁|인성)\(([^)]{1,12})\)', r'\2', clean_report_html)
             clean_report_html = re.sub(r"'?(관성|재성|식상|비겁|인성)'?", lambda m: {'관성': '책임', '재성': '재물', '식상': '표현', '비겁': '동료', '인성': '배움'}[m.group(1)], clean_report_html)
