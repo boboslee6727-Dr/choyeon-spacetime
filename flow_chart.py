@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*- ver 1.6
+# -*- coding: utf-8 -*- ver 1.7
 """
 flow_chart.py  —  [ 십성의 흐름 ] 그래프 (새 파일)
 - 대운(천간·지지 십성 × 일간 기준 12운성) + 세운(같은 방식)을 원국 위에 더해
@@ -178,7 +178,6 @@ YONG_LEVELS = ((50, "필요한 기운이 아주 풍성하게 들어오는 시기
                (-20, "고르고 안정된 흐름의 시기"), (-50, "도움이 되는 기운이 조금 적은 시기"),
                (None, "필요한 기운이 많이 적어 보완이 필요한 시기"))
 
-
 def yong_stage_text(engine, ds, gans, jjis, by, daewun_list):
     """나이대(10~60대)별로 용신 기운이 평균 대비 얼마나 들어오는지를 순화한 말로 돌려줍니다 (풀이용 팩트, 계산이 안 되면 빈 글)"""
     try:
@@ -197,7 +196,6 @@ def yong_stage_text(engine, ds, gans, jjis, by, daewun_list):
     except Exception:
         return ""
 
-
 def _legend(els, COL, ys):
     """그림 위 범례 (용신 오행에는 ⭐, 칠 설명 한 줄)"""
     h = "".join(
@@ -208,7 +206,6 @@ def _legend(els, COL, ys):
     if ys:
         h += "<div style='font-size:11px; color:#666; margin-top:3px;'>⭐ 용신 · 초록 칠 = 용신 기운이 평균보다 센 시기(진할수록 풍성) · 분홍 칠 = 평균보다 약한 시기(진할수록 부족)</div>"
     return h
-
 
 def build_flow_html(engine, ds, gans, jjis, birth_year, daewun_list, curr_year,
                     title="[ 십성의 흐름 ]", max_age=100, mode="life", width=760, focus=None, sub=None, contra=None, height=430):
