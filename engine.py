@@ -6515,6 +6515,46 @@ def get_partner_clash_days(start_date, end_date, avoid_jis):
 
 # ---- 4-A. [3-1 궁합] 점수 산출 엔진 ----
 
+def _couple_yong_supply(gans, jjis):
+    """[궁합] 한 사람의 용신·희신 오행(good)과 기신·구신 오행(bad). gans/jjis는 [년,월,일,시] 순서. 판정 불가면 None"""
+    try:
+        g = [x for x in gans]; j = [x for x in jjis]
+        gg = [g[3], g[2], g[1], g[0]]; jj = [j[3], j[2], j[1], j[0]]      # → [시,일,월,년]
+        cnt = {'목': 0, '화': 0, '토': 0, '금': 0, '수': 0}
+        for c in gg + jj:
+            o = get_color(c)
+            if o in cnt: cnt[o] += 1
+        el = get_yongshin_elements(get_yongshin_analysis(cnt, jj[2], gg[1], jj[1], gans=gg, jjis=jj))
+        good = [el[k] for k in ('용신', '희신', '겸용') if el.get(k)]
+        bad = [el[k] for k in ('기신', '구신') if el.get(k)]
+        return (good, bad) if (good or bad) else None
+    except Exception:
+        return None
+
+
+def _couple_oh_amount(gans, jjis):
+    """[궁합] 한 사람 사주의 오행별 양. 천간 글자 1점, 지지는 지장간까지 풀어서 정기 1점·중기·여기 0.5점씩"""
+    amt = {'목': 0.0, '화': 0.0, '토': 0.0, '금': 0.0, '수': 0.0}
+    for c in gans:
+        o = get_color(c)
+        if o in amt: amt[o] += 1.0
+    for b in jjis:
+        stems = JIJANGGAN.get(_to_hanja(b), [])
+        for k, st in enumerate(stems):          # [여기, 중기, 정기]
+            if st and st != '-':
+                o = get_color(st)
+                if o in amt: amt[o] += (1.0 if k == 2 else 0.5)
+    return amt
+
+
+def _couple_supply_ratio(need, other_amt):
+    """need=(good,bad). 상대 사주에 내 좋은 오행이 많고 나쁜 오행이 적을수록 1에 가까움(0.5=중간)"""
+    good, bad = need
+    a = sum(other_amt.get(e, 0) for e in good)
+    b = sum(other_amt.get(e, 0) for e in bad)
+    return 0.5 if (a + b) == 0 else a / (a + b)
+
+
 class UniversalPrintableGunghap:
     def __init__(self, applicant, partner_name, male, female, m_dw_ji=None, f_dw_ji=None, dw_wave=None):
         self.app = applicant
@@ -6674,6 +6714,15 @@ class UniversalPrintableGunghap:
             if f_ec[e] == 0 and m_ec[e] >= 2: s3 += 2
             if m_ec[e] >= 4 and f_ec[e] >= 4: s3 -= 2
         s3 = max(0, min(10, s3))
+        # 🌟 기운 상호보완: 서로의 용신·희신 오행을 상대 사주(지장간 포함)가 얼마나 채워 주는지로 계산 (판정 불가면 위 옛 방식 유지)
+        try:
+            _m_need, _f_need = _couple_yong_supply(m_g, m_j), _couple_yong_supply(f_g, f_j)
+            if _m_need and _f_need:
+                _r_m = _couple_supply_ratio(_m_need, _couple_oh_amount(f_g, f_j))   # 여명이 남명 용신을 채워 주는 정도
+                _r_f = _couple_supply_ratio(_f_need, _couple_oh_amount(m_g, m_j))   # 남명이 여명 용신을 채워 주는 정도
+                s3 = max(0, min(10, round(10 * (_r_m + _r_f) / 2)))
+        except Exception:
+            pass
         p3 = int((s3 / 10) * 100)
  
         s4 = 10
