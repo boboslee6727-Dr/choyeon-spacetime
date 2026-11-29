@@ -1,5 +1,5 @@
 # ==============================================================================
-# app.py (ver 90.4 Master - Claude 전용 버젼 - 솔라피 가동)
+# app.py (ver 90.1 Master - Claude 전용 버젼 - 솔라피 가동)
 # ==============================================================================
 import streamlit as st
 import streamlit.components.v1 as components
@@ -30,7 +30,7 @@ get_oh_class = engine.get_oh_class
 # ==============================================================================
 # 1. 초기 설정 및 공통 함수
 # ==============================================================================
-APP_VERSION = "ver 90.4 Master"
+APP_VERSION = "ver 90.1 Master"
 st.set_page_config(page_title=f"초연시공 Claud{APP_VERSION}", layout="wide")
 
 # 화면 하단 "Hosted with Streamlit" 표시와 프로필 사진 숨기기 시도
@@ -552,15 +552,6 @@ else:
         is_1person = not (main_category == "3. 결혼·재혼운 (궁합) 풀이" or "5-2." in u_product)
         is_2person = (main_category == "3. 결혼·재혼운 (궁합) 풀이") or ("5-2." in u_product)
 
-        if is_2person and u_product.startswith("3-"):
-            is_vip_package = st.checkbox("👑 VIP 패키지 모드", value=st.session_state.get("is_vip_package_val", False), key="is_vip_package_val", on_change=stop_ai)
-            if is_vip_package:
-                st.caption("💡 VIP 모드: 같은 커플의 궁합 상품을 하나씩 순서대로 감명하면 이전 내용 위에 계속 쌓여서 저장됩니다. (예: 3-1→3-2→3-3)")
-                if st.button("🗑️ VIP 누적 내용 초기화", key="btn_vip_reset_2p", use_container_width=True):
-                    st.session_state['vip_stack_html'] = []
-                    st.session_state.pop('saved_report_html', None)
-                    st.success("VIP 누적 내용을 초기화했습니다.")
-
         if is_1person:
             if any(u_product.startswith(_p) for _p in ("1-", "2-1", "2-2", "2-3", "2-4", "2-5")):
                 is_vip_package = st.checkbox("👑 VIP 패키지 모드", value=st.session_state.get("is_vip_package_val", False), key="is_vip_package_val", on_change=stop_ai)
@@ -702,6 +693,15 @@ else:
                 if compare_mode == "외부 타 감명서 원문 대조":
                     other_reading_text = st.text_area("비교할 타 감명서 (궁합) 원문을 넣어 주세요.", height=150, key="text_4_2")
 
+        if is_2person and u_product.startswith("3-"):
+            is_vip_package = st.checkbox("👑 VIP 패키지 모드", value=st.session_state.get("is_vip_package_val", False), key="is_vip_package_val", on_change=stop_ai)
+            if is_vip_package:
+                st.caption("💡 VIP 모드: 같은 커플의 궁합 상품을 하나씩 순서대로 감명하면 이전 내용 위에 계속 쌓여서 저장됩니다. (예: 3-1→3-2→3-3)")
+                if st.button("🗑️ VIP 누적 내용 초기화", key="btn_vip_reset_2p", use_container_width=True):
+                    st.session_state['vip_stack_html'] = []
+                    st.session_state.pop('saved_report_html', None)
+                    st.success("VIP 누적 내용을 초기화했습니다.")
+
         st.markdown("---")
         st.checkbox("🖋️ 낙관(인장) 미리보기", value=False, key="preview_sign_val", on_change=stop_ai)
         
@@ -716,6 +716,10 @@ else:
             else:
                 with st.spinner("📄 인쇄 준비 중입니다... (잠시만 기다려 주세요)"):
                     _pdf_bytes = generate_pdf_bytes(_saved_html)
+                import pipeline_manager as _pm_chk
+                _pn_err = getattr(_pm_chk, "LAST_PN_ERROR", "")
+                if _pn_err: st.error(f"⚠️ 쪽번호 삽입 오류: {_pn_err}")
+                else: st.caption("✅ 쪽번호 삽입됨")
                 _pn = re.sub(r'[^\w가-힣]', '', re.sub(r'\d-\d\.\s*', '', str(u_product).split('(')[0]))
                 _oid = str(st.session_state.get('last_order_id', '') or '')[:8]
                 if str(u_product).startswith("3-") and 'm_name_val' in globals() and 'f_name_val' in globals():
@@ -2598,7 +2602,6 @@ if st.session_state.get('app_running', False):
             clean_report_html = re.sub(r'재물 창고', '재물 곳간', clean_report_html)
             clean_report_html = re.sub(r'(?:창고|금고)', '곳간', clean_report_html)
             clean_report_html = re.sub(r'쌓아 둔 기운의 곳간', '쌓아 둔 기운의 곳간', clean_report_html)
-            clean_report_html = re.sub(r'곳간가', '곳간이', clean_report_html)
             clean_report_html = re.sub(r"'?나 자신'?\s*자신", '나 자신', clean_report_html)
             clean_report_html = re.sub(r"'시간'의 기운", '말년 자리의 기운', clean_report_html)
             clean_report_html = re.sub(r'(월운|일운|세운)의 천간 기운', r'\1의 기운', clean_report_html)
