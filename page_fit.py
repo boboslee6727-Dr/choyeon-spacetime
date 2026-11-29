@@ -1,5 +1,5 @@
 # ==============================================================================
-# page_fit.py (ver 90.5) - 감명서의 쪽 끝 여백을 AI 통변 길이로 맞추는 도우미
+# page_fit.py (신규 파일) - 감명서의 쪽 끝 여백을 AI 통변 길이로 맞추는 도우미
 #   1) 감명서 HTML을 PDF와 똑같이 그려 보고, 쪽 끝이 비었거나 몇 줄이 다음 쪽으로 넘친 곳을 찾는다.
 #   2) 그 대목의 본문 문단만 AI에게 '몇 자 더/덜' 다시 쓰게 한다. (다른 글은 건드리지 않음)
 #   3) 다시 그려 보고, 맞을 때까지(최대 max_rounds번) 되풀이한다. 실패하면 가장 나은 판을 쓴다.
@@ -10,6 +10,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 # 손님 글에 나오면 안 되는 전문용어: 다시 쓴 글에 (원문에 없던) 이런 말이 새로 생기면 버린다
 _FORBID = ("비겁", "식상", "재성", "관성", "인성", "십성", "자형", "간여지동", "신강", "신약")
+
+LAST_LOG = []   # 화면에 보여 줄 작업 기록 (앱이 읽어 감)
 
 _PARA_RE = re.compile(r"<p\b([^>]*)\bclass=(['\"])ai-body-p\2([^>]*)>(.*?)</p>", re.S)
 
@@ -84,7 +86,7 @@ def _pdf_marks(pdf_bytes):
     return marks, tops, bots, len(doc)
 
 
-def _analyze(runs, marks, tops, bots, npages, tol_lines=1.5):
+def _analyze(runs, marks, tops, bots, npages, tol_lines=2.5):
     """쪽 끝이 비었거나 넘친 대목 목록: [{run, lines(+늘리기/-줄이기)}]"""
     full_bots = [b for i, b in enumerate(bots) if b is not None and i < npages - 1]
     B = max(full_bots) if full_bots else max(b for b in bots if b is not None)
@@ -103,12 +105,12 @@ def _analyze(runs, marks, tops, bots, npages, tol_lines=1.5):
         if blank <= tol_lines:
             continue
         spill = ((e[1] - (tops[e[0]] or e[1])) / lh) + 1   # 마지막 쪽에 넘쳐 있는 줄 수
-        can_shrink = s[0] < e[0] and spill < blank and spill <= 8
+        can_shrink = s[0] < e[0] and spill < blank and spill <= 14
         if can_shrink:
-            todo.append({"run": i, "lines": -(spill + 0.5), "blank": blank})
+            todo.append({"run": i, "lines": -(spill + 2.0), "blank": blank})
             misfit += spill
         else:
-            todo.append({"run": i, "lines": blank - 0.5, "blank": blank})
+            todo.append({"run": i, "lines": blank - 1.5, "blank": blank})
             misfit += blank
     return todo, misfit
 
@@ -192,8 +194,12 @@ def _apply(result_html, plan, rewrite_fn, log):
     return html, changed
 
 
-def fit_html(result_html, build_full_html, rewrite_fn, max_rounds=3, log=print, tol_lines=1.5):
+def fit_html(result_html, build_full_html, rewrite_fn, max_rounds=4, log=print, tol_lines=2.5):
     """감명서 HTML(result_html)을 쪽에 맞게 고쳐 돌려준다. build_full_html(html)->완성 HTML(PDF 만들 때와 같은 것)."""
+    _orig_log = log
+    def log(msg):
+        LAST_LOG.append(str(msg)); _orig_log(msg)
+    LAST_LOG.clear()
     try:
         from playwright.sync_api import sync_playwright
         tagged, n = _tag_paragraphs(result_html)
@@ -215,8 +221,9 @@ def fit_html(result_html, build_full_html, rewrite_fn, max_rounds=3, log=print, 
                 marks, tops, bots, npages = _pdf_marks(pdf)
                 todo, mis = _analyze(runs, marks, tops, bots, npages, tol_lines)
                 log(f"[page_fit] {rnd}회차: {npages}쪽, 손볼 대목 {len(todo)}곳, 어긋남 합계 {mis:.1f}줄")
-                if best_mis is None or mis < best_mis:
-                    best_html, best_mis = cur, mis
+                score = (npages, mis)          # 쪽 수가 적은 판을 먼저, 같으면 어긋남이 적은 판
+                if best_mis is None or score < best_mis:
+                    best_html, best_mis = cur, score
                 if not todo or rnd == max_rounds:
                     break
                 plan = _plan(runs, todo)
