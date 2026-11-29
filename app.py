@@ -1,5 +1,5 @@
 # ==============================================================================
-# app.py (ver 90.1 Master - Claude 전용 버젼 - 솔라피 가동)
+# app.py (ver 90.3 Master - Claude 전용 버젼 - 솔라피 가동)
 # ==============================================================================
 import streamlit as st
 import streamlit.components.v1 as components
@@ -30,7 +30,7 @@ get_oh_class = engine.get_oh_class
 # ==============================================================================
 # 1. 초기 설정 및 공통 함수
 # ==============================================================================
-APP_VERSION = "ver 90.1 Master"
+APP_VERSION = "ver 90.3 Master"
 st.set_page_config(page_title=f"초연시공 Claud{APP_VERSION}", layout="wide")
 
 # 화면 하단 "Hosted with Streamlit" 표시와 프로필 사진 숨기기 시도
@@ -1449,9 +1449,9 @@ if st.session_state.get('app_running', False):
                     import flow_chart
                     _tag_u, _tag_p = ("남명", "여명") if gender == "남성" else ("여명", "남명")
                     _g_u = flow_chart.build_flow_html(engine, ds_hanja, gans, jjis, int(sol_y), daewun_data_list, curr_year,
-                                                      title=f"[ {_tag_u} · {name} 님의 다섯 기운 운세 흐름 ]", height=250)
+                                                      title=f"[ {_tag_u} · {name} 님의 다섯 기운 운세 흐름 ]", height=200)
                     _g_p = flow_chart.build_flow_html(engine, p_ds_hanja, p_gans, p_jjis, int(p_s_year), p_daewun_data_list, curr_year,
-                                                      title=f"[ {_tag_p} · {p_name_val} 님의 다섯 기운 운세 흐름 ]", height=250)
+                                                      title=f"[ {_tag_p} · {p_name_val} 님의 다섯 기운 운세 흐름 ]", height=200)
                     if _g_u: _un_for_u = _g_u
                     if _g_p: _un_for_p = _g_p
                 except Exception as _fe8:
@@ -2480,6 +2480,8 @@ if st.session_state.get('app_running', False):
 
            # 각 순위는 새 페이지에서 시작 (표가 페이지 중간에서 잘리는 것을 방지)
             formatted_ai = re.sub(r"(<div class='sub-title'[^>]*><b>\d\)\s*\d순위)", r"<div style='break-before: page; page-break-before: always;'></div>\1", formatted_ai)
+            # '(2) 성별에 따른 대운 진단' 은 새 쪽에서 시작 (남아·여아 그림이 한 쪽에 같이 들어가도록)
+            formatted_ai = re.sub(r"(<div[^>]*><b>\(2\)\s*성별에 따른 대운 진단)", r"<div style='break-before: page; page-break-before: always;'></div>\1", formatted_ai)
             formatted_ai = formatted_ai + safe_part_5            
 
             couple_header = couple_info_h if 'couple_info_h' in locals() else safe_part_1_gh
