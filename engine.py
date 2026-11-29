@@ -7282,7 +7282,41 @@ def get_all_time_scores_for_date(delivery_date, male_pack, female_pack, parent_d
     evaluated.sort(key=lambda x: x['score'], reverse=True)
     return evaluated
 
-def get_optimized_delivery_days(start_date, end_date, male_pack, female_pack, last_period_date=None, period_cycle=30, top_n=5, min_gap_days=21, parent_dw_info=None, baby_gender='미정', delivery_mode='미정', csection_ji='巳午未申'):
+# ── 병원 진료시간표 (분 단위, 월=0 … 일=6) : 기본값은 청주 모태안여성병원 기준 ──
+HOSPITAL_HOURS_DEFAULT = {'hours': {0: (540, 1080), 1: (540, 1080), 2: (540, 1080), 3: (540, 1080), 4: (540, 1080),
+                                    5: (510, 870), 6: (540, 780)}, 'holiday_open': False}
+HOSPITAL_HOURS_24H = {'hours': {w: (0, 1440) for w in range(7)}, 'holiday_open': True}
+_SURGERY_LAST_BEFORE_CLOSE = 60   # 수술은 진료 마감 60분 전까지 시작 가능
+_SURGERY_MIN_OVERLAP = 45         # 시진이 병원 시간과 45분 이상 겹쳐야 '수술 가능'
+_SIJIN_RANGE = {'子': ((-30, 90), (1410, 1530)), '丑': ((90, 210),), '寅': ((210, 330),), '卯': ((330, 450),),
+                '辰': ((450, 570),), '巳': ((570, 690),), '午': ((690, 810),), '未': ((810, 930),),
+                '申': ((930, 1050),), '酉': ((1050, 1170),), '戌': ((1170, 1290),), '亥': ((1290, 1410),)}
+_KR_HOL_CACHE = {}
+
+
+def _is_kr_holiday(d):
+    """대한민국 공휴일(대체공휴일 포함) 여부. holidays 패키지가 없으면 False"""
+    try:
+        import holidays
+        if d.year not in _KR_HOL_CACHE:
+            _KR_HOL_CACHE[d.year] = holidays.KR(years=d.year)
+        return d in _KR_HOL_CACHE[d.year]
+    except Exception:
+        return False
+
+def _surgery_ji_for_date(d, hospital_hours, allowed_ji):
+    """병원 요일별 진료시간과 공휴일을 반영해 그 날짜에 수술이 가능한 시진 글자들을 돌려줍니다(없으면 빈 글자)."""
+    if _is_kr_holiday(d) and not hospital_hours.get('holiday_open'):
+        return ""
+    h = hospital_hours['hours'].get(d.weekday())
+    if not h:
+        return ""
+    op, cl = h
+    last = cl - _SURGERY_LAST_BEFORE_CLOSE if cl < 1440 else cl
+    return "".join(j for j, rs in _SIJIN_RANGE.items()
+                   if j in allowed_ji and sum(max(0, min(e, last) - max(s, op)) for s, e in rs) >= _SURGERY_MIN_OVERLAP)
+
+def get_optimized_delivery_days(start_date, end_date, male_pack, female_pack, last_period_date=None, period_cycle=30, top_n=5, min_gap_days=21, parent_dw_info=None, baby_gender='미정', delivery_mode='미정', csection_ji='巳午未申', hospital_hours=None):
     """
     출산 희망 기간(start_date~end_date) 안에서 명리적으로 가장 좋은 출산일·시간 TOP N을 찾습니다.
     - male_pack / female_pack : [시주, 일주, 월주, 년주] 순서의 간지 리스트 (예: ["壬子","戊寅","庚申","癸酉"])
@@ -7326,7 +7360,11 @@ def get_optimized_delivery_days(start_date, end_date, male_pack, female_pack, la
         if not slots:
             cur += dt_mod.timedelta(days=1); continue
         best_any = slots[0]
-        day_slots = [s for s in slots if s['ji'] in csection_ji]
+        _ok_ji = csection_ji if hospital_hours is None else _surgery_ji_for_date(cur, hospital_hours, csection_ji)
+        day_slots = [s for s in slots if s['ji'] in _ok_ji]
+        cs_closed = (hospital_hours is not None and not day_slots)   # 그 날은 수술 가능한 시간이 없음(휴진일 등)
+        if cs_closed and delivery_mode == '제왕절개':
+            cur += dt_mod.timedelta(days=1); continue
         best_day = day_slots[0] if day_slots else best_any
         main_slot = best_day if delivery_mode == '제왕절개' else best_any   # 제왕절개면 수술 가능 시간 안의 최고 시각이 대표
         if delivery_mode == '제왕절개':
@@ -7334,7 +7372,7 @@ def get_optimized_delivery_days(start_date, end_date, male_pack, female_pack, la
         elif delivery_mode == '자연·유도분만':
             rank_score = round(best_any['score'], 1)
         else:
-            rank_score = round((best_any['score'] + best_day['score']) / 2.0, 1)
+            rank_score = round(best_any['score'] if cs_closed else (best_any['score'] + best_day['score']) / 2.0, 1)
  
         y_p = main_slot['year_pillar']
         candidates.append({
@@ -7347,6 +7385,7 @@ def get_optimized_delivery_days(start_date, end_date, male_pack, female_pack, la
             'best_any_time': {'time_str': best_any['time_str'], 'time_pillar': best_any['time_pillar'], 'ji': best_any['ji'], 'score': best_any['score'], 'pillars': best_any['pillars'],
                               'good': best_any['good'], 'warn': best_any['warn']},
             'delivery_mode': delivery_mode,
+            'cs_closed': cs_closed,
             'best_day_time': {'time_str': best_day['time_str'], 'time_pillar': best_day['time_pillar'], 'ji': best_day['ji'], 'score': best_day['score'], 'pillars': best_day['pillars'],
                               'good': best_day['good'], 'warn': best_day['warn'], 'parts': best_day.get('parts', {}),
                               'same_as_best': (best_day is best_any), 'score_gap': round(best_any['score'] - best_day['score'], 1)},
