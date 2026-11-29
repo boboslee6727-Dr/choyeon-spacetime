@@ -2463,6 +2463,9 @@ if st.session_state.get('app_running', False):
                         out += flow_chart.build_flow_html(
                             engine, d_p[0], _gans, _jjis, di['delivery_dt'].year, bd['list'], -1,
                             title=f"{icon} {g}일 때의 다섯 기운 운세 흐름 (대운수 {bd['calc_d']}, {bd['dir']})", height=300)
+                if out:
+                    # 그림은 한 쪽에, 나이대별 풀이 글은 다음 쪽부터 (그림 쪽에 글이 끼어들지 않게)
+                    out += "<div style='break-before: page; page-break-before: always;'></div>"
                 return out
 
             def _unwrap_marker(text, name):
