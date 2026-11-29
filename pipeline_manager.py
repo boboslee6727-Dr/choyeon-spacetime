@@ -1,5 +1,5 @@
 # ==============================================================================
-# 🏮 사주박사: (ver 90.3) 신청접수 ~ AI 감명 ~ 솔라피 가동
+# 🏮 사주박사: (ver 90.4) 신청접수 ~ AI 감명 ~ 솔라피 가동
 # ==============================================================================
 import streamlit as st
 import sqlite3
@@ -115,21 +115,40 @@ def _add_page_numbers(pdf_bytes, skip_cover=True, align="center", bottom_mm=7.5)
     writer.write(out)
     return out.getvalue()
 
-def generate_pdf_bytes(result_html):
-    """감명서 HTML을 PDF 바이트로 변환합니다 (브라우저와 동일한 방식 - Playwright/Chromium 사용)."""
+@st.cache_resource
+def _ensure_chromium_installed():
     import subprocess, sys
-    from playwright.sync_api import sync_playwright
+    subprocess.run([sys.executable, "-m", "playwright", "install", "chromium"], check=True)
+    return True
 
-    @st.cache_resource
-    def _ensure_chromium_installed():
-        subprocess.run([sys.executable, "-m", "playwright", "install", "chromium"], check=True)
-        return True
-    _ensure_chromium_installed()
 
+def build_full_html(result_html):
+    """감명서 HTML을 PDF용 완성 HTML(글꼴·공통 CSS 포함)로 감쌉니다. PDF 만들기와 쪽 맞춤이 똑같이 씁니다."""
     font_link = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;900&family=Nanum+Gothic:wght@400;700;800;900&family=Nanum+Myeongjo:wght@400;700;800&display=swap">'
     reset_css = "<style>html, body { margin: 0 !important; padding: 0 !important; }</style>"
     no_css_pn = "<style>@media print { @page { @bottom-center { content: none; } } }</style>"
-    full_html = f"""<!DOCTYPE html><html><head><meta charset="utf-8">{font_link}{reset_css}{html_views.get_global_css()}{no_css_pn}</head><body>{result_html}</body></html>"""
+    return f"""<!DOCTYPE html><html><head><meta charset="utf-8">{font_link}{reset_css}{html_views.get_global_css()}{no_css_pn}</head><body>{result_html}</body></html>"""
+
+
+def fit_report_html(result_html, client, model_name, max_rounds=3):
+    """쪽 끝 여백에 맞춰 본문 문단 길이를 AI로 다듬은 감명서 HTML을 돌려줍니다. (실패하면 원본 그대로)"""
+    try:
+        import page_fit
+        _ensure_chromium_installed()
+        rewriter = page_fit.make_claude_rewriter(client, model_name)
+        return page_fit.fit_html(result_html, build_full_html, rewriter, max_rounds=max_rounds, log=print)
+    except Exception as _e:
+        print(f"쪽 맞춤 건너뜀(원본 그대로): {type(_e).__name__}: {_e}")
+        return result_html
+
+
+def generate_pdf_bytes(result_html):
+    """감명서 HTML을 PDF 바이트로 변환합니다 (브라우저와 동일한 방식 - Playwright/Chromium 사용)."""
+    from playwright.sync_api import sync_playwright
+
+    _ensure_chromium_installed()
+
+    full_html = build_full_html(result_html)
 
     with sync_playwright() as p:
         browser = p.chromium.launch()
