@@ -1,5 +1,5 @@
 # ==============================================================================
-# html_views.py (ver 90.1 - engine.py와 동일한 기준으로 구조 재정리판)
+# html_views.py (ver 90.2 - engine.py와 동일한 기준으로 구조 재정리판)
 # 재정리 기준: 공용 CSS/포맷터 -> 공통 사주표 컴포넌트 -> 서술형 안내문구 ->
 #              궁합/택일 부가 컴포넌트 -> 초연 시공명리 "타 감명서 비교" 전용 렌더링(맨 마지막)
 # 함수 로직은 전혀 수정하지 않았고, 배치 순서와 섹션 주석만 재정리했습니다.
@@ -561,6 +561,18 @@ def get_golden_text(name, w_val, i_val, s_name, s_type, s_desc, mb="子", gyuk_n
     <hr style="border: 0; border-top: 2px solid #000000; margin: 25px 0;">
     """
 
+def get_signature_block_html(sign_html="", margin_top=14):
+    """맺음말 맨 끝의 서명 묶음: 오른쪽에 2줄 글자 + 그 옆에 낙관. (1-x, 3-x 맺음말이 똑같이 사용)"""
+    return f"""
+        <div style='display: flex; justify-content: flex-end; align-items: center; gap: 18px; margin-top: {margin_top}px; page-break-inside: avoid; break-inside: avoid;'>
+            <div style='text-align: right;'>
+                <div style='font-weight: 900; font-size: 18px; color: #1A237E; font-family: "Nanum Myeongjo", serif;'>- 초연 시공명리 연구소 -</div>
+                <div style='font-weight: 900; font-size: 18px; color: #1A237E; font-family: "Nanum Myeongjo", serif; margin-top: 4px;'>[사주박사]</div>
+            </div>
+            {sign_html}
+        </div>
+    """
+
 def get_closing_html(name, sign_html=""):
     return f"""
     <div style='margin-top: 12px;'>
@@ -569,13 +581,7 @@ def get_closing_html(name, sign_html=""):
         <p style='text-indent: 15px; text-align: justify; line-height: 1.8; margin-bottom: 8px;'>따라서 오늘의 '초연 시공명리와의 인연'이 <span style="font-weight:600;">{name}님</span>의 삶이라는 긴 여정에서 올바른 방향을 잡는 든든한 <span style="font-weight:600;">'나침반'</span>이 되기를 진심으로 기원합니다.</p>
         <div style='page-break-inside: avoid; break-inside: avoid;'>
         <p style='text-indent: 15px; text-align: justify; line-height: 1.8; margin-bottom: 8px; page-break-after: avoid; break-after: avoid;'>앞으로 <span style="font-weight:600;">'인생의 길흉화복'</span>과 <span style="font-weight:600;">'명리에 대한 더 깊은 지혜'</span>가 필요하실 때 언제든 <span style="font-weight:600;">'초연 시공명리 연구소 사주박사'</span>를 찾아 주십시오.</p>
-        <div style='display: flex; justify-content: flex-end; align-items: center; gap: 18px; margin-top: 14px;'>
-            <div style='text-align: right;'>
-                <div style='font-weight: 900; font-size: 18px; color: #1A237E;'>- 초연 시공명리 연구소 -</div>
-                <div style='font-weight: 900; font-size: 18px; color: #1A237E; margin-top: 4px;'>사주박사 드림</div>
-            </div>
-            {sign_html}
-        </div>
+        {get_signature_block_html(sign_html, 14)}
         </div>
     </div>
     """
@@ -612,12 +618,12 @@ def get_gunghap_score_visual_html(gh_engine):
     </div>
     """
  
-def get_gunghap_closing(name1, name2):
+def get_gunghap_closing(name1, name2, sign_html=""):
     return f"""
     <div style='margin-top: 40px; padding-top: 30px; page-break-inside: avoid;'>
         <p style='font-family: "Nanum Myeongjo", serif; font-size: 15px; line-height: 1.8; color: #333;'>&nbsp;&nbsp;&nbsp;&nbsp;두 분의 <b style='color:#1A237E;'>'만남'</b>은 결코 우연이 아닌, <b style='color:#1A237E;'>'수많은 인연의 이치 속에서 기적처럼 찾아온 귀한 인연'</b>입니다. 사주팔자는 각자의 명식이지만, <b style='color:#1A237E;'>'궁합(宮合)'</b>은 두 명식이 만나 그려내는 새로운 <b style='color:#1A237E;'>'조화와 상생'</b>입니다.</p>
         <p style='font-family: "Nanum Myeongjo", serif; font-size: 15px; line-height: 1.8; color: #333; margin-top: 10px;'>&nbsp;&nbsp;&nbsp;&nbsp;서로의 기운을 보완하고 다독여주는 든든한 <b style='color:#1A237E;'>'반려자'</b>가 되시기를 진심으로 기원하며, 두 분의 앞날에 늘 전통 명리의 축복이 가득하시길 소망합니다.</p>
-        <div style='text-align: right; margin-top: 25px;'><span style='font-weight: 900; font-size: 16px; color: #1A237E; font-family: "Nanum Myeongjo", serif;'>- 초연 시공명리 연구소 [사주박사] 드림 -</span></div>
+        {get_signature_block_html(sign_html, 25)}
     </div>
     """
  
