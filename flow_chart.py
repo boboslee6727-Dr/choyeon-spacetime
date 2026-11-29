@@ -171,7 +171,7 @@ def _band(xs, vg, va, Y):
             poly([c, a1, b1], d1 / 2)
         else:
             poly([a0, a1, b1, b0], (d0 + d1) / 2)
-    return [f"<path d='{v}' fill='{'#43A047' if up else '#E91E63'}' fill-opacity='{(0.38 if up else 0.34) if strong else (0.2 if up else 0.16)}'/>"
+    return [f"<path d='{v}' fill='{'#43A047' if up else '#E91E63'}' fill-opacity='{(0.38 if up else 0.20) if strong else (0.2 if up else 0.09)}'
             for (up, strong), v in d.items()]
 
 YONG_LEVELS = ((50, "필요한 기운이 아주 풍성하게 들어오는 시기"), (20, "도움이 되는 기운이 잘 들어오는 시기"),
