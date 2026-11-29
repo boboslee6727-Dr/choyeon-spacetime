@@ -128,8 +128,9 @@ def generate_pdf_bytes(result_html):
 
     font_link = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;900&family=Nanum+Gothic:wght@400;700;800;900&family=Nanum+Myeongjo:wght@400;700;800&display=swap">'
     reset_css = "<style>html, body { margin: 0 !important; padding: 0 !important; }</style>"
-    full_html = f"""<!DOCTYPE html><html><head><meta charset="utf-8">{font_link}{reset_css}{html_views.get_global_css()}</head><body>{result_html}</body></html>"""
-
+    # 서버 PDF는 아래 _add_page_numbers가 '쪽/전체' 번호를 찍으므로, 화면 인쇄용 CSS 쪽 번호는 꺼서 두 번 찍히지 않게 함
+    no_css_pn = "<style>@media print { @page { @bottom-center { content: none; } } }</style>"
+    full_html = f"""<!DOCTYPE html><html><head><meta charset="utf-8">{font_link}{reset_css}{html_views.get_global_css()}{no_css_pn}</head><body>{result_html}</body></html>"""
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page(viewport={"width": 794, "height": 1123})
