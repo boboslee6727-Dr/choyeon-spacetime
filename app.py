@@ -1114,7 +1114,7 @@ if st.session_state.get('app_running', False):
             elif str(u_product).startswith("2-3"): _th = (["인성"], ["식상"], "학업", ["재성"])
             elif str(u_product).startswith("2-4"): _th = (["관성"], ["인성"], "직업", ["식상"])
             elif str(u_product).startswith("2-5"): _th = (["비겁"], ["인성"], "건강", ["관성"])
-            flow_html_th = flow_chart.build_flow_html(engine, ds_hanja, gans, jjis, int(sol_y), daewun_data_list, curr_year, title=f"[ 십성의 흐름 · {_th[2]} ]", focus=_th[0], sub=_th[1], contra=_th[3]) if _th else ""
+            flow_html_th = flow_chart.build_flow_html(engine, ds_hanja, gans, jjis, int(sol_y), daewun_data_list, curr_year, title=f"[ 다섯 기운의 흐름 · {_th[2]} ]", focus=_th[0], sub=_th[1], contra=_th[3]) if _th else ""
         except Exception as _fe5:
             flow_html_th = ""
             st.warning(f"⚠️ [십성의 흐름 · 테마] 그림표를 만들지 못했습니다: {type(_fe5).__name__}: {_fe5}")
@@ -1449,9 +1449,9 @@ if st.session_state.get('app_running', False):
                     import flow_chart
                     _tag_u, _tag_p = ("남명", "여명") if gender == "남성" else ("여명", "남명")
                     _g_u = flow_chart.build_flow_html(engine, ds_hanja, gans, jjis, int(sol_y), daewun_data_list, curr_year,
-                                                      title=f"[ {_tag_u} · {name} 님의 십성운세 흐름 ]", height=300)
+                                                      title=f"[ {_tag_u} · {name} 님의 다섯 기운 운세 흐름 ]", height=250)
                     _g_p = flow_chart.build_flow_html(engine, p_ds_hanja, p_gans, p_jjis, int(p_s_year), p_daewun_data_list, curr_year,
-                                                      title=f"[ {_tag_p} · {p_name_val} 님의 십성운세 흐름 ]", height=300)
+                                                      title=f"[ {_tag_p} · {p_name_val} 님의 다섯 기운 운세 흐름 ]", height=250)
                     if _g_u: _un_for_u = _g_u
                     if _g_p: _un_for_p = _g_p
                 except Exception as _fe8:
@@ -1462,7 +1462,11 @@ if st.session_state.get('app_running', False):
             male_block = u_full if gender == "남성" else p_full
             female_block = p_full if gender == "남성" else u_full
 
-            if hasattr(html_views, 'get_couple_fact_split_layout'):
+            if u_product.startswith("3-3"):
+                # 3-3: 남명 한 페이지, 여명 한 페이지 (순위별 페이지 나누기와 같은 방식)
+                _pb = "<div style='break-before: page; page-break-before: always;'></div>"
+                part_1_fact_gunghap = f"{male_block}{_pb}{female_block}"
+            elif hasattr(html_views, 'get_couple_fact_split_layout'):
                 part_1_fact_gunghap = html_views.get_couple_fact_split_layout(male_block, female_block)
             else:
                 part_1_fact_gunghap = f"{male_block}<br>{female_block}"
@@ -2418,7 +2422,7 @@ if st.session_state.get('app_running', False):
                         f"<span style='font-size:17px; font-weight:900; color:#1A237E;'>👶 아기 완성 명식 — {dt_.year}년 {dt_.month}월 {dt_.day}일({di['weekday_kr']}) {_ts(di['best_time'])}</span><br>"
                         f"<span style='font-size:13px; font-weight:bold; color:#555;'>(명리 종합점수 {di['score']}점 · {_basis})</span></div>")
                 _dw = '/'.join(f"{g}({di['baby_daewun'][g]['calc_d']},{di['baby_daewun'][g]['dir']})" for g in ('남아', '여아') if bg in ('미정', g))
-                bar = ("<div style='border:2px solid #3E2723; margin-top:12px; padding:8px; display:flex; flex-wrap:nowrap; justify-content:space-between; gap:0 6px; white-space:nowrap; "
+                bar = ("<div style='border:2px solid #3E2723; margin-top:8px; padding:8px; display:flex; flex-wrap:nowrap; justify-content:space-between; gap:0 6px; white-space:nowrap; "
                        "font-weight:900; font-size:11.5px; border-radius:8px;'>"
                        f"<div>🔢 대운수: {_dw}</div>"
                        f"<div>💥 오행: 木{cnt['목']} 火{cnt['화']} 土{cnt['토']} 金{cnt['금']} 水{cnt['수']}</div>"
@@ -2427,7 +2431,7 @@ if st.session_state.get('app_running', False):
                 try:
                     _ys_txt = engine.get_yongshin_analysis(cnt, m_p[1], d_p[0], d_p[1], gans=gans, jjis=jjis)
                     _ys_full = html_views.get_master_bar(0, 0, 0, 0, 0, 0, "", "", "", "", "", yongshin_text=_ys_txt)
-                    _ys_i = _ys_full.find("<div style='border:2px solid #3E2723; margin-top:6px")
+                    _ys_i = _ys_full.find("<div style='border:2px solid #3E2723; margin-top:4px")
                     if _ys_i >= 0:
                         bar += _ys_full[_ys_i:]
                 except Exception:
@@ -2437,8 +2441,8 @@ if st.session_state.get('app_running', False):
                 any_t = di.get('best_any_time', {})
                 if di.get('delivery_mode') == '제왕절개':
                     if any_t and any_t.get('time_str') != di['best_time']['time_str']:
-                        note = (f"<div style='margin-top:8px; font-size:13px; font-weight:bold; color:#555;'>🌿 자연·유도분만 희망 시간대는 {_ts(any_t)}이며, 시주는 "
-                                f"<span style='color:#1A237E;'>{any_t['time_pillar']}</span>입니다. (태어나는 시각은 미리 정할 수 없어 참고용입니다)</div>")
+                        note = (f"<div style='margin-top:8px; font-size:13px; font-weight:bold; color:#555; white-space:nowrap;'>🌿 자연·유도분만 희망 시간대: {str(any_t['time_str']).split(' (')[0]} "
+                                f"<span style='color:#1A237E;'>{any_t['time_pillar']}</span>. (출생 시각은 미리 정할 수 없어 참고용)</div>")
                 elif day_t and day_t.get('time_str') != di['best_time']['time_str']:
                     note = (f"<div style='margin-top:8px; font-size:13px; font-weight:bold; color:#555;'>🏥 제왕절개(수술 가능 시간) 추천 {_ts(day_t)}에는 시주만 "
                             f"<span style='color:#1A237E;'>{day_t['time_pillar']}</span>(으)로 바뀝니다.</div>")
@@ -2458,7 +2462,7 @@ if st.session_state.get('app_running', False):
                         bd = di['baby_daewun'][g]
                         out += flow_chart.build_flow_html(
                             engine, d_p[0], _gans, _jjis, di['delivery_dt'].year, bd['list'], -1,
-                            title=f"{icon} {g}일 때의 십성운세 흐름 (대운수 {bd['calc_d']}, {bd['dir']})", height=300)
+                            title=f"{icon} {g}일 때의 다섯 기운 운세 흐름 (대운수 {bd['calc_d']}, {bd['dir']})", height=300)
                 return out
 
             def _unwrap_marker(text, name):
@@ -2476,7 +2480,8 @@ if st.session_state.get('app_running', False):
             formatted_ai = formatted_ai + safe_part_5            
 
             couple_header = couple_info_h if 'couple_info_h' in locals() else safe_part_1_gh
-            body_content = f"{main_title_html}{couple_header}<div style='break-before: page; page-break-before: always;'></div>{formatted_ai}"
+            _t33 = html_views.get_main_title_html("커플의 사주팔자와 다섯 기운 운세흐름")
+            body_content = f"{_t33}{couple_header}<div style='break-before: page; page-break-before: always;'></div>{formatted_ai}"
             final_render_html = html_views.get_final_report_box(body_content) if hasattr(html_views, 'get_final_report_box') else f"<div class='vip-frame-box'>{body_content}</div>"
 
         # ----------------------------------------------------------------------
