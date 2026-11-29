@@ -208,7 +208,7 @@ def _legend(els, COL, ys):
     return h
 
 def build_flow_html(engine, ds, gans, jjis, birth_year, daewun_list, curr_year,
-                    title="[ 십성의 흐름 ]", max_age=100, mode="life", width=760, focus=None, sub=None, contra=None, height=430):
+                    title="[ 다섯 기운의 흐름 ]", max_age=100, mode="life", width=760, focus=None, sub=None, contra=None, height=430):
     """대운표 아래에 붙일 HTML(SVG 포함). 문제가 생기면 빈 문자열을 돌려줘서 화면이 깨지지 않게 합니다."""
     try:
         by = int(birth_year)
@@ -514,13 +514,13 @@ FLOW_WIDTH = 520   # 1-2, 1-3 그림의 가로 폭 (숫자를 줄이면 더 좁�
 
 
 def build_flow_dev_year_html(engine, ds, gans, jjis, birth_year, daewun_list, curr_year,
-                             title="[ 십성의 흐름 · 현재 대운 10년 ]"):
+                             title="[ 다섯 기운의 흐름 · 현재 대운 10년 ]"):
     return build_flow_html(engine, ds, gans, jjis, birth_year, daewun_list, curr_year,
                            title=title, mode="daewun", width=FLOW_WIDTH)
 
 
 def build_flow_month_html(engine, ds, gans, jjis, birth_year, daewun_list, curr_year, curr_month,
-                          title="[ 십성의 흐름 · 올해 월별 ]"):
+                          title="[ 다섯 기운의 흐름 · 올해 월별 ]"):
     try:
         by = int(birth_year)
         els = _group_elements(engine, ds)
@@ -602,7 +602,7 @@ W_ILUN = 2.0    # 일진 천간/지지 기본 힘
 
 
 def build_flow_week_html(engine, ds, gans, jjis, birth_year, daewun_list, target_date, weekly_days_data,
-                         title="[ 십성의 흐름 · 이번 주 ]"):
+                         title="[ 다섯 기운의 흐름 · 이번 주 ]"):
     try:
         import datetime as _dt
         by = int(birth_year)
@@ -697,7 +697,7 @@ def build_flow_couple_html(engine, m, f, curr_year, height=300):
     out = []
     for tag, p in (("남명", m), ("여명", f)):
         h = build_flow_html(engine, p["ds"], p["gans"], p["jjis"], p["by"], p["dw"], curr_year,
-                            title=f"[ {tag} · {p.get('name', '')} 님의 십성 흐름 ]", height=height)
+                            title=f"[ {tag} · {p.get('name', '')} 님의 다섯 기운 흐름 ]", height=height)
         if not h:
             return ""
         out.append(h)
@@ -708,9 +708,11 @@ def build_flow_couple_html(engine, m, f, curr_year, height=300):
 # ============================================================
 _NOTE_FIX = (
     ("※ 점수 = 타고난 사주 + 10년마다 바뀌는 큰 흐름 + 해마다의 흐름을 합친 값입니다. 점선 100 = 기준선",
-     "※ 점수 = 타고난 사주 + 큰 흐름 + 해마다의 흐름 · 보라색 점선 = 다섯 기운의 평균 점수"),
+     "※ 기운의 세기 = 타고난 사주 + 큰 흐름 + 해마다의 흐름을 합친 값 &nbsp; ※ 보라색 점선 = 다섯 기운의 평균"),
     ("※ 앞의 큰 그림과 같은 눈금입니다. 점수 = 타고난 사주 + 큰 흐름 + 올해의 흐름 + 달마다 들어오는 기운. 점선 100 = 기준선",
-     "※ 점수 = 사주 + 큰 흐름 + 올해 흐름 + 달의 기운 · 보라색 점선 = 다섯 기운의 평균 점수"),
+     "※ 기운의 세기 = 사주 + 큰 흐름 + 올해 흐름 + 달의 기운 &nbsp; ※ 보라색 점선 = 다섯 기운의 평균"),
+    ("※ 점수 = 사주 + 큰 흐름 + 올해·이달 흐름 + 그날의 기운 · 보라색 점선 = 다섯 기운의 평균 점수",
+     "※ 기운의 세기 = 사주 + 큰 흐름 + 올해·이달 흐름 + 그날의 기운 &nbsp; ※ 보라색 점선 = 다섯 기운의 평균"),
 )
 
 
