@@ -180,8 +180,10 @@ def build_flow_html(engine, ds, gans, jjis, birth_year, daewun_list, curr_year,
             yy = Y(gv)
             s.append(f"<line x1='{L}' x2='{L + pw}' y1='{yy:.1f}' y2='{yy:.1f}' stroke='#ececec' stroke-width='1'/>")
             s.append(f"<text x='{L - 6}' y='{yy + 4:.1f}' font-size='11' fill='#6b6458' text-anchor='end'>{gv}</text>")
-        # 평균선 100
-        s.append(f"<line x1='{L}' x2='{L + pw}' y1='{Y(100):.1f}' y2='{Y(100):.1f}' stroke='#B8902F' stroke-width='1.2' stroke-dasharray='5,4'/>")
+        # 평균 곡선: 그 해 다섯 기운의 평균 (사주+대운+세운에 따라 굴곡)
+        _avg = [sum(sm[g][i] for g in GROUPS) / 5.0 for i in range(idx0, idx1 + 1)]
+        _apts = [(X(ys[idx0 + k]), Y(_avg[k])) for k in range(len(_avg))]
+        s.append(f"<path d='{_path(_apts, T, T + ph)}' fill='none' stroke='#7B1FA2' stroke-width='2.2' stroke-dasharray='5,4' stroke-linecap='round'/>")
         # 대운 경계
         for st_y, en_y, dw in periods:
             if y0 < st_y <= y1:
@@ -496,7 +498,8 @@ def build_flow_month_html(engine, ds, gans, jjis, birth_year, daewun_list, curr_
             yy = Y(gv)
             s.append(f"<line x1='{L}' x2='{L + pw}' y1='{yy:.1f}' y2='{yy:.1f}' stroke='#ececec' stroke-width='1'/>")
             s.append(f"<text x='{L - 6}' y='{yy + 4:.1f}' font-size='11' fill='#6b6458' text-anchor='end'>{gv}</text>")
-        s.append(f"<line x1='{L}' x2='{L + pw}' y1='{Y(100):.1f}' y2='{Y(100):.1f}' stroke='#B8902F' stroke-width='1.2' stroke-dasharray='5,4'/>")
+        _avg = [sum(sm[g][i] for g in GROUPS) / 5.0 for i in range(12)]
+        s.append(f"<path d='{_path([(X(i), Y(_avg[i])) for i in range(12)], T, T + ph)}' fill='none' stroke='#7B1FA2' stroke-width='2.2' stroke-dasharray='5,4' stroke-linecap='round'/>")
         for g in GROUPS:
             pts = [(X(i), Y(sm[g][i])) for i in range(12)]
             s.append(f"<path d='{_path(pts, T, T + ph)}' fill='none' stroke='{COL[g]}' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/>")
@@ -587,7 +590,8 @@ def build_flow_week_html(engine, ds, gans, jjis, birth_year, daewun_list, target
             yy = Y(gv)
             s.append(f"<line x1='{L}' x2='{L + pw}' y1='{yy:.1f}' y2='{yy:.1f}' stroke='#ececec' stroke-width='1'/>")
             s.append(f"<text x='{L - 6}' y='{yy + 4:.1f}' font-size='11' fill='#6b6458' text-anchor='end'>{gv}</text>")
-        s.append(f"<line x1='{L}' x2='{L + pw}' y1='{Y(100):.1f}' y2='{Y(100):.1f}' stroke='#B8902F' stroke-width='1.2' stroke-dasharray='5,4'/>")
+        _avg = [sum(sm[g][i] for g in GROUPS) / 5.0 for i in range(7)]
+        s.append(f"<path d='{_path([(X(i), Y(_avg[i])) for i in range(7)], T, T + ph)}' fill='none' stroke='#7B1FA2' stroke-width='2.2' stroke-dasharray='5,4' stroke-linecap='round'/>")
         for g in GROUPS:
             pts = [(X(i), Y(sm[g][i])) for i in range(7)]
             s.append(f"<path d='{_path(pts, T, T + ph)}' fill='none' stroke='{COL[g]}' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/>")
@@ -651,6 +655,8 @@ def _finish(fn):
             return h
         for _o, _n in _NOTE_FIX:
             h = h.replace(_o, _n)
+        h = h.replace("점선(100) = 다섯 기운의 평균 점수", "보라색 점선 = 그 시기 다섯 기운의 평균")
+        h = h.replace("점선(100) = 다섯 기운의 평균 점수", "점선(100) = 타고난 사주만 볼 때의 다섯 기운 평균(기준선)")
         return "<div style='break-inside:avoid; page-break-inside:avoid;'>" + h + "</div>"
     _w.__name__ = fn.__name__
     return _w
