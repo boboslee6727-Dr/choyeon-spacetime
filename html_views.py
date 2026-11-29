@@ -369,7 +369,7 @@ def get_master_bar(calc_d, m, f, e, mtl, w, guiin, n_gong, i_gong, samjae_color,
         else:
             _yong = _y1
         _ys_row = f"""
-    <div style='border:2px solid #3E2723; margin-top:4px; padding:6px 8px; font-weight:900; font-size:12px; border-radius:8px; text-align:center;'>
+    <div style='border:2px solid #3E2723; margin-top:6px; padding:6px 8px; font-weight:900; font-size:12px; border-radius:8px; text-align:center;'>
         ⭐ 용신: {_yong} &nbsp;|&nbsp; 희신: {_pick('희신')} &nbsp;|&nbsp; 기신: {_pick('기신')} &nbsp;|&nbsp; 구신: {_pick('구신')} &nbsp;|&nbsp; 한신: {_pick('한신')}
     </div>"""
     return f"""
