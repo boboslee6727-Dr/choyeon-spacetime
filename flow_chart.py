@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*- ver 1.7
+# -*- coding: utf-8 -*- ver 90.2
 """
 flow_chart.py  —  [ 십성의 흐름 ] 그래프 (새 파일)
 - 대운(천간·지지 십성 × 일간 기준 12운성) + 세운(같은 방식)을 원국 위에 더해
@@ -13,6 +13,8 @@ GROUPS = ["비겁", "식상", "재성", "관성", "인성"]
 # 앱 사주표의 오행색과 동일 (html_views .color-목/화/토/금/수)
 EL_COLOR = {"목": "#2E7D32", "화": "#C62828", "토": "#F9A825", "금": "#9E9E9E", "수": "#212121"}
 EL_HANJA = {"목": "木", "화": "火", "토": "土", "금": "金", "수": "水"}
+# 그림 범례에 쓰는 기운의 뜻: 두 가지씩 (육친 관계는 AI 풀이 글에서만 말함)
+GROUP_LABEL = {"비겁": "동료·경쟁", "식상": "표현·행동", "재성": "재물·실행", "관성": "책임·직장", "인성": "배움·문서"}
 
 # 12운성 점수표 (박사님 확정, 0~100)
 SCORE12 = {"장생": 70, "목욕": 50, "관대": 80, "건록": 90, "제왕": 100, "쇠": 55,
@@ -201,7 +203,7 @@ def _legend(els, COL, ys):
     h = "".join(
         f"<span style='margin:0 8px; white-space:nowrap; font-size:13px; font-weight:700; color:{COL[g] if els[g] != '토' else '#B07800'};'>"
         f"<span style='display:inline-block; width:10px; height:10px; background:{COL[g]}; margin-right:4px;'></span>"
-        f"{'⭐' if els[g] in ys else ''}{EL_HANJA.get(els[g], '')} {g}</span>"
+        f"{'⭐' if els[g] in ys else ''}{EL_HANJA.get(els[g], '')} {GROUP_LABEL.get(g, g)}</span>"
         for g in GROUPS)
     if ys:
         h += "<div style='font-size:11px; color:#666; margin-top:3px;'>⭐ 용신 · 초록 칠 = 용신 기운이 평균보다 센 시기(진할수록 풍성) · 분홍 칠 = 평균보다 약한 시기(진할수록 부족)</div>"
