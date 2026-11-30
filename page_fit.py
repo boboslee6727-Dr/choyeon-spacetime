@@ -1,5 +1,5 @@
 # ==============================================================================
-# page_fit.py (ver 90.6) - 감명서의 쪽 끝 여백을 AI 통변 길이로 맞추는 도우미
+# page_fit.py (ver 90.61) - 감명서의 쪽 끝 여백을 AI 통변 길이로 맞추는 도우미
 #   1) 감명서 HTML을 PDF와 똑같이 그려 보고, 쪽 끝이 비었거나 몇 줄이 다음 쪽으로 넘친 곳을 찾는다.
 #   2) 그 대목의 본문 문단만 AI에게 '몇 자 더/덜' 다시 쓰게 한다. (다른 글은 건드리지 않음)
 #   3) 다시 그려 보고, 맞을 때까지(최대 max_rounds번) 되풀이한다. 실패하면 가장 나은 판을 쓴다.
@@ -195,7 +195,7 @@ def _plan(runs, todo, max_growth=1.0, min_shrink=0.5):
     return plan
 
 
-def make_claude_rewriter(client, model, max_tokens=2000):
+def make_claude_rewriter(client, model, max_tokens=4000):
     """anthropic 클라이언트로 문단 길이만 다시 맞추는 함수를 만든다."""
     def rewrite(inner_html, target_chars, direction):
         cur = _plain_len(inner_html)
