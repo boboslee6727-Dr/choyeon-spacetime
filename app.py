@@ -81,12 +81,18 @@ if 'app_running' not in st.session_state:
 @st.cache_data
 def load_choyeon_db():
     file_path = 'choyeon_db.json'
-    if not os.path.exists(file_path): return {}
+    if not os.path.exists(file_path):
+        print("⚠️ choyeon_db.json 파일이 없습니다")
+        return {}
     try:
         with open(file_path, 'r', encoding='utf-8') as f: return json.load(f)
-    except Exception: return {}
+    except Exception as _e:
+        print(f"⚠️ choyeon_db.json 읽기 실패: {type(_e).__name__}: {_e}")
+        return {}
 
 choyeon_db = load_choyeon_db()
+if not choyeon_db:
+    st.error("⚠️ 초연 풀이 자료(choyeon_db.json)를 읽지 못했습니다. 파일이 있는지, 형식이 맞는지 확인해 주세요.")
 
 def _save_report_to_db(html_text):
     """감명서를 주문표(result_html)에 보관 — 앱이 다시 시작돼도 AI를 다시 부르지 않고 불러오기 위함"""
