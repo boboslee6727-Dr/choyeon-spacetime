@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*- ver 90.5
 """
 naming_onepage.py  -  4-3 신생아 '한 장 작명서' (시안 4 확정판, 2026-11-25)
 naming_ui.py 와 같은 폴더에 두고, naming_ui.py 에서 import naming_onepage as op 로 불러 씁니다.
@@ -15,8 +15,8 @@ from html import escape as _esc
 _JI = '子丑寅卯辰巳午未申酉戌亥'
 _ANIMAL = dict(zip(_JI, ['쥐', '소', '호랑이', '토끼', '용', '뱀', '말', '양', '원숭이', '닭', '개', '돼지']))
 _JI_OH = dict(zip(_JI, '水土木木土火火土金金土水'))
-_MONTH_OF = dict(zip('寅卯辰巳午未申酉戌亥子丑', range(1, 13)))           	# 월지 → 음력 월
-_OH_MONTH = {'水': '子', '木': '卯', '火': '午', '金': '酉'}              		# 오행이 가장 순수한 달
+_MONTH_OF = dict(zip('寅卯辰巳午未申酉戌亥子丑', range(1, 13)))          # 월지 → 음력 월
+_OH_MONTH = {'水': '子', '木': '卯', '火': '午', '金': '酉'}              # 오행이 가장 순수한 달
 _COLOR = {'木': '초록·청색', '火': '붉은색', '土': '노랑·황토색', '金': '흰색·은색', '水': '검정·남색'}
 _SIX_HAP = [('子', '丑'), ('寅', '亥'), ('卯', '戌'), ('辰', '酉'), ('巳', '申'), ('午', '未')]
 _SAM_HAP = ['申子辰', '亥卯未', '寅午戌', '巳酉丑']
@@ -202,11 +202,11 @@ _CSS = """<style>
 .op2-page{max-width:194mm;margin:0 auto;font-family:'Noto Serif KR','Noto Serif CJK KR',serif;color:#222;box-sizing:border-box}
 .op2-page *{box-sizing:border-box}
 .op2-frame{border:2.4px solid #1A237E;border-radius:18px;padding:5px;background:#fff;min-height:277mm}
-.op2-inner{border:1px solid #b8962e;border-radius:13px;padding:7mm 12mm 6mm;display:flex;flex-direction:column;min-height:calc(277mm - 12px);background:linear-gradient(#fff,#fffdf6)}
+.op2-inner{border:1px solid #b8962e;border-radius:13px;padding:5mm 11mm 3mm;display:flex;flex-direction:column;min-height:calc(277mm - 12px);background:linear-gradient(#fff,#fffdf6)}
 .op2-orn{text-align:center;color:#b8962e;letter-spacing:6px;font-size:11px;line-height:1}
-.op2-t{text-align:center;color:#1A237E;font-size:42px;font-weight:900;letter-spacing:22px;margin:4px 0 12px 22px;line-height:1.1}
+.op2-t{text-align:center;color:#1A237E;font-size:36px;font-weight:900;letter-spacing:20px;margin:2px 0 8px 20px;line-height:1.1}
 .op2-rule{height:0;border-top:1px solid #b8962e;border-bottom:1px solid #b8962e;padding-top:2px;margin:0 0 11px}
-.op2-birth{text-align:center;line-height:1.9;font-size:14.5px;margin-bottom:13px}
+.op2-birth{text-align:center;line-height:1.7;font-size:13.5px;margin-bottom:9px}
 .op2-birth b{color:#1A237E}
 .op2-birth .gj{font-size:15.5px;font-weight:700;color:#1A237E;letter-spacing:1px}
 .op2-names{display:flex;gap:12px;margin-bottom:6px}
@@ -214,22 +214,22 @@ _CSS = """<style>
 .op2-rk{position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:#1A237E;color:#fff;border-radius:11px;padding:0 15px;font-size:11px;letter-spacing:2px;white-space:nowrap}
 .op2-hj{display:flex;justify-content:center;gap:14px;margin-top:4px}
 .op2-hj div{display:flex;flex-direction:column;align-items:center}
-.op2-hj b{font-size:46px;line-height:1.05;color:#111;font-weight:900}
+.op2-hj b{font-size:38px;line-height:1.05;color:#111;font-weight:900}
 .op2-hj small{font-size:10.5px;color:#6b5a1e;margin-top:2px;white-space:nowrap}
 .op2-kr{font-size:17px;font-weight:700;color:#1A237E;letter-spacing:6px;margin-top:5px}
 .op2-ch{display:flex;gap:3px;justify-content:center;flex-wrap:wrap;margin-top:8px}
 .op2-ch span{font-size:10px;background:#eef0fb;color:#1A237E;border-radius:9px;padding:1px 6px;white-space:nowrap}
-.op2-page h3{font-size:15.5px;color:#1A237E;margin:12px 0 5px;border-left:4px solid #b8962e;padding-left:8px;letter-spacing:1px}
-.op2-page p{margin:0 0 6px;font-size:13.6px;line-height:1.9;text-align:justify;text-indent:12px}
+.op2-page h3{font-size:15.5px;color:#1A237E;margin:8px 0 3px;border-left:4px solid #b8962e;padding-left:8px;letter-spacing:1px}
+.op2-page p{margin:0 0 6px;font-size:12.6px;line-height:1.68;text-align:justify;text-indent:12px}
 .op2-page p em{font-style:normal;color:#1A237E;font-weight:700}
-.op2-sg{margin-top:auto;padding-top:4px;padding-bottom:7mm}
+.op2-sg{margin-top:auto;padding-top:4px;padding-bottom:2mm}
 .op2-pl{text-align:center;font-size:14.5px;color:#333;letter-spacing:3px;margin-bottom:12px}
 .op2-sgr{display:flex;justify-content:flex-end}
 .op2-sgi{text-align:right;padding-right:2mm}
 .op2-d{font-size:12.5px;letter-spacing:2px;color:#444}
 .op2-o{font-size:17px;color:#1A237E;font-weight:900;letter-spacing:5px;margin-top:5px}
 .op2-n{position:relative;font-size:17px;color:#1A237E;font-weight:900;letter-spacing:4px;margin-top:4px;padding-right:16mm}
-.op2-seal{position:absolute;right:-3mm;top:0.5mm;width:21mm;height:21mm;transform:rotate(-4deg);opacity:.93;mix-blend-mode:multiply}
+.op2-seal{position:absolute;right:-3mm;top:0.5mm;width:21mm;height:21mm;transform:none;opacity:.93;mix-blend-mode:multiply}
 @media screen and (max-width:640px){
  .op2-names{flex-direction:column;gap:16px}
  .op2-inner{padding:6mm 5mm 6mm}
@@ -271,8 +271,8 @@ def onepage_html(html_views, sj, gender, an1, an2, sec, birth_args, today_txt):
 <p><em>{n2}({_esc(an2.get('독음', ''))})</em> {_p('이름2')}</p>
 <h3>배우자와의 인연</h3><p>{_p('배우자')}</p>
 <div class='op2-sg'><div class='op2-pl'>이와 같이 이름을 지어 드립니다.</div>
-<div class='op2-sgr'><div class='op2-sgi'><div class='op2-d'>{_esc(today_txt)}</div>
-<div class='op2-o'>초연 시공명리 연구소</div><div class='op2-n'>사주박사{seal_tag}</div></div></div></div>
+<div class='op2-d' style='text-align:right;padding-right:2mm'>{_esc(today_txt)}</div>
+{html_views.get_signature_block_html(html_views.get_choyeon_sign_html(), 4)}</div>
 </div></div></div>"""
     return inner
 
