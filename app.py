@@ -2425,11 +2425,6 @@ if st.session_state.get('app_running', False):
                 score_ui = html_views.get_gunghap_score_visual_html(gh_engine)
                 closing_ui = html_views.get_gunghap_closing(m_name_val, f_name_val, sign_html=safe_part_5) if hasattr(html_views, 'get_gunghap_closing') else ""
             g_ess += score_ui + closing_ui   # 낙관은 맺음말 서명 안에 함께 들어감
-            score_ui, closing_ui = "", ""
-            if 'gh_engine' in locals() and hasattr(html_views, 'get_gunghap_score_visual_html'):
-                score_ui = html_views.get_gunghap_score_visual_html(gh_engine)
-                closing_ui = html_views.get_gunghap_closing(m_name_val, f_name_val, sign_html=safe_part_5) if hasattr(html_views, 'get_gunghap_closing') else ""
-            g_ess += score_ui + closing_ui   # 낙관은 맺음말 서명 안에 함께 들어감
             
             if hasattr(html_views, 'get_gunghap_three_page_report'):
                 final_render_html = html_views.get_gunghap_three_page_report(male_block, m_ess, female_block, f_ess, g_ess)
