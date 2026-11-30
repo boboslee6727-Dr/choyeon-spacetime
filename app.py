@@ -1,5 +1,5 @@
 # ==============================================================================
-# app.py (ver 90.51 Master - Claude 전용 버젼 - 솔라피 가동)
+# app.py (ver 90.52 Master - Claude 전용 버젼 - 솔라피 가동)
 # ==============================================================================
 import streamlit as st
 import streamlit.components.v1 as components
@@ -1732,6 +1732,18 @@ if st.session_state.get('app_running', False):
         cur_sewun_gan_val = engine.GAN[cur_sewun_base % 10]
         cur_sewun_ji_val = engine.JI[cur_sewun_base % 12]
 
+        # 🆕 올해 세운 공망 판정 (전실공망 반영: 원국에 같은 글자가 이미 있으면 행운 공망으로 보지 않음)
+        _sw_ji_h = engine._to_hanja_ji(cur_sewun_ji_val)
+        _won_ji_h = [engine._to_hanja_ji(_x) for _x in jjis]
+        _sw_gm_parts = []
+        for _lbl, _gm in (("일 기준", i_gong), ("년 기준", n_gong)):
+            if _gm and _gm != "-" and _sw_ji_h and _sw_ji_h in str(_gm):
+                if _sw_ji_h in _won_ji_h:
+                    _sw_gm_parts.append(f"{_lbl}: 올해 글자({_sw_ji_h})가 공망이지만 원국에 같은 글자가 이미 있어 공망 운으로 보지 않음(전실)")
+                else:
+                    _sw_gm_parts.append(f"{_lbl}: 올해 글자({_sw_ji_h})가 공망에 해당(원국에는 없는 글자)")
+        sewun_gongmang_fact = " / ".join(_sw_gm_parts) if _sw_gm_parts else "해당 없음"
+
         # 🆕 병약신 · 상관견관 팩트 (원국 + 현재 대운 + 올해 세운)
         try:
             _haeng = [("현재 대운", dw_g_cur, dw_j_cur), (f"{target_year_val}년 세운", cur_sewun_gan_val, cur_sewun_ji_val)]
@@ -2010,6 +2022,7 @@ if st.session_state.get('app_running', False):
             "vault_timing_fact_str": engine.get_vault_timing_fact_str(ds_hanja, [yb, mb, db, hb], [ys, ms, ds_hanja, hs], curr_year, dw_j_cur, cur_sewun_ji_val, _cur_wol_pillar[1], gender),
             "cheon_eul": guiin_str, "samjae_str": cur_samjae,
             "year_gongmang": n_gong, "day_gongmang": i_gong,
+            "sewun_gongmang_fact": sewun_gongmang_fact,
             "year_gongmang_sipseong": year_gongmang_sipseong,
             "day_gongmang_sipseong": day_gongmang_sipseong,
             "dynamic_shinsal_fact_str": engine.get_dynamic_shinsal_fact_str(1, gans, jjis, gender, engine._is_daewun_first_half(age, current_daewun_age)),
