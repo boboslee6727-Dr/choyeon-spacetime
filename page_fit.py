@@ -1,7 +1,7 @@
 # ==============================================================================
-# page_fit.py (ver 90.61) - 감명서의 쪽 끝 여백을 AI 통변 길이로 맞추는 도우미
+# page_fit.py (ver 90.62) - 감명서의 쪽 끝 여백을 AI 통변 길이로 맞추는 도우미
 #   1) 감명서 HTML을 PDF와 똑같이 그려 보고, 쪽 끝이 비었거나 몇 줄이 다음 쪽으로 넘친 곳을 찾는다.
-#   2) 그 대목의 본문 문단만 AI에게 '몇 자 더/덜' 다시 쓰게 한다. (다른 글은 건드리지 않음)
+#   2) 글은 그대로 두고 그 대목의 줄 간격·문단 여백만 넓히거나 좁힌다. (AI 다시쓰기 없음)
 #   3) 다시 그려 보고, 맞을 때까지(최대 max_rounds번) 되풀이한다. 실패하면 가장 나은 판을 쓴다.
 # 어떤 오류가 나도 원래 HTML을 그대로 돌려주므로 감명서는 절대 망가지지 않는다.
 # ==============================================================================
@@ -173,8 +173,9 @@ def _analyze(runs, marks, tops, bots, npages, tol_lines=2.5):
     return todo, misfit
 
 
-# 줄 간격을 조금씩 좁혀 보는 단계: (줄 간격, 문단 아래 여백 px)
-_SQ_LEVELS = [(1.85, 12), (1.75, 10), (1.65, 9), (1.55, 8)]
+# 줄 간격 단계: (줄 간격, 문단 아래 여백 px). 기본은 3번(1.85, 12). 앞쪽은 넉넉하게, 뒤쪽은 촘촘하게
+_SQ_LEVELS = [(2.15, 20), (2.05, 18), (1.95, 15), (1.85, 12), (1.75, 10), (1.65, 9), (1.55, 8)]
+_SQ_BASE = 3
 
 
 def _squeeze(html, pids, level):
@@ -281,7 +282,7 @@ def _apply(result_html, plan, rewrite_fn, log):
     return html, changed
 
 
-def fit_html(result_html, build_full_html, rewrite_fn, max_rounds=4, log=print, tol_lines=2.5):
+def fit_html(result_html, build_full_html, rewrite_fn=None, max_rounds=6, log=print, tol_lines=2.5):
     """감명서 HTML(result_html)을 쪽에 맞게 고쳐 돌려준다. build_full_html(html)->완성 HTML(PDF 만들 때와 같은 것)."""
     _orig_log = log
     def log(msg):
@@ -316,27 +317,20 @@ def fit_html(result_html, build_full_html, rewrite_fn, max_rounds=4, log=print, 
                     best_html, best_mis = cur, score
                 if not todo or rnd == max_rounds:
                     break
-                # 줄여야 하는 대목은 글을 깎기 전에 줄 간격부터 좁혀 본다
+                # 글은 건드리지 않고 줄 간격·문단 여백만 조절: 넘치면 좁히고, 비면 넓힌다
                 byrun = {r["run"]: r for r in runs}
-                rest, sq_done = [], False
+                changed = False
                 for t in todo:
-                    if t["lines"] < 0:
-                        pids = [p["pid"] for p in byrun[t["run"]]["paras"]]
-                        lvl = max(sq.get(x, 0) for x in pids)
-                        if lvl < len(_SQ_LEVELS) - 1:
-                            for x in pids:
-                                sq[x] = lvl + 1
-                            cur = _squeeze(cur, pids, lvl + 1)
-                            sq_done = True
-                            log(f"[page_fit] 대목 {t['run']}: 줄 간격을 {_SQ_LEVELS[lvl + 1][0]}로 좁힘 (글은 그대로)")
-                            continue
-                    rest.append(t)
-                changed = 0
-                if rest:
-                    plan = _plan(runs, rest, orig=orig_len)
-                    if plan:
-                        cur, changed = _apply(cur, plan, rewrite_fn, log)
-                if not sq_done and not changed:
+                    pids = [p["pid"] for p in byrun[t["run"]]["paras"]]
+                    lvl = sq.get(pids[0], _SQ_BASE)
+                    new = lvl + 1 if t["lines"] < 0 else lvl - 1
+                    if 0 <= new < len(_SQ_LEVELS):
+                        for x in pids:
+                            sq[x] = new
+                        cur = _squeeze(cur, pids, new)
+                        changed = True
+                        log(f"[page_fit] 대목 {t['run']}: 줄 간격 {_SQ_LEVELS[new][0]}, 문단 여백 {_SQ_LEVELS[new][1]}px (글은 그대로)")
+                if not changed:
                     break
             br.close()
         return re.sub(r"\sdata-fit=\"\d+\"", "", best_html)
