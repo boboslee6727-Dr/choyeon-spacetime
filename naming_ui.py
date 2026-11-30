@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*- ver 90.5
 """
 이름 풀이 및 짓기 화면 (naming_ui.py)  v1.5
 - app.py 에서는 아래 두 줄만 부르면 된다.
@@ -361,8 +361,8 @@ def render_saju_block(engine, hv, cdb, sj, name, gender, b_year, b_month, b_day,
                           guiin_map.get(ds, '없음'), n_gong, i_gong, samjae_color, cur_samjae, yongshin_text=sj['yong_text']),
         hv.generate_daewun_layout(dw, direction, sj['calc_d'], engine.get_oh_class),
     ]
-    # [추가] 4-1 이름 풀이: 대운표 아래에 십성 흐름 그림
-    if str(st.session_state.get('sub_category_4', '')).startswith("4-1"):
+    # [추가] 4-1 이름 풀이 / 4-2 이름 바꾸기: 대운표 아래에 십성 흐름 그림
+    if str(st.session_state.get('sub_category_4', '')).startswith(("4-1", "4-2")):
         try:
             import flow_chart
             parts.append(flow_chart.build_flow_html(engine, ds, gans, jjis, int(sol_y), dw, curr_year))
@@ -690,13 +690,7 @@ def naming_closing_html(name, sign_html=""):
         <p {p}>다만 이름은 사주를 대신하는 것이 아니라 {b}사주를 곁에서 돕는 기운</span>입니다. 좋은 이름이 모든 일을 이루어 주지도, 아쉬운 이름이 삶을 가로막지도 않습니다. {b}{name}님</span>이 이 풀이를 이름과 삶을 가꾸는 하나의 참고로 삼아 주신다면 더없이 기쁘겠습니다.</p>
         <div style='page-break-inside: avoid; break-inside: avoid;'>
         <p {p}>이름에 관한 더 깊은 궁금증이나 앞으로의 고민이 있으시면 언제든 초연 시공명리를 다시 찾아 주십시오. {b}{name}님</span>의 앞날에 따뜻한 기운이 늘 함께하기를 바랍니다.</p>
-        <div style='display: flex; justify-content: flex-end; align-items: center; gap: 18px; margin-top: 14px;'>
-            <div style='text-align: right;'>
-                <div style='font-weight: 900; font-size: 18px; color: #1A237E;'>- 초연 시공명리 연구소 -</div>
-                <div style='font-weight: 900; font-size: 18px; color: #1A237E; margin-top: 4px;'>사주박사 드림</div>
-            </div>
-            {sign_html}
-        </div>
+        {__import__('html_views').get_signature_block_html(sign_html, 14)}
         </div>
     </div>
     """
@@ -924,7 +918,7 @@ def onepage_html(html_views, name, gender, birth_txt, yong, an1, an2, sec, warn_
     <h3>부모님께 드리는 양육 한마디</h3><p>{_p('양육')}</p>
     <h3>이름 쓸 때 주의할 점</h3><div class='op-box'><p>{box}</p></div>
     <div class='op-ft'><div style='margin-right:auto;font-size:13px;color:#555'>발행일 &nbsp;{today_txt}</div>
-    <div><b>- 초연 시공명리 연구소 -</b><b>사주박사 드림</b></div>{sign}</div>
+    <div><b>- 초연 시공명리 연구소 -</b><b>[사주박사]</b></div>{sign}</div>
     </div>"""
     return html_views.get_final_report_box(inner)
 
