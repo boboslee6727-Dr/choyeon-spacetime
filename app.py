@@ -2273,6 +2273,7 @@ if st.session_state.get('app_running', False):
 
         safe_part_5 = html_views.get_choyeon_sign_html() if is_paid and hasattr(html_views, 'get_choyeon_sign_html') else ""
         closing_part = html_views.get_closing_html(name, sign_html=safe_part_5).strip()
+        safe_sign_full = html_views.get_signature_block_html(safe_part_5, 14)   # 글자 서명 + 낙관
         current_ai = ai_output_html if 'ai_output_html' in locals() and ai_output_html else "<p>분석 결과를 불러오지 못했습니다.</p>"
 
         final_render_html = ""
@@ -2422,9 +2423,13 @@ if st.session_state.get('app_running', False):
             score_ui, closing_ui = "", ""
             if 'gh_engine' in locals() and hasattr(html_views, 'get_gunghap_score_visual_html'):
                 score_ui = html_views.get_gunghap_score_visual_html(gh_engine)
-                closing_ui = html_views.get_gunghap_closing(m_name_val, f_name_val) if hasattr(html_views, 'get_gunghap_closing') else ""
-            g_ess += score_ui + closing_ui
-            g_ess = g_ess + safe_part_5   # 🚨 낙관은 점수·맺음말 뒤, 문서 맨 끝에 오도록 순서 이동
+                closing_ui = html_views.get_gunghap_closing(m_name_val, f_name_val, sign_html=safe_part_5) if hasattr(html_views, 'get_gunghap_closing') else ""
+            g_ess += score_ui + closing_ui   # 낙관은 맺음말 서명 안에 함께 들어감
+            score_ui, closing_ui = "", ""
+            if 'gh_engine' in locals() and hasattr(html_views, 'get_gunghap_score_visual_html'):
+                score_ui = html_views.get_gunghap_score_visual_html(gh_engine)
+                closing_ui = html_views.get_gunghap_closing(m_name_val, f_name_val, sign_html=safe_part_5) if hasattr(html_views, 'get_gunghap_closing') else ""
+            g_ess += score_ui + closing_ui   # 낙관은 맺음말 서명 안에 함께 들어감
             
             if hasattr(html_views, 'get_gunghap_three_page_report'):
                 final_render_html = html_views.get_gunghap_three_page_report(male_block, m_ess, female_block, f_ess, g_ess)
@@ -2440,7 +2445,7 @@ if st.session_state.get('app_running', False):
             weekly_days_data = engine.get_weekly_calendar_data(m_target_dt, ds_hanja, yb, db) if hasattr(engine, 'get_weekly_calendar_data') else []
             weekly_table_code = html_views.generate_weekly_calendar_html(weekly_days_data, m_target_dt.day, yb, db, engine) if hasattr(html_views, 'generate_weekly_calendar_html') else ""            
             formatted_ai = sub_marker(current_ai, 'WEEKLY_CALENDAR_HERE', weekly_table_code)
-            formatted_ai = formatted_ai + safe_part_5
+           formatted_ai = formatted_ai + safe_sign_full
             
             couple_header = couple_info_h if 'couple_info_h' in locals() else safe_part_1_gh
             body_content = f"{main_title_html}{couple_header}{formatted_ai}"
@@ -2544,7 +2549,7 @@ if st.session_state.get('app_running', False):
             formatted_ai = re.sub(r"(<div class='sub-title'[^>]*><b>\d\)\s*\d순위)", r"<div style='break-before: page; page-break-before: always;'></div>\1", formatted_ai)
             # '(2) 성별에 따른 대운 진단' 은 새 쪽에서 시작 (남아·여아 그림이 한 쪽에 같이 들어가도록)
             formatted_ai = re.sub(r"(<div[^>]*><b>\(2\)\s*성별에 따른 대운 진단)", r"<div style='break-before: page; page-break-before: always;'></div>\1", formatted_ai)
-            formatted_ai = formatted_ai + safe_part_5            
+            formatted_ai = formatted_ai + safe_sign_full            
 
             couple_header = couple_info_h if 'couple_info_h' in locals() else safe_part_1_gh
             _t33 = html_views.get_main_title_html("커플의 사주팔자와 다섯 기운 운세흐름")
