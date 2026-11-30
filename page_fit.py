@@ -1,5 +1,5 @@
 # ==============================================================================
-# page_fit.py (ver 90.61) - 감명서의 쪽 끝 여백을 AI 통변 길이로 맞추는 도우미
+# page_fit.py (ver 90.53) - 감명서의 쪽 끝 여백을 AI 통변 길이로 맞추는 도우미
 #   1) 감명서 HTML을 PDF와 똑같이 그려 보고, 쪽 끝이 비었거나 몇 줄이 다음 쪽으로 넘친 곳을 찾는다.
 #   2) 그 대목의 본문 문단만 AI에게 '몇 자 더/덜' 다시 쓰게 한다. (다른 글은 건드리지 않음)
 #   3) 다시 그려 보고, 맞을 때까지(최대 max_rounds번) 되풀이한다. 실패하면 가장 나은 판을 쓴다.
@@ -173,7 +173,24 @@ def _analyze(runs, marks, tops, bots, npages, tol_lines=2.5):
     return todo, misfit
 
 
-def _plan(runs, todo, max_growth=1.0, min_shrink=0.5):
+# 줄 간격을 조금씩 좁혀 보는 단계: (줄 간격, 문단 아래 여백 px)
+_SQ_LEVELS = [(1.85, 12), (1.75, 10), (1.65, 9), (1.55, 8)]
+
+
+def _squeeze(html, pids, level):
+    lh, mb = _SQ_LEVELS[level]
+    for pid in pids:
+        pat = re.compile(r'(<p\b[^>]*data-fit="%d"[^>]*>)' % pid)
+        def fix(m, lh=lh, mb=mb):
+            tag = m.group(1)
+            tag = re.sub(r'line-height:\s*[\d.]+', 'line-height: %s' % lh, tag, count=1)
+            tag = re.sub(r'margin-bottom:\s*\d+px', 'margin-bottom: %dpx' % mb, tag, count=1)
+            return tag
+        html = pat.sub(fix, html, count=1)
+    return html
+
+
+def _plan(runs, todo, max_growth=1.0, min_shrink=0.5, orig=None, floor=0.75):
     """대목마다 어느 문단을 몇 자로 다시 쓸지 정한다: {pid: (target_chars, 'longer'|'shorter')}"""
     byrun = {r["run"]: r for r in runs}
     plan = {}
@@ -190,6 +207,9 @@ def _plan(runs, todo, max_growth=1.0, min_shrink=0.5):
         for p in r["paras"]:
             share = int(round(delta * p["chars"] / max(1, total)))
             tgt = p["chars"] + share
+            if share < 0 and orig and p["pid"] in orig:
+                tgt = max(tgt, int(orig[p["pid"]] * floor))   # 원래 길이의 75% 밑으로는 안 줄임
+                share = tgt - p["chars"]
             if abs(share) >= 12 and tgt >= 40:
                 plan[p["pid"]] = (tgt, "longer" if share > 0 else "shorter")
     return plan
@@ -274,6 +294,9 @@ def fit_html(result_html, build_full_html, rewrite_fn, max_rounds=4, log=print, 
             return result_html
         best_html, best_mis = tagged, None
         cur = tagged
+        orig_len = {int(m.group(1)): _plain_len(m.group(2))
+                    for m in re.finditer(r"<p\b[^>]*data-fit=\"(\d+)\"[^>]*>(.*?)</p>", tagged, re.S)}
+        sq = {}                                    # 문단 번호 -> 지금 줄 간격 단계
         with sync_playwright() as p:
             br = p.chromium.launch()
             for rnd in range(max_rounds + 1):
@@ -293,13 +316,28 @@ def fit_html(result_html, build_full_html, rewrite_fn, max_rounds=4, log=print, 
                     best_html, best_mis = cur, score
                 if not todo or rnd == max_rounds:
                     break
-                plan = _plan(runs, todo)
-                if not plan:
+                # 줄여야 하는 대목은 글을 깎기 전에 줄 간격부터 좁혀 본다
+                byrun = {r["run"]: r for r in runs}
+                rest, sq_done = [], False
+                for t in todo:
+                    if t["lines"] < 0:
+                        pids = [p["pid"] for p in byrun[t["run"]]["paras"]]
+                        lvl = max(sq.get(x, 0) for x in pids)
+                        if lvl < len(_SQ_LEVELS) - 1:
+                            for x in pids:
+                                sq[x] = lvl + 1
+                            cur = _squeeze(cur, pids, lvl + 1)
+                            sq_done = True
+                            log(f"[page_fit] 대목 {t['run']}: 줄 간격을 {_SQ_LEVELS[lvl + 1][0]}로 좁힘 (글은 그대로)")
+                            continue
+                    rest.append(t)
+                changed = 0
+                if rest:
+                    plan = _plan(runs, rest, orig=orig_len)
+                    if plan:
+                        cur, changed = _apply(cur, plan, rewrite_fn, log)
+                if not sq_done and not changed:
                     break
-                new_html, changed = _apply(cur, plan, rewrite_fn, log)
-                if not changed:
-                    break
-                cur = new_html
             br.close()
         return re.sub(r"\sdata-fit=\"\d+\"", "", best_html)
     except Exception as ex:
