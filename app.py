@@ -1,5 +1,5 @@
 # ==============================================================================
-# app.py (ver 90.61 Master - Claude 전용 버젼 - 솔라피 가동)
+# app.py (ver 90.62 Master - Claude 전용 버젼 - 솔라피 가동)
 # ==============================================================================
 import streamlit as st
 import streamlit.components.v1 as components
@@ -30,7 +30,7 @@ get_oh_class = engine.get_oh_class
 # ==============================================================================
 # 1. 초기 설정 및 공통 함수
 # ==============================================================================
-APP_VERSION = "ver 90.61 Master"
+APP_VERSION = "ver 90.62 Master"
 st.set_page_config(page_title=f"초연시공 Claud{APP_VERSION}", layout="wide")
 
 # 화면 하단 "Hosted with Streamlit" 표시와 프로필 사진 숨기기 시도
@@ -2219,6 +2219,8 @@ if st.session_state.get('app_running', False):
         else:
             target_prompt = getattr(prompts, prompt_var_name, "")
 
+        if hasattr(engine, 'build_shinsal_dict_str'):
+            prompt_data["shinsal_dict_str"] = engine.build_shinsal_dict_str(" ".join(str(_v) for _v in prompt_data.values() if isinstance(_v, str)))
         formatted_prompt = target_prompt.format_map(SafeDict(prompt_data))
 
         # 🆕 관리자가 입력한 'AI 수정 지시사항'을 실제로 프롬프트에 반영
