@@ -1,5 +1,8 @@
+
+page_fit.py
+100%
 # ==============================================================================
-# page_fit.py (신규 파일) - 감명서의 쪽 끝 여백을 AI 통변 길이로 맞추는 도우미
+# page_fit.py (ver 90.6) - 감명서의 쪽 끝 여백을 AI 통변 길이로 맞추는 도우미
 #   1) 감명서 HTML을 PDF와 똑같이 그려 보고, 쪽 끝이 비었거나 몇 줄이 다음 쪽으로 넘친 곳을 찾는다.
 #   2) 그 대목의 본문 문단만 AI에게 '몇 자 더/덜' 다시 쓰게 한다. (다른 글은 건드리지 않음)
 #   3) 다시 그려 보고, 맞을 때까지(최대 max_rounds번) 되풀이한다. 실패하면 가장 나은 판을 쓴다.
@@ -61,6 +64,22 @@ def _tag_paragraphs(result_html):
     return _PARA_RE.sub(sub, result_html), cnt[0]
 
 
+def _plain_text(inner):
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]*>", "", inner)).strip()
+
+
+def _ends_ok(inner):
+    """문단이 문장 끝(마침표 등)으로 끝나는지: 글이 중간에 끊겼는지 검사"""
+    t = _plain_text(inner)
+    return bool(t) and bool(re.search(r"[.!?。…”’\"'\)」』다요까]$", t))
+
+
+def _norm_tag(t):
+    t = re.sub(r"\s+", " ", t.strip().lower())
+    t = t.replace(" />", ">").replace("/>", ">").replace(" >", ">")
+    return t.replace("\"", "'")
+
+
 def _plain_len(inner):
     return len(re.sub(r"\s+", " ", re.sub(r"<[^>]*>", "", inner)).strip())
 
@@ -86,13 +105,55 @@ def _pdf_marks(pdf_bytes):
     return marks, tops, bots, len(doc)
 
 
+def _orphans(runs, marks, tops, bots, npages, B):
+    """글 몇 줄만 홀로 다음 쪽에 넘어간 '외톨이 쪽'(또는 낙관만 있는 마지막 쪽)을 찾아,
+    앞 쪽의 가장 긴 본문 대목을 그만큼 줄이라는 일감을 만든다."""
+    if not runs:
+        return [], set()
+    lh = runs[0]["lhpt"] or 14.0
+    byrun = {r["run"]: r for r in runs}
+    out, skip = [], set()
+    for k in range(2, npages):
+        if tops[k] is None:
+            ext = 0.0
+        else:
+            ext = (bots[k] - tops[k]) / lh + 1
+        if ext > 14:
+            continue
+        if tops[k - 1] is None or bots[k - 1] is None or (B - bots[k - 1]) > 4 * lh:
+            continue                      # 앞 쪽이 가득 차지 않았으면 넘침이 아님
+        starters = [r["run"] for r in runs if marks.get(("S", r["run"])) and marks[("S", r["run"])][0] == k]
+        orphan_runs = [i for i in starters
+                       if marks.get(("E", i)) and marks[("E", i)][0] == k
+                       and (marks[("S", i)][1] - tops[k]) < 2.5 * lh]
+        stamp_only = (k == npages - 1 and not starters)
+        if not orphan_runs and not stamp_only:
+            continue
+        need = (max(ext, 9.0) if stamp_only else ext) + 1.5
+        cands = [r for r in runs if marks.get(("E", r["run"])) and marks[("E", r["run"])][0] == k - 1
+                 and sum(p["chars"] for p in r["paras"]) >= 200]
+        if not cands:
+            continue
+        r = max(cands, key=lambda x: sum(p["chars"] for p in x["paras"]))
+        out.append({"run": r["run"], "lines": -need, "blank": 0, "miss": need})
+        skip.update(orphan_runs)
+        skip.add(r["run"])
+    return out, skip
+
+
 def _analyze(runs, marks, tops, bots, npages, tol_lines=2.5):
     """쪽 끝이 비었거나 넘친 대목 목록: [{run, lines(+늘리기/-줄이기)}]"""
     full_bots = [b for i, b in enumerate(bots) if b is not None and i < npages - 1]
     B = max(full_bots) if full_bots else max(b for b in bots if b is not None)
     todo, misfit = [], 0.0
+    orph, skip = _orphans(runs, marks, tops, bots, npages, B)
+    for t in orph:
+        todo.append(t)
+        misfit += t["miss"]
     for r in runs:
         i = r["run"]
+        if i in skip:
+            continue
         s, e = marks.get(("S", i)), marks.get(("E", i))
         if not s or not e:
             continue
@@ -137,7 +198,7 @@ def _plan(runs, todo, max_growth=1.0, min_shrink=0.5):
     return plan
 
 
-def make_claude_rewriter(client, model, max_tokens=900):
+def make_claude_rewriter(client, model, max_tokens=2000):
     """anthropic 클라이언트로 문단 길이만 다시 맞추는 함수를 만든다."""
     def rewrite(inner_html, target_chars, direction):
         cur = _plain_len(inner_html)
@@ -150,6 +211,8 @@ def make_claude_rewriter(client, model, max_tokens=900):
                   "④ 존댓말 유지 ⑤ 비겁·식상·재성·관성·인성·십성·자형 같은 전문용어는 쓰지 말고 쉬운 말만 사용 "
                   "⑥ 다시 쓴 문단 본문만 출력(설명·따옴표·코드블록 금지)\n\n" + inner_html)
         msg = client.messages.create(model=model, max_tokens=max_tokens, messages=[{"role": "user", "content": prompt}])
+        if getattr(msg, "stop_reason", "") == "max_tokens":
+            raise ValueError("답이 길이 제한에서 잘림")
         out = "".join(getattr(b, "text", "") for b in msg.content).strip()
         out = re.sub(r"^```(?:html)?\s*|\s*```$", "", out).strip()
         return out
@@ -162,6 +225,8 @@ def _apply(result_html, plan, rewrite_fn, log):
         paras[int(m.group(1))] = m.group(2)
     def work(item):
         pid, (tgt, direc) = item
+        if not _ends_ok(paras[pid]):
+            log(f"[page_fit] 문단 {pid}: 원문이 이미 문장 중간에서 끊겨 있음 (끝: …{_plain_text(paras[pid])[-12:]})")
         try:
             new = rewrite_fn(paras[pid], tgt, direc)
         except Exception as ex:
@@ -170,8 +235,13 @@ def _apply(result_html, plan, rewrite_fn, log):
         if not new:
             return pid, None
         # 태그 모양이 같아야 받아들인다 + 글자 수가 현재와 목표 사이에 와야 한다
-        if sorted(re.findall(r"<[^>]+>", new)) != sorted(re.findall(r"<[^>]+>", paras[pid])):
-            log(f"[page_fit] 문단 {pid}: 태그가 달라져 버림")
+        ta = sorted(_norm_tag(t) for t in re.findall(r"<[^>]+>", new))
+        tb = sorted(_norm_tag(t) for t in re.findall(r"<[^>]+>", paras[pid]))
+        if ta != tb:
+            log(f"[page_fit] 문단 {pid}: 태그가 달라져 버림 (원문 {len(tb)}개 → 새글 {len(ta)}개)")
+            return pid, None
+        if not _ends_ok(new):
+            log(f"[page_fit] 문단 {pid}: 문장이 끊겨 버림 (끝: …{_plain_text(new)[-10:]})")
             return pid, None
         for w in _FORBID:
             if w in new and w not in paras[pid]:
@@ -238,3 +308,4 @@ def fit_html(result_html, build_full_html, rewrite_fn, max_rounds=4, log=print, 
     except Exception as ex:
         log(f"[page_fit] 쪽 맞춤 실패(원본 그대로 사용): {type(ex).__name__}: {ex}")
         return result_html
+page_fit.py 표시 중입니다.
