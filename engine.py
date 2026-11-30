@@ -7773,6 +7773,76 @@ def get_baby_12shinsal_line(chart):
     return "아기 12신살(일지 기준, 주): " + " / ".join(parts) + tail
 
 
+
+_BABY_SS_MEAN = {
+    '비견': "스스로 서려는 마음과 또래·형제와 나란히 가는 기질",
+    '겁재': "승부욕과 의리, 친구·형제와 나누고 겨루는 기질",
+    '식신': "느긋한 표현력과 손재주, 먹을 복과 낙천적인 기질",
+    '상관': "재치와 말솜씨, 틀을 깨는 창의력과 고집스러운 반항기",
+    '편재': "활동적이고 사교적이며 넓게 어울리는 기질(육친으로는 아버지 자리)",
+    '정재': "알뜰하고 꼼꼼하며 성실하게 쌓아 가는 기질",
+    '편관': "책임감과 도전정신, 규율 속에서 단련되는 기질(압박을 느끼기 쉬움)",
+    '정관': "예의 바르고 반듯하며 질서를 지키는 기질",
+    '편인': "독특한 발상과 직관, 예체능·기술 쪽 재능(어머니 곁이 다소 허전할 수 있음)",
+    '정인': "배움을 좋아하고 어머니의 보살핌을 잘 받는 안정된 기질(육친으로는 어머니 자리)",
+}
+_BABY_UN_MEAN = {
+    '장생': "순조롭게 시작하고 배움이 빠른 힘",
+    '목욕': "감수성과 호기심이 크고 들뜨기 쉬운 힘",
+    '관대': "자신감과 패기로 세상에 나서려는 힘",
+    '건록': "스스로 일어서는 든든한 자립의 힘",
+    '제왕': "기세가 가장 강해 앞장서지만 고집도 센 힘",
+    '쇠': "차분하고 원숙하게 물러서서 살피는 힘",
+    '병': "섬세하고 예민해 마음을 살펴 줘야 하는 힘",
+    '사': "겉으로 드러내기보다 안으로 몰입하는 힘",
+    '묘': "속 깊이 간직하고 저장하는 내성적인 힘",
+    '절': "한 번 끊고 새로 시작하는 독립적이고 기복 있는 힘",
+    '태': "새 가능성을 품고 변화를 받아들이는 힘",
+    '양': "보살핌 속에서 천천히 자라는 의지하는 힘",
+}
+
+
+def get_baby_sipsung_unsung_line(chart):
+    """아기 완성 사주의 십성·12운성 줄 (일간 기준). 일지=속마음, 월지=부모·사회 환경, 시지=표현 방식과 말년, 년=집안 배경."""
+    try:
+        dg = _to_hanja(chart[2][0])
+        cols = [("년", chart[0]), ("월", chart[1]), ("일", chart[2]), ("시", chart[3])]
+    except Exception:
+        return ""
+    if not dg:
+        return ""
+    ss_all, parts = [], []
+    for nm, (g, j) in cols:
+        gh, jh = _to_hanja(g), _to_hanja_ji(j)
+        sg = "" if nm == "일" else get_ss(dg, gh)
+        sj = get_ss(dg, jh)
+        un = get_unsung(dg, jh)
+        if sg and sg != "-": ss_all.append(sg)
+        if sj and sj != "-": ss_all.append(sj)
+        seg = f"{nm}주: "
+        if sg and sg != "-": seg += f"천간 {sg}, "
+        seg += f"지지 {sj}"
+        if un and un != "-": seg += f"·12운성 {un}"
+        parts.append(seg)
+    grp = {"비겁": 0, "식상": 0, "재성": 0, "관성": 0, "인성": 0}
+    for x in ss_all:
+        k = _s12_ss_group(x)
+        if k: grp[k] += 1
+    mom, dad = grp["인성"], ss_all.count("편재")
+    out = ["아기 십성·12운성(일간 기준): " + " / ".join(parts)]
+    out.append("   └ 십성 분포: " + " · ".join(f"{k} {v}개" for k, v in grp.items())
+               + f" / 육친 별: 어머니 자리(인성) {mom}개, 아버지 자리(편재) {dad}개, 형제·또래 자리(비겁) {grp['비겁']}개")
+    exp = []
+    for nm, label, (g, j) in (("일", "일지(아이의 속마음)", chart[2]), ("월", "월지(부모·사회 환경)", chart[1]), ("시", "시지(표현 방식과 말년)", chart[3])):
+        jh = _to_hanja_ji(j); sj = get_ss(dg, jh); un = get_unsung(dg, jh)
+        t = f"{label}: " + (f"십성 {sj}={_BABY_SS_MEAN.get(sj, '')}" if sj in _BABY_SS_MEAN else "")
+        if un in _BABY_UN_MEAN:
+            t += f" / 12운성 {un}={_BABY_UN_MEAN[un]}"
+        exp.append(t)
+    out.append("   └ 자리별 뜻: " + " | ".join(exp))
+    return "\n".join(out)
+
+
 def get_delivery_facts_str(best_days, baby_gender='미정'):
     """AI에게 넘길 '엔진이 계산한 출산 추천일' 팩트 문자열을 만듭니다. (이 목록 밖의 날짜는 쓰지 못하게 하기 위함)"""
     if not best_days:
@@ -7808,6 +7878,10 @@ def get_delivery_facts_str(best_days, baby_gender='미정'):
             _s12_line = get_baby_12shinsal_line(d['chart'])
             if _s12_line:
                 lines.append("   └ " + _s12_line)
+        if d.get('chart'):
+            _ss_line = get_baby_sipsung_unsung_line(d['chart'])
+            if _ss_line:
+                lines.append("   └ " + _ss_line)
         if d.get('flow'):
             for g in _gs:
                 f_ = d['flow'][g]
