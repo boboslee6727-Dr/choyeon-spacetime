@@ -121,7 +121,7 @@ def build_full_html(result_html):
     return f"""<!DOCTYPE html><html><head><meta charset="utf-8">{font_link}{reset_css}{html_views.get_global_css()}{no_css_pn}</head><body>{result_html}</body></html>"""
 
 
-def fit_report_html(result_html, client, model_name, max_rounds=3):
+def fit_report_html(result_html, client, model_name, max_rounds=6):
     """쪽 끝 여백에 맞춰 본문 문단 길이를 AI로 다듬은 감명서 HTML을 돌려줍니다. (실패하면 원본 그대로)"""
     try:
         import page_fit
