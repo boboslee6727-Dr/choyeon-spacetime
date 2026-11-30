@@ -2545,11 +2545,11 @@ if st.session_state.get('app_running', False):
                     formatted_ai = _unwrap_marker(formatted_ai, _name)
                     formatted_ai = sub_marker(formatted_ai, _name, _builder(_di, _baby_gender) if _di else "")
 
-           # 각 순위는 새 페이지에서 시작 (표가 페이지 중간에서 잘리는 것을 방지)
+            # 각 순위는 새 페이지에서 시작 (표가 페이지 중간에서 잘리는 것을 방지)
             formatted_ai = re.sub(r"(<div class='sub-title'[^>]*><b>\d\)\s*\d순위)", r"<div style='break-before: page; page-break-before: always;'></div>\1", formatted_ai)
             # '(2) 성별에 따른 대운 진단' 은 새 쪽에서 시작 (남아·여아 그림이 한 쪽에 같이 들어가도록)
             formatted_ai = re.sub(r"(<div[^>]*><b>\(2\)\s*성별에 따른 대운 진단)", r"<div style='break-before: page; page-break-before: always;'></div>\1", formatted_ai)
-            formatted_ai = formatted_ai + safe_sign_full            
+            formatted_ai = formatted_ai + safe_sign_full      
 
             couple_header = couple_info_h if 'couple_info_h' in locals() else safe_part_1_gh
             _t33 = html_views.get_main_title_html("커플의 사주팔자와 다섯 기운 운세흐름")
