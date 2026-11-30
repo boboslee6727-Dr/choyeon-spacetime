@@ -1,5 +1,5 @@
 # ==============================================================================
-# app.py (ver 90.5 Master - Claude 전용 버젼 - 솔라피 가동)
+# app.py (ver 90.51 Master - Claude 전용 버젼 - 솔라피 가동)
 # ==============================================================================
 import streamlit as st
 import streamlit.components.v1 as components
@@ -85,14 +85,35 @@ def load_choyeon_db():
         print("⚠️ choyeon_db.json 파일이 없습니다")
         return {}
     try:
-        with open(file_path, 'r', encoding='utf-8') as f: return json.load(f)
+        with open(file_path, 'r', encoding='utf-8') as f:
+            _txt = f.read()
+        try:
+            return json.loads(_txt)
+        except json.JSONDecodeError:
+            # 자료를 덩어리째 이어 붙여 놓은 파일도 읽을 수 있게 하나로 합친다
+            _dec, _pos, _merged = json.JSONDecoder(), 0, {}
+            while True:
+                while _pos < len(_txt) and _txt[_pos].isspace():
+                    _pos += 1
+                if _pos >= len(_txt):
+                    break
+                _obj, _pos = _dec.raw_decode(_txt, _pos)
+                if isinstance(_obj, dict):
+                    _merged.update(_obj)
+            return _merged
     except Exception as _e:
         print(f"⚠️ choyeon_db.json 읽기 실패: {type(_e).__name__}: {_e}")
         return {}
 
 choyeon_db = load_choyeon_db()
 if not choyeon_db:
-    st.error("⚠️ 초연 풀이 자료(choyeon_db.json)를 읽지 못했습니다. 파일이 있는지, 형식이 맞는지 확인해 주세요.")
+    _why = ""
+    try:
+        with open('choyeon_db.json', 'r', encoding='utf-8') as _f:
+            json.load(_f)
+    except Exception as _e:
+        _why = f"{type(_e).__name__}: {_e}"
+    st.error(f"⚠️ 초연 풀이 자료(choyeon_db.json)를 읽지 못했습니다. 이유: {_why or '파일이 없거나 비어 있습니다'}")
 
 def _save_report_to_db(html_text):
     """감명서를 주문표(result_html)에 보관 — 앱이 다시 시작돼도 AI를 다시 부르지 않고 불러오기 위함"""
@@ -2667,7 +2688,8 @@ if st.session_state.get('app_running', False):
                 final_clean_html = fit_report_html(final_clean_html, client, CLAUDE_MODEL_NAME)
             try:
                 import page_fit as _pf_chk
-                st.caption("📄 쪽맞춤 기록: " + " / ".join(_pf_chk.LAST_LOG[-3:]))
+                if is_admin_mode:
+                    st.caption("📄 쪽맞춤 기록: " + " / ".join(_pf_chk.LAST_LOG[-3:]))
             except Exception as _e:
                 st.caption(f"📄 쪽맞춤 기록 읽기 실패: {_e}")
         _qc_list = _qc_scan(final_clean_html, u_product)
