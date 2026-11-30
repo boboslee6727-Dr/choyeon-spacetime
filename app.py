@@ -1815,7 +1815,11 @@ if st.session_state.get('app_running', False):
                     _clash_days = engine.get_partner_clash_days(start_d_val, end_d_val, avoid_jis_val)
                     if _clash_days:
                         best_moving_days_str += "\n[함께 입주하는 분의 일지·띠와 충이 되어 제외한 날] " + ", ".join(_clash_days)
-                if tackil_purpose_val == "이사" and hasattr(engine, 'get_sonupnun_days'):
+                if hasattr(engine, 'get_avoid_days_facts'):
+                    _avoid_txt = engine.get_avoid_days_facts(start_d_val, end_d_val, gans, jjis)
+                    if _avoid_txt:
+                        best_moving_days_str += "\n" + _avoid_txt
+                if hasattr(engine, 'get_sonupnun_days'):
                     _son_days = engine.get_sonupnun_days(start_d_val, end_d_val)
                     if _son_days:
                         best_moving_days_str += "\n[기간 중 손 없는 날(음력 끝자리 9·0일)] " + ", ".join(_son_days)
