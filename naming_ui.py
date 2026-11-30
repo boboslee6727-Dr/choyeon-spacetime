@@ -1254,4 +1254,19 @@ def _flow_hangul_pick(neng, sur, yong, gender, key):
     st.session_state['nm_last_ans'] = [dict(a_, A=c_['A'], B=c_['B']) for a_, c_ in zip(ans, use)]
     i = st.radio("이 한자 조합으로 풀이를 진행합니다", range(len(use)), format_func=lambda i: f"{i + 1}순위  {ans[i]['이름']} ({ans[i]['독음']})",
                  key=f"{key}_hpick", horizontal=True)
+    # 🧺 후보 보관함: 한글 이름을 바꿔 가며 마음에 드는 한자 이름을 모아 둔다 (4-3 작명서는 보관함이 2개 이상이면 보관함 안에서 고른다)
+    basket = st.session_state.setdefault('nm_basket', [])
+    _pick = dict(ans[i], A=use[i]['A'], B=use[i]['B'])
+    _b1, _b2 = st.columns(2)
+    if _b1.button(f"➕ {ans[i]['이름']} 후보 보관함에 담기", key=f"{key}_bk_add"):
+        if all(b['이름'] != _pick['이름'] for b in basket):
+            basket.append(_pick)
+    if basket and _b2.button("🗑️ 보관함 비우기", key=f"{key}_bk_clr"):
+        basket.clear()
+    if basket:
+        st.success("🧺 후보 보관함: " + " · ".join(f"{b['이름']}({b['독음']})" for b in basket))
+        if len(basket) >= 2:
+            st.session_state['nm_last_ans'] = list(basket)
+        else:
+            st.caption("보관함에 이름을 하나 더 담으면, 작명서에 올릴 이름을 보관함 안에서 고를 수 있습니다.")
     return ans[i]
