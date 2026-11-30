@@ -1,5 +1,5 @@
 # ==============================================================================
-# engine.py (ver 90.5 - 상품별 정리판)
+# engine.py (ver 90.51 - 상품별 정리판)
 # ==============================================================================
 import os
 import streamlit as st
@@ -4854,8 +4854,10 @@ def get_year_month_facts(year, ds, db, ys, yb, jjis, cheon_eul_str, dw_j, yong=N
             return -1
         return 0
 
-    gm_day = calculate_gongmang(ds, db)
-    gm_year = calculate_gongmang(ys, yb)
+    # 전실공망: 원국 지지에 이미 있는 글자는 행운(월운)에서 공망으로 보지 않음
+    _won_ji = {_to_hanja(x) for x in jjis}
+    gm_day = "".join(c for c in str(calculate_gongmang(ds, db)) if c != "-" and c not in _won_ji)
+    gm_year = "".join(c for c in str(calculate_gongmang(ys, yb)) if c != "-" and c not in _won_ji)
     guiin = [c for c in str(cheon_eul_str) if c in "子丑寅卯辰巳午未申酉戌亥"]
     sewun_raw = JI[(year - 1984) % 12]
     sj = _to_hanja(sewun_raw)
@@ -5051,8 +5053,10 @@ def get_period_day_facts(start_date, days, ds, db, ys, yb, jjis, cheon_eul_str, 
             return -1
         return 0
 
-    gm_day = calculate_gongmang(ds, db)      # 일 기준 공망
-    gm_year = calculate_gongmang(ys, yb)     # 년 기준 공망
+    # 전실공망: 원국 지지에 이미 있는 글자는 행운(일운)에서 공망으로 보지 않음
+    _won_ji = {_to_hanja(x) for x in jjis}
+    gm_day = "".join(c for c in str(calculate_gongmang(ds, db)) if c != "-" and c not in _won_ji)     # 일 기준 공망
+    gm_year = "".join(c for c in str(calculate_gongmang(ys, yb)) if c != "-" and c not in _won_ji)     # 년 기준 공망
     guiin = [c for c in str(cheon_eul_str) if c in "子丑寅卯辰巳午未申酉戌亥"]
     good, bad, mild, calm, weak = [], [], [], [], []
     _PROD = {"목": "수", "화": "목", "토": "화", "금": "토", "수": "금"}
