@@ -1,5 +1,5 @@
 # ==============================================================================
-# app.py (ver 90.54 Master - Claude 전용 버젼 - 솔라피 가동)
+# app.py (ver 90.61 Master - Claude 전용 버젼 - 솔라피 가동)
 # ==============================================================================
 import streamlit as st
 import streamlit.components.v1 as components
@@ -30,7 +30,7 @@ get_oh_class = engine.get_oh_class
 # ==============================================================================
 # 1. 초기 설정 및 공통 함수
 # ==============================================================================
-APP_VERSION = "ver 90.54 Master"
+APP_VERSION = "ver 90.61 Master"
 st.set_page_config(page_title=f"초연시공 Claud{APP_VERSION}", layout="wide")
 
 # 화면 하단 "Hosted with Streamlit" 표시와 프로필 사진 숨기기 시도
@@ -2547,7 +2547,7 @@ if st.session_state.get('app_running', False):
             formatted_ai = formatted_ai + safe_sign_full      
 
             couple_header = couple_info_h if 'couple_info_h' in locals() else safe_part_1_gh
-            _t33 = html_views.get_main_title_html("커플의 사주팔자와 다섯 기운 운세흐름")
+            _t33 = html_views.get_main_title_html("커플의 사주팔자")
             body_content = f"{_t33}{couple_header}<div style='break-before: page; page-break-before: always;'></div>{formatted_ai}"
             final_render_html = html_views.get_final_report_box(body_content) if hasattr(html_views, 'get_final_report_box') else f"<div class='vip-frame-box'>{body_content}</div>"
 
