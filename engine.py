@@ -6479,6 +6479,35 @@ def get_best_moving_opening_days(start_date, end_date, user_gans, user_jjis, pur
     return best_days[:3]
 
 
+def get_avoid_days_facts(start_date, end_date, user_gans, user_jjis):
+    """이사·개업 택일에서 손님 글에 근거와 함께 알려 줄 '피해야 할 날' 자료를 만듭니다. (점수 계산과는 별개의 안내용)
+    ① 십악대패일(책: 출산·이사·혼인 택일에 절대 피할 일진) ② 신청자 일지와 충이 되는 날.
+    user_gans, user_jjis는 [시, 일, 월, 년] 순서."""
+    import datetime as dt_mod
+    day_ji = user_jjis[1]
+    sipak, chung = [], []
+    cur = start_date
+    while cur <= end_date:
+        try:
+            _, _, d_p = get_ganji_from_date(cur.year, cur.month, cur.day)
+            d_ji = d_p[1]
+        except Exception:
+            cur += dt_mod.timedelta(days=1)
+            continue
+        label = f"{cur.month}월 {cur.day}일({d_p[0]}{d_ji}일)"
+        if d_p in _SIPAK_DAEPAE:
+            sipak.append(label)
+        if "충" in get_ji_rel_set(day_ji, d_ji):
+            chung.append(label)
+        cur += dt_mod.timedelta(days=1)
+    out = []
+    if sipak:
+        out.append("[피해야 할 날 - 십악대패일(모든 일이 어긋나기 쉬워 이사·개업을 절대 피하는 날)] " + ", ".join(sipak))
+    if chung:
+        out.append("[피해야 할 날 - 신청자 일지와 충이 되는 날(마음이 어수선하고 마찰이 생기기 쉬움)] " + ", ".join(chung))
+    return "\n".join(out)
+
+
 def get_sonupnun_days(start_date, end_date):
     import datetime as dt_mod
     out = []
