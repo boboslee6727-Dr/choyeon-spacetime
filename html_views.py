@@ -1,5 +1,5 @@
 # ==============================================================================
-# html_views.py (ver 90.61 - engine.py와 동일한 기준으로 구조 재정리판)
+# html_views.py (ver 90.62 - engine.py와 동일한 기준으로 구조 재정리판)
 # ==============================================================================
 import re
 import streamlit as st
@@ -131,6 +131,10 @@ def format_ai_text_to_html(text, qna_text="", applicant_name="", extra_names=Non
         line_formatted = re.sub(r'"([^"\n]{1,80})"', r'<span style="font-weight:600;">"\1"</span>', line_formatted)
         line_formatted = re.sub(r'^#{1,6}\s*', '', line_formatted)
         line_formatted = line_formatted.replace("`", "")
+        # 강조기호(◆▶▷)가 번호 제목 앞뒤에 섞여 오면("◆ 1)", "① ◆") 기호를 떼고 번호 제목으로 처리, 기호가 겹치면 하나만 남김
+        line_formatted = re.sub(r'^[◆▶▷■◈●•]\s*(?=(?:\d+\.\s|\d+\)|\(\d+\)|[①②③④⑤⑥⑦⑧⑨⑩]))', '', line_formatted)
+        line_formatted = re.sub(r'^([①②③④⑤⑥⑦⑧⑨⑩])\s*[◆▶▷■◈●•]+\s*', r'\1 ', line_formatted)
+        line_formatted = re.sub(r'^([◆▶▷■◈●•])\s*[◆▶▷■◈●•]+\s*', r'\1 ', line_formatted)
         # 🚨 이름 강조는 반드시 따옴표 처리가 다 끝난 '뒤'에, 이 줄에만 적용 (순서 중요!)
         for _nm in [applicant_name] + list(extra_names or []):
             if _nm and str(_nm).strip():
