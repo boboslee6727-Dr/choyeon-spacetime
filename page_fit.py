@@ -1,6 +1,3 @@
-
-page_fit.py
-100%
 # ==============================================================================
 # page_fit.py (ver 90.6) - 감명서의 쪽 끝 여백을 AI 통변 길이로 맞추는 도우미
 #   1) 감명서 HTML을 PDF와 똑같이 그려 보고, 쪽 끝이 비었거나 몇 줄이 다음 쪽으로 넘친 곳을 찾는다.
@@ -308,4 +305,3 @@ def fit_html(result_html, build_full_html, rewrite_fn, max_rounds=4, log=print, 
     except Exception as ex:
         log(f"[page_fit] 쪽 맞춤 실패(원본 그대로 사용): {type(ex).__name__}: {ex}")
         return result_html
-page_fit.py 표시 중입니다.
