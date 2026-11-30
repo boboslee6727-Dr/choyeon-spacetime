@@ -2445,7 +2445,7 @@ if st.session_state.get('app_running', False):
             weekly_days_data = engine.get_weekly_calendar_data(m_target_dt, ds_hanja, yb, db) if hasattr(engine, 'get_weekly_calendar_data') else []
             weekly_table_code = html_views.generate_weekly_calendar_html(weekly_days_data, m_target_dt.day, yb, db, engine) if hasattr(html_views, 'generate_weekly_calendar_html') else ""            
             formatted_ai = sub_marker(current_ai, 'WEEKLY_CALENDAR_HERE', weekly_table_code)
-           formatted_ai = formatted_ai + safe_sign_full
+            formatted_ai = formatted_ai + safe_sign_full
             
             couple_header = couple_info_h if 'couple_info_h' in locals() else safe_part_1_gh
             body_content = f"{main_title_html}{couple_header}{formatted_ai}"
