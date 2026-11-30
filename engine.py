@@ -1,5 +1,5 @@
 # ==============================================================================
-# engine.py (ver 90.51 - 상품별 정리판)
+# engine.py (ver 90.52 - 상품별 정리판)
 # ==============================================================================
 import os
 import streamlit as st
@@ -7723,6 +7723,27 @@ def _pick_good(lst, n=4):
     rest = [x for x in lst if x not in key]
     return (key + rest)[:n] if key else lst[:n]
 
+def get_baby_12shinsal_line(chart):
+    """아기 완성 사주의 12신살 한 줄. 일지 기준(주)으로 년지·월지·시지를, 년지 기준(보조)으로 일지를 봅니다.
+    chart = [년주, 월주, 일주, 시주]. 십성·기둥별 풀이는 아기에게 맞지 않아 신살의 '뜻'만 넣습니다."""
+    try:
+        yj, mj, dj, hj = [_to_hanja_ji(c[1]) for c in chart]
+    except Exception:
+        return ""
+    parts = []
+    for n, j in (("년지", yj), ("월지", mj), ("시지", hj)):
+        nm = get_12_shinsal(dj, j)
+        d = _S12_BOOK.get(nm)
+        if d:
+            parts.append(f"{n}({j}) '{nm}': {d['뜻']}")
+    if not parts:
+        return ""
+    ny = get_12_shinsal(yj, dj)
+    dy = _S12_BOOK.get(ny)
+    tail = f" / (보조) 년지 기준으로 본 일지({dj})는 '{ny}': {dy['뜻']}" if dy else ""
+    return "아기 12신살(일지 기준, 주): " + " / ".join(parts) + tail
+
+
 def get_delivery_facts_str(best_days, baby_gender='미정'):
     """AI에게 넘길 '엔진이 계산한 출산 추천일' 팩트 문자열을 만듭니다. (이 목록 밖의 날짜는 쓰지 못하게 하기 위함)"""
     if not best_days:
@@ -7754,6 +7775,10 @@ def get_delivery_facts_str(best_days, baby_gender='미정'):
             lines.append(f"   └ 점수 구성(만점): 일지 {sd.get('일지', 0)}/{_W_ILJI} · 월지 {sd.get('월지', 0)}/{_W_WOLJI} · 시지 {sd.get('시지', 0)}/{_W_SIJI} · 월간 {sd.get('월간', 0)}/{_W_WOLGAN} · "
                          f"년지 {sd.get('년지', 0)}/{_W_NYEONJI} · 시간 {sd.get('시간', 0)}/{_W_SIGAN} · 년간 {sd.get('년간', 0)}/{_W_NYEONGAN} · 오행 {sd.get('오행', 0)}/{_W_OHAENG} · "
                          f"조후 {sd.get('조후', 0)}/{_W_JOHU} · 공망 {sd.get('공망', 0)}/{_W_GONGMANG} · 대운흐름 {sd.get('대운흐름', 0)}/{_W_DAEWUN} · 부모조화 {sd.get('부모조화', 0)}/{_W_PARENT}")
+        if d.get('chart'):
+            _s12_line = get_baby_12shinsal_line(d['chart'])
+            if _s12_line:
+                lines.append("   └ " + _s12_line)
         if d.get('flow'):
             for g in _gs:
                 f_ = d['flow'][g]
