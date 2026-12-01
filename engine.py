@@ -804,7 +804,7 @@ def get_remarriage_facts(ds, gans, jjis, gender, marital, dw_g=None, dw_j=None):
     # 3) 일지의 특수 기운 (간여지동·백호·합충)
     ilju = f"{ds_h}{dj}"
     if ilju in _GAN_YEOJU:
-        out.append("일주가 간여지동(일간과 일지가 같은 기운)이라 자기 뜻이 또렷해 배우자와 각자의 영역을 지킬 때 오히려 오래감. 새 인연은 서로의 영역을 존중하는 사람이 좋음")
+        out.append("일주가 간여지동(태어난 날의 위아래 글자가 같은 기운)이라 자기 뜻이 또렷해 배우자와 각자의 영역을 지킬 때 오히려 오래감. 새 인연은 서로의 영역을 존중하는 사람이 좋음")
     if ilju in BAEKHO_GANJI:
         out.append("일주에 백호대살이 있어 인연에 큰 굴곡이 한 번 지나가기 쉬운 기운. 새 인연에서는 평상심과 건강 관리가 힘이 됨")
     for i in (0, 2, 3):
