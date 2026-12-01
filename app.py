@@ -209,7 +209,7 @@ def _qc_scan(html_text, product=""):
         _stray = re.search(r'</(?:div|span|p|table|svg|b)>\s*[A-Za-z]{1,3}\s*<', str(html_text))
         if _stray:
             out.append(f"HTML 바깥에 낱글자가 찍힘: …{_stray.group(0)}…")
-        for w in ("엔진", "시스템", "알고리즘", "프로그램", "연산", "인공지능", "천간", "지지 기운", "복음", "자형", "이혼", "일진", "대해수", "사실관계", "번지지는", "지나간 날입니다", "팩트폭격", "마스터 비기", "격합", "격충"):
+        for w in ("엔진", "시스템", "알고리즘", "프로그램", "연산", "인공지능", "천간", "지지 기운", "복음", "자형", "이혼", "일진", "대해수", "사실관계", "번지지는", "지나간 날입니다", "팩트폭격", "마스터 비기", "격합", "격충", "원국", "일간", "창고", "금고", "개고", "입묘", "사실문", "팩트", "상반기", "하반기", "비견", "겁재", "편관", "정관", "편인", "정인", "편재", "정재", "식상", "비겁", "재성", "관성", "인성"):
             hits = [m for m in re.finditer(("(?<![가-힣])자형" if w == "자형" else w), txt)]
             if hits:
                 a = max(0, hits[0].start() - 12)
@@ -2242,6 +2242,8 @@ if st.session_state.get('app_running', False):
         
         if raw_response and isinstance(raw_response, str):
             clean_raw = raw_response.replace("```html", "").replace("```markdown", "").replace("```", "").replace("\ufffd", "").strip()
+            clean_raw = re.sub(r"</?span[^>]*>", "", clean_raw)      # AI가 섞은 HTML 색상 태그 제거
+            clean_raw = re.sub(r"\s*[—–]\s*", ", ", clean_raw)       # 줄표(—)는 쉼표로
             if "1-4" in u_product:
                 clean_raw = re.sub(r"[^.\n]*(?:삼형|천을귀인|공망)[^.\n]*?(?:해당하지 (?:도 )?않|해당되지 않|해당 사항이 없|아니며|아닙니다|보이지 않)[^.\n]*\.[ ]*", "", clean_raw)
             if u_product.startswith("3-3"):
