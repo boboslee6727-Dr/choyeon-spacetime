@@ -343,7 +343,6 @@ def generate_saju_table_data(gans, jjis, ds, gender, engine):
         <tr><td class='header-cell-main' style='padding:0; border:1px solid #444; background:#f5f5f5; font-weight:900; font-size:14px !important;'><span style='color:inherit !important;'>지장간</span></td>{jijanggan_html}</tr>
         {ji_rel_rows}
         <tr><td class='header-cell-main' style='border:1px solid #444 !important; background:#f5f5f5; font-weight:900; font-size:14px !important;'><span style='color:inherit !important;'>십이운성</span></td>{unsung}</tr>
-        <tr><td class='header-cell-main' style='border:1px solid #444 !important; background:#f5f5f5; font-weight:900; font-size:14px !important;'><span style='color:inherit !important;'>년지 12신살</span></td>{y_shinsal_tds}</tr>
         <tr><td class='header-cell-main' style='border:1px solid #444 !important; background:#f5f5f5; font-weight:900; font-size:14px !important;'><span style='color:inherit !important;'>일지 12신살</span></td>{d_shinsal_tds}</tr>
         <tr><td class='header-cell-main' style='border:1px solid #444 !important; background:#f5f5f5; font-weight:900; font-size:14px !important;'><span style='color:inherit !important;'>일반신살</span></td>{gen_shinsal}</tr>
     </table>
@@ -373,12 +372,14 @@ def get_master_bar(calc_d, m, f, e, mtl, w, guiin, n_gong, i_gong, samjae_color,
     <div style='border:2px solid #3E2723; margin-top:6px; padding:6px 8px; font-weight:900; font-size:12px; border-radius:8px; text-align:center;'>
         ⭐ 용신: {_yong} &nbsp;|&nbsp; 희신: {_pick('희신')} &nbsp;|&nbsp; 기신: {_pick('기신')} &nbsp;|&nbsp; 구신: {_pick('구신')} &nbsp;|&nbsp; 한신: {_pick('한신')}
     </div>"""
+    _gm_oh = {'子': '水', '寅': '木', '辰': '土', '午': '火', '申': '金'}.get(str(i_gong)[:1], '')
+    _gm_oh = f" (오행 {_gm_oh})" if _gm_oh else ""
     return f"""
     <div style='border:2px solid #3E2723; margin-top:8px; padding:8px; display:flex; justify-content:space-between; font-weight:900; font-size:12px; border-radius:8px; white-space:nowrap;'>
         <div>🔢 대운수: {calc_d}</div>
         <div>💥 오행: 木({m}) 火({f}) 土({e}) 金({mtl}) 水({w})</div>
         <div>🌟 천을귀인: {guiin}</div>
-        <div>🎯 공망: [년] {n_gong} [일] {i_gong}</div>
+        <div>🎯 공망: {i_gong}{_gm_oh}</div>
         <div>🌪️ 삼재: <span style='color:{samjae_color};'>{cur_samjae}</span></div>
     </div>{_ys_row}
     """
