@@ -209,11 +209,13 @@ def _qc_scan(html_text, product=""):
         _stray = re.search(r'</(?:div|span|p|table|svg|b)>\s*[A-Za-z]{1,3}\s*<', str(html_text))
         if _stray:
             out.append(f"HTML 바깥에 낱글자가 찍힘: …{_stray.group(0)}…")
+        _body_txt = " ".join(s for s in txt.split("¶") if len(s.strip()) >= 30)   # 표 칸(짧은 조각)은 빼고 문장이 있는 본문만
         for w in ("엔진", "시스템", "알고리즘", "프로그램", "연산", "인공지능", "천간", "지지 기운", "복음", "자형", "이혼", "일진", "대해수", "사실관계", "번지지는", "지나간 날입니다", "팩트폭격", "마스터 비기", "격합", "격충", "원국", "일간", "창고", "금고", "개고", "입묘", "사실문", "팩트", "상반기", "하반기", "비견", "겁재", "편관", "정관", "편인", "정인", "편재", "정재", "식상", "비겁", "재성", "관성", "인성"):
-            hits = [m for m in re.finditer(("(?<![가-힣])자형" if w == "자형" else w), txt)]
+            _src = _body_txt if w in ("비견", "겁재", "편관", "정관", "편인", "정인", "편재", "정재", "식상", "비겁", "재성", "관성", "인성") else txt
+            hits = [m for m in re.finditer(("(?<![가-힣])자형" if w == "자형" else w), _src)]
             if hits:
                 a = max(0, hits[0].start() - 12)
-                out.append(f"'{w}' {len(hits)}번: …{txt[a:hits[0].end() + 12]}…")
+                out.append(f"'{w}' {len(hits)}번: …{_src[a:hits[0].end() + 12]}…")
         for pat, label in ((r'(?<![가-힣])(?!(?:지살|년살|월살|망신살|장성살|반안살|역마살|육해살|화개살|겁살|재살|천살) )([가-힣]{2,6}) \1(?![가-힣])', '같은 말이 연달아 반복됨'),
                            (r'(?<![A-Za-z])(?!(?:Master|SCORE)(?![A-Za-z]))[A-Za-z]{5,}(?![A-Za-z])', '영어 단어가 섞임'),
                            (r'[A-Z_]+_HERE', '표 자리표시가 그대로 남음'),
