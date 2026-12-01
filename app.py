@@ -2032,6 +2032,7 @@ if st.session_state.get('app_running', False):
             "year_gongmang_sipseong": year_gongmang_sipseong,
             "day_gongmang_sipseong": day_gongmang_sipseong,
             "gongmang_book_facts": engine.get_gongmang_book_facts(gans, jjis) if hasattr(engine, 'get_gongmang_book_facts') else "",
+            "sipseong_dist_fact": engine.get_sipsung_dist_fact([(gans[3], jjis[3]), (gans[2], jjis[2]), (gans[1], jjis[1]), (gans[0], jjis[0])]) if hasattr(engine, 'get_sipsung_dist_fact') else "",
             "dynamic_shinsal_fact_str": engine.get_dynamic_shinsal_fact_str(1, gans, jjis, gender, engine._is_daewun_first_half(age, current_daewun_age)),
             "m_dynamic_shinsal_fact_str": m_dynamic_shinsal_fact_str,
             "f_dynamic_shinsal_fact_str": f_dynamic_shinsal_fact_str,
