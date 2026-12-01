@@ -7923,6 +7923,47 @@ _BABY_UN_MEAN = {
     '양': "보살핌 속에서 천천히 자라는 의지하는 힘",
 }
 
+def get_sipsung_dist_fact(chart):
+    """1-1 원국 십성 분포 사실문 (일간 기준). 강한 힘·약한 힘·없는 힘과 월지 십성·12운성."""
+    try:
+        dg = _to_hanja(chart[2][0])
+        cols = [("년", chart[0]), ("월", chart[1]), ("일", chart[2]), ("시", chart[3])]
+    except Exception:
+        return ""
+    if not dg:
+        return ""
+    grp = {"비겁": 0, "식상": 0, "재성": 0, "관성": 0, "인성": 0}
+    for nm, (g, j) in cols:
+        try:
+            gh, jh = _to_hanja(g), _to_hanja_ji(j)
+        except Exception:
+            continue
+        for who, ch in (("천", gh), ("지", jh)):
+            if nm == "일" and who == "천":
+                continue
+            if not ch or ch in ("-", "?"):
+                continue
+            s = get_ss(dg, ch)
+            k = _s12_ss_group(s) if s and s != "-" else None
+            if k:
+                grp[k] += 1
+    if sum(grp.values()) == 0:
+        return ""
+    strong = [k for k, v in sorted(grp.items(), key=lambda x: -x[1]) if v >= 2][:2]
+    none = [k for k, v in grp.items() if v == 0]
+    weak = [k for k, v in grp.items() if v == 1]
+    out = "원국 십성 분포(일간 기준, 겉 글자와 속 글자 합산): " + " · ".join(f"{k} {v}개" for k, v in grp.items())
+    out += " / 강한 힘: " + (", ".join(strong) if strong else "뚜렷하게 치우친 힘 없음")
+    out += " / 약한 힘(1개): " + (", ".join(weak) if weak else "없음")
+    out += " / 전혀 없는 힘: " + (", ".join(none) if none else "없음")
+    try:
+        mj = _to_hanja_ji(chart[1][1])
+        ms = get_ss(dg, mj)
+        mu = get_unsung(dg, mj)
+        out += f" / 월지(태어난 달의 자리, 사회·부모형제 자리) 십성: {ms}" + (f", 12운성: {mu}" if mu and mu != "-" else "")
+    except Exception:
+        pass
+    return out
 
 def get_baby_sipsung_unsung_line(chart):
     """아기 완성 사주의 십성·12운성 줄 (일간 기준). 일지=속마음, 월지=부모·사회 환경, 시지=표현 방식과 말년, 년=집안 배경."""
