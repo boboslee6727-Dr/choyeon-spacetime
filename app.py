@@ -202,6 +202,7 @@ def _qc_scan(html_text, product=""):
         if str(product).startswith("5-"):
             return []
         txt = re.sub(r'<table.*?</table>', ' ', str(html_text), flags=re.S)
+        txt = re.sub(r'</(?:div|p)>', ' ¶ ', txt)   # 제목·문단 경계 표시: 제목 끝말과 본문 첫말이 같아도 '반복'으로 보지 않게
         txt = re.sub(r'<[^>]+>', ' ', txt)
         txt = re.sub(r'\s+', ' ', txt)
         out = []
@@ -583,7 +584,7 @@ else:
             if any(u_product.startswith(_p) for _p in ("1-", "2-1", "2-2", "2-3", "2-4", "2-5")):
                 is_vip_package = st.checkbox("👑 VIP 패키지 모드", value=st.session_state.get("is_vip_package_val", False), key="is_vip_package_val", on_change=stop_ai)
                 if is_vip_package:
-                    st.caption("💡 VIP 모드: 상품을 하나씩 순서대로 감명하면 이전 내용 위에 계속 쌓여서 저장됩니다. (예: 1-1→1-2→2-1→2-2)")
+                    st.caption("💡 VIP 모드: 상품을 하나씩 순서대로 감명하면 이전 내용 위에 계속 쌓여서 저장됨.")
                     if st.button("🗑️ VIP 누적 내용 초기화", key="btn_vip_reset", use_container_width=True):
                         st.session_state['vip_stack_html'] = []
                         st.session_state.pop('saved_report_html', None)
@@ -931,9 +932,10 @@ if st.session_state.get('app_running', False):
                     continue
                 _gm_mean = {"시지": "시지(말년·자녀 자리)", "일지": "일지(나·배우자 자리)", "월지": "월지(청년기·사회 자리)", "년지": "년지(어린 시절·집안 자리)"}
                 where = [_gm_mean[_gm_pos_names[i]] for i, j in enumerate(jjis) if j == c]
-                tail = f" → 원국 {'·'.join(where)}에 걸림" if where else " → 원국에 같은 글자 없음(자리 풀이에 쓰지 말 것)"
-                parts.append(f"{c}({engine.get_ss(ds, c)}){tail}")
-            return ", ".join(parts) if parts else "공망 해당 없음"
+                if not where:
+                    continue
+                parts.append(f"{c}({engine.get_ss(ds, c)}) → 원국 {'·'.join(where)}에 걸림")
+            return ", ".join(parts) if parts else "원국에 같은 글자 없음"
         year_gongmang_sipseong = _gm_text(n_gong)
         day_gongmang_sipseong = _gm_text(i_gong)
         cur_samjae = engine.get_samjae(yb, curr_y_ji)
@@ -2029,6 +2031,7 @@ if st.session_state.get('app_running', False):
             "sewun_gongmang_fact": sewun_gongmang_fact,
             "year_gongmang_sipseong": year_gongmang_sipseong,
             "day_gongmang_sipseong": day_gongmang_sipseong,
+            "gongmang_book_facts": engine.get_gongmang_book_facts(gans, jjis) if hasattr(engine, 'get_gongmang_book_facts') else "",
             "dynamic_shinsal_fact_str": engine.get_dynamic_shinsal_fact_str(1, gans, jjis, gender, engine._is_daewun_first_half(age, current_daewun_age)),
             "m_dynamic_shinsal_fact_str": m_dynamic_shinsal_fact_str,
             "f_dynamic_shinsal_fact_str": f_dynamic_shinsal_fact_str,
