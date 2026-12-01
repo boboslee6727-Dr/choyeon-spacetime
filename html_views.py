@@ -707,7 +707,7 @@ def get_delivery_summary_box(best_days):
             conc2 = f"<span style='{small}'>(최적 {int(best[5:7])}/{int(best[8:10])})</span>"
         top = f"<span style='{small}'>상위 {d['top_pct']}%</span>" if d.get('top_pct') is not None else ""
         bg = "#FFFFFF" if idx % 2 == 0 else "#F7F8FC"
-        rows += (f"<tr style='background:{bg}; height:64px;'>"
+        rows += (f"<tr style='background:{bg}; height:44px;'>"
                  f"<td style='text-align:center; font-weight:900;'>{idx+1}</td>"
                  f"<td style='text-align:center;'><span style='font-weight:900; color:#C62828;'>{d['score']}</span><br>{top}</td>"
                  f"<td style='text-align:center;'><span style='font-weight:900;'>{date_txt}</span><br><span style='font-size:10.5px;'>{_saju(d.get('four_pillars', ''))}</span></td>"
@@ -716,8 +716,8 @@ def get_delivery_summary_box(best_days):
                  f"<td style='text-align:center;'>{t_any}</td></tr>")
     th = "style='background:#1A237E; color:#FFFFFF; font-weight:900; padding:5px 2px; text-align:center; white-space:nowrap;'"
     return f"""
-    <div style="background-color:#F0F4F8; border:2px solid #1A237E; border-radius:10px; padding:12px 12px 10px 12px; margin-top:12px; margin-bottom:12px; font-family:'Nanum Myeongjo', serif;">
-        <div style="color:#1A237E; font-weight:900; font-size:20px; text-align:center; margin-bottom:10px;">📋 출산 길일 한눈에 보기</div>
+    <div style="background-color:#F0F4F8; border:2px solid #1A237E; border-radius:10px; padding:10px 12px 8px 12px; margin-top:6px; margin-bottom:6px; font-family:'Nanum Myeongjo', serif;">
+        <div style="color:#1A237E; font-weight:900; font-size:20px; text-align:center; margin-bottom:6px;">📋 출산 길일 한눈에 보기</div>
         <table style="width:100%; border-collapse:collapse; table-layout:fixed; font-size:13px; line-height:1.5; color:#2C3E50;">
             <colgroup><col style="width:5%"><col style="width:10%"><col style="width:29%"><col style="width:19%"><col style="width:19%"><col style="width:18%"></colgroup>
             <tr><th {th}>순위</th><th {th}>점수</th><th {th}>출산일 / 사주팔자</th><th {th}>가임기간</th><th {th}>인공분만</th><th {th}>자연분만</th></tr>
