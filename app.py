@@ -2240,6 +2240,8 @@ if st.session_state.get('app_running', False):
             clean_raw = raw_response.replace("```html", "").replace("```markdown", "").replace("```", "").replace("\ufffd", "").strip()
             if "1-4" in u_product:
                 clean_raw = re.sub(r"[^.\n]*(?:삼형|천을귀인|공망)[^.\n]*?(?:해당하지 (?:도 )?않|해당되지 않|해당 사항이 없|아니며|아닙니다|보이지 않)[^.\n]*\.[ ]*", "", clean_raw)
+            if u_product.startswith("3-3"):
+                clean_raw = re.sub(r'^\s*(?:1\.\s*)?(새 생명 마중을 위한 출산 길일 추천 방법)\s*$', r'1. \1', clean_raw, count=1, flags=re.M)
             ai_output_html = html_views.format_ai_text_to_html(clean_raw, applicant_name=name, extra_names=[p_name_val] if 'p_name_val' in locals() and p_name_val else [])
         else:
             ai_output_html = "<p style='padding:20px;'>분석 결과를 불러오지 못했습니다.</p>"
