@@ -507,7 +507,7 @@ def _s12_ss_group(ss):
  
  
 def get_12shinsal_book_facts(ds, yb, db, jjis, dw_j=None, sewun_j=None, gender="남"):
-    """일지 기준 12신살 사전(원국 기둥별·십성별·행운). 일지 기준이 주."""
+    """일지 기준 12신살 사전(원국 기둥별·십성별·행운). 일지 기준 하나만 쓴다."""
     gender = "남" if str(gender).startswith("남") else "여"
     def _ok(j):
         return j not in (None, "", "?", "-", " ")
@@ -539,17 +539,6 @@ def get_12shinsal_book_facts(ds, yb, db, jjis, dw_j=None, sewun_j=None, gender="
                 sip += " (편인이라 아이디어와 창의성이 뛰어남)"
             line += f" / 십성으로 보면 → {_fx(sip)}"
         out.append(line)
-        ny = get_12_shinsal(yb, jh)
-        dy = _S12_BOOK.get(ny)
-        if ny == nm:
-            out[-1] += " (년지 기준으로도 같은 신살)"
-        elif dy:
-            ly = f"원국 {n}({jh})는 년지 기준(보조, 사회·집안에서의 모습) '{ny}': {dy['뜻']}"
-            py = dy['기둥'].get(key)
-            if py: ly += f" / 이 자리에서는 → {_fx(py)}"
-            sy = dy['십성'].get(grp)
-            if sy: ly += f" / 십성으로 보면 → {_fx(sy)}"
-            out.append(ly)
     for label, j in [("대운", dw_j), ("세운", sewun_j)]:
         if not _ok(j): continue
         jh = _to_hanja_ji(j)
@@ -562,15 +551,91 @@ def get_12shinsal_book_facts(ds, yb, db, jjis, dw_j=None, sewun_j=None, gender="
         sip = d['십성'].get(grp)
         if sip: line += f" / 십성으로 보면 → {_fx(sip)}"
         out.append(line)
-        ny = get_12_shinsal(yb, jh)
-        dy = _S12_BOOK.get(ny)
-        if dy and ny != nm:
-            ly = f"{label} 지지({jh})는 년지 기준(보조) '{ny}' 운: {_fx(dy['행운'])}"
-            sy = dy['십성'].get(grp)
-            if sy: ly += f" / 십성으로 보면 → {_fx(sy)}"
-            out.append(ly)
     return " || ".join(out) if out else "12신살 사전 정보 없음"
  
+# ---- 공망 (책 '신살명리학' 기준: 태어난 날(일주)의 순중공망·오행공망 하나만 쓴다) ----
+_GM_OHAENG = {'子': '水', '丑': '水', '寅': '木', '卯': '木', '辰': '土', '巳': '土', '午': '火', '未': '火', '申': '金', '酉': '金'}   # 戌亥는 오행공망 없음
+_GM_GAN_OH = {'甲': '木', '乙': '木', '丙': '火', '丁': '火', '戊': '土', '己': '土', '庚': '金', '辛': '金', '壬': '水', '癸': '水'}
+_GM_JI_OH = {'子': '水', '丑': '土', '寅': '木', '卯': '木', '辰': '土', '巳': '火', '午': '火', '未': '土', '申': '金', '酉': '金', '戌': '土', '亥': '水'}
+_GM_POS_GAN = {0: ("시간", "이상과 꿈에 비해 결과가 늦게 드러나는 흐름(자식·노년 쪽)"), 1: ("일간", "채우고 싶은 마음은 큰데 스스로 채워 가야 하는 허전함(나 자신)"),
+               2: ("월간", "형제·가까운 육친과 거리감이 생기기 쉬운 흐름"), 3: ("연간", "윗대·조상의 도움이 약해 스스로 서야 하는 흐름")}
+_GM_POS_JI = {0: ("시지", "자식·말년 인연이 늦게 오거나 엷게 느껴지는 흐름"), 1: ("일지", "배우자 자리(나의 터전)가 허전해 마음이 불안하기 쉬운 흐름"),
+              2: ("월지", "성장 환경이 넉넉하지 않고 육친 인연이 엷게 느껴지는, 사회·직업 바탕이 흔들리기 쉬운 흐름"), 3: ("연지", "일찍 고향을 떠나 스스로 일어서야 하는 흐름(부모 덕이 약함)")}
+_GM_SS_MEAN = {'비견': "겉은 밝아도 속이 허한", '겁재': "자신감이 앞서 부딪히기 쉬운", '식신': "편안함에 안주하기 쉬운", '상관': "다재다능하나 성패의 굴곡이 있는",
+               '편재': "재물 욕심에 비해 결실이 더딘", '정재': "마음이 작아지고 소심해지기 쉬운", '편관': "영민하나 압박감을 느끼기 쉬운", '정관': "명예와 인정이 한 박자 늦게 오는",
+               '편인': "배움을 구하는 마음이 큰", '정인': "배운 만큼 인정받기 어렵다고 느끼기 쉬운"}
+_GM_CH = [{'子', '午'}, {'丑', '未'}, {'寅', '申'}, {'卯', '酉'}, {'辰', '戌'}, {'巳', '亥'}]
+_GM_HYUNG = [{'寅', '巳'}, {'巳', '申'}, {'寅', '申'}, {'丑', '戌'}, {'戌', '未'}, {'丑', '未'}, {'子', '卯'}]
+_GM_HAE = [{'子', '未'}, {'丑', '午'}, {'寅', '巳'}, {'卯', '辰'}, {'申', '亥'}, {'酉', '戌'}]
+_GM_PA = [{'子', '酉'}, {'丑', '辰'}, {'寅', '亥'}, {'卯', '午'}, {'巳', '申'}, {'未', '戌'}]
+_GM_HAP3 = [{'申', '子', '辰'}, {'寅', '午', '戌'}, {'亥', '卯', '未'}, {'巳', '酉', '丑'}, {'寅', '卯', '辰'}, {'巳', '午', '未'}, {'申', '酉', '戌'}, {'亥', '子', '丑'}]
+_GM_GANHAP = [{'甲', '己'}, {'乙', '庚'}, {'丙', '辛'}, {'丁', '壬'}, {'戊', '癸'}]
+
+
+def get_gongmang_book_facts(gans, jjis):
+    """태어난 날(일주) 기준 순중공망·오행공망을 원국 여덟 자리에 적용한 사실문. gans·jjis는 [시, 일, 월, 연] 순서.
+    지지 공망은 진공망/반공망(음양)과 해공(충·형·해·파·삼합/방합 합국, 천간은 천간합)을 판정한다."""
+    try:
+        G = [_to_hanja(x) for x in gans]; J = [_to_hanja_ji(x) for x in jjis]
+        ds, db = G[1], J[1]
+        pair = calculate_gongmang(ds, db)
+        if not pair or pair == "-" or len(pair) < 2:
+            return "공망 정보 없음"
+        oh = _GM_OHAENG.get(pair[0]) if pair[0] != '戌' else None
+        head = f"태어난 날 기준(일주 {ds}{db}) 순중공망은 {pair[0]}·{pair[1]}" + (f", 오행공망은 {oh}(같은 오행 글자는 천간·지지 모두 공망 후보)" if oh else "(오행공망 없음)")
+        yang_gan = ds in "甲丙戊庚壬"
+        lines = []
+        for i in range(4):                       # 천간
+            g = G[i]
+            if g in ("-", "?", "", " ") or not oh or _GM_GAN_OH.get(g) != oh:
+                continue
+            nm, mean = _GM_POS_GAN[i]
+            ss = "" if i == 1 else f"({get_ss(ds, g)})"
+            line = f"{nm} {g}{ss}: 오행공망 → {mean}"
+            if i != 1 and ss:
+                m2 = _GM_SS_MEAN.get(get_ss(ds, g))
+                if m2: line += f", 이 자리의 기운이 '{m2}' 성향"
+            hap = any({g, G[k]} in _GM_GANHAP for k in range(4) if k != i and G[k] not in ("-", "?", "", " "))
+            line += " / 천간합으로 풀림(해공): 공망의 허전함이 크게 줄어듦" if hap else " / 풀어 주는 합이 없어 그대로 작용"
+            lines.append(line)
+        sj = set(x for x in J if x not in ("-", "?", "", " "))
+        for i in range(4):                       # 지지
+            j = J[i]
+            if j in ("-", "?", "", " "):
+                continue
+            in_pair = j in pair
+            by_oh = bool(oh) and _GM_JI_OH.get(j) == oh
+            if not (in_pair or by_oh):
+                continue
+            nm, mean = _GM_POS_JI[i]
+            kind = "순중공망" if in_pair else "오행공망"
+            ss = get_ss(ds, j)
+            line = f"{nm} {j}({ss}): {kind} → {mean}"
+            m2 = _GM_SS_MEAN.get(ss)
+            if m2: line += f", 이 자리의 기운이 '{m2}' 성향"
+            if in_pair:
+                yang_j = j in "子寅辰午申戌"
+                line += " / 진공망(일간과 음양이 같아 공망의 영향이 큰 편)" if yang_j == yang_gan else " / 반공망(일간과 음양이 달라 영향이 약한 편)"
+            reasons = []
+            for k in range(4):
+                if k == i or J[k] in ("-", "?", "", " ") or J[k] == j:
+                    continue
+                pr = {j, J[k]}
+                for lab, tbl in (("충", _GM_CH), ("형", _GM_HYUNG), ("해", _GM_HAE), ("파", _GM_PA)):
+                    if pr in tbl and f"{lab}({J[k]})" not in reasons:
+                        reasons.append(f"{lab}({J[k]})")
+            for grp in _GM_HAP3:
+                if j in grp and grp <= sj:
+                    reasons.append("".join(sorted(grp, key="子丑寅卯辰巳午未申酉戌亥".index)) + " 합국")
+            line += (" / 해공: " + "·".join(dict.fromkeys(reasons)) + "로 풀려 공망의 허전함이 크게 줄어듦") if reasons else " / 풀어 주는 글자가 원국에 없어 그대로 작용(훗날 운에서 풀리면 오히려 힘이 살아남)"
+            lines.append(line)
+        if not lines:
+            return head + " || 원국에 공망이 걸린 자리 없음(공망 이야기는 하지 않음)"
+        return head + " || " + " || ".join(lines)
+    except Exception:
+        return "공망 정보 없음"
+
+
 _DONGJU = {
     '동주욕': {
         'list': ['甲子', '乙巳', '庚午', '辛亥'],
