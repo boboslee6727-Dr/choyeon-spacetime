@@ -211,8 +211,7 @@ def _qc_scan(html_text, product=""):
             out.append(f"HTML 바깥에 낱글자가 찍힘: …{_stray.group(0)}…")
         _body_txt = " ".join(s for s in txt.split("¶") if len(s.strip()) >= 30)   # 표 칸(짧은 조각)은 빼고 문장이 있는 본문만
         for w in ("엔진", "시스템", "알고리즘", "프로그램", "연산", "인공지능", "천간", "지지 기운", "복음", "자형", "이혼", "일진", "대해수", "사실관계", "번지지는", "지나간 날입니다", "팩트폭격", "마스터 비기", "격합", "격충", "원국", "일간", "창고", "금고", "개고", "입묘", "사실문", "팩트", "상반기", "하반기", "비견", "겁재", "편관", "정관", "편인", "정인", "편재", "정재", "식상", "비겁", "재성", "관성", "인성"):
-            if w in ("상반기", "하반기") and str(product).startswith("1-2"):
-                continue   # 1-2는 제목 자체에 상반기·하반기가 들어 있음
+            
             _src = _body_txt if w in ("비견", "겁재", "편관", "정관", "편인", "정인", "편재", "정재", "식상", "비겁", "재성", "관성", "인성") else txt
             hits = [m for m in re.finditer(("(?<![가-힣])자형" if w == "자형" else w), _src)]
             if hits:
@@ -1765,7 +1764,7 @@ if st.session_state.get('app_running', False):
 
         ilju_master_context = engine.get_ilju_master_prompt_context(f"{ds}{db}", choyeon_db, gender)
         ilju_extra_context = engine.get_ilju_extra_context(f"{ds}{db}", choyeon_db, gender) if hasattr(engine, 'get_ilju_extra_context') else ""
-        seun_first_half, seun_second_half = engine.get_seun_half_periods(target_year_val) if hasattr(engine, 'get_seun_half_periods') else ("상반기(입춘~입추 전)", "하반기(입추~다음해 입춘 전)")
+        seun_first_half, seun_second_half = engine.get_seun_half_periods(target_year_val) if hasattr(engine, 'get_seun_half_periods') else ("전반기(입춘~입추 전)", "후반기(입추~다음해 입춘 전)")
         wolun_first_half, wolun_second_half = engine.get_wolun_half_periods(target_year_val, curr_m) if hasattr(engine, 'get_wolun_half_periods') else ("전반기(절입일~중기 전)", "후반기(중기~다음 절입일 전)")
         wolun_tail_period = ""
 
