@@ -2662,6 +2662,8 @@ if st.session_state.get('app_running', False):
             clean_report_html = re.sub(r'나 자신\s*본인', '나 자신', clean_report_html)
             clean_report_html = re.sub(r'동료과', '동료와', clean_report_html)
             clean_report_html = re.sub(r'재물 창고', '재물 곳간', clean_report_html)
+            for _a, _b in (('가', '이'), ('는', '은'), ('를', '을'), ('와', '과'), ('로', '으로')):
+                clean_report_html = re.sub(r'(?:창고|금고)' + _a, '곳간' + _b, clean_report_html)
             clean_report_html = re.sub(r'(?:창고|금고)', '곳간', clean_report_html)
             clean_report_html = re.sub(r'쌓아 둔 기운의 곳간', '쌓아 둔 기운의 곳간', clean_report_html)
             clean_report_html = re.sub(r"'?나 자신'?\s*자신", '나 자신', clean_report_html)
