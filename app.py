@@ -2343,7 +2343,7 @@ if st.session_state.get('app_running', False):
             _sw_cnt = [0]
             def _sw_first_only(m):
                 _sw_cnt[0] += 1
-                return (flow_html_dw + sewun_table_code) if _sw_cnt[0] == 1 else ""
+                return (sewun_table_code + flow_html_dw) if _sw_cnt[0] == 1 else ""
             formatted_ai = re.sub(_sw_pat, _sw_first_only, current_ai, flags=re.IGNORECASE)
             formatted_ai = sub_marker(formatted_ai, 'WOLUN_TABLE_HERE', wolun_table_code)
             
@@ -2353,7 +2353,7 @@ if st.session_state.get('app_running', False):
         elif u_product.startswith("1-3"):
             # 1-3. 이번 달 운세 풀이 (월운)
             formatted_ai = sub_marker(current_ai, 'SEWUN_TABLE_HERE', sewun_table_code)
-            formatted_ai = sub_marker(formatted_ai, 'WOLUN_TABLE_HERE', flow_html_mo + wolun_table_code)
+            formatted_ai = sub_marker(formatted_ai, 'WOLUN_TABLE_HERE', wolun_table_code + flow_html_mo)
             
             body_content = f"{base_top_block}{formatted_ai}{closing_part}"
             final_render_html = html_views.get_final_report_box(body_content) if hasattr(html_views, 'get_final_report_box') else f"<div class='vip-frame-box'>{body_content}</div>"
@@ -2370,7 +2370,7 @@ if st.session_state.get('app_running', False):
             
             formatted_ai = sub_marker(current_ai, 'SEWUN_TABLE_HERE', sewun_table_code)
             formatted_ai = sub_marker(formatted_ai, 'WOLUN_TABLE_HERE', wolun_table_code)
-            formatted_ai = sub_marker(formatted_ai, 'WEEKLY_CALENDAR_HERE', flow_html_wk + weekly_table_code)
+            formatted_ai = sub_marker(formatted_ai, 'WEEKLY_CALENDAR_HERE', weekly_table_code + flow_html_wk)
             
             body_content = f"{base_top_block}{formatted_ai}{closing_part}"
             final_render_html = html_views.get_final_report_box(body_content) if hasattr(html_views, 'get_final_report_box') else f"<div class='vip-frame-box'>{body_content}</div>"
@@ -2394,7 +2394,7 @@ if st.session_state.get('app_running', False):
         elif u_product.startswith("2-"):
             # 2-1 ~ 2-5. 재물 / 연애 / 진학 / 직업 / 건강 특화
             formatted_ai = sub_marker(current_ai, 'DAEWUN_TABLE_HERE', '')  
-            formatted_ai = sub_marker(formatted_ai, 'SEWUN_TABLE_HERE', flow_html_th + sewun_table_code)
+            formatted_ai = sub_marker(formatted_ai, 'SEWUN_TABLE_HERE', sewun_table_code + flow_html_th)
             formatted_ai = sub_marker(formatted_ai, 'WEEKLY_CALENDAR_HERE', '')
             
             body_content = f"{base_top_block}{formatted_ai}{closing_part}"
