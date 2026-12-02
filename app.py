@@ -2347,7 +2347,7 @@ if st.session_state.get('app_running', False):
             formatted_ai = re.sub(_sw_pat, _sw_first_only, current_ai, flags=re.IGNORECASE)
             formatted_ai = sub_marker(formatted_ai, 'WOLUN_TABLE_HERE', wolun_table_code)
             
-            body_content = f"{base_top_block}{formatted_ai}{closing_part}"
+            body_content = f"{base_top_block.replace(un_html, '', 1) if un_html else base_top_block}{formatted_ai}{closing_part}"
             final_render_html = html_views.get_final_report_box(body_content) if hasattr(html_views, 'get_final_report_box') else f"<div class='vip-frame-box'>{body_content}</div>"
 
         elif u_product.startswith("1-3"):
@@ -2397,7 +2397,7 @@ if st.session_state.get('app_running', False):
             formatted_ai = sub_marker(formatted_ai, 'SEWUN_TABLE_HERE', sewun_table_code + flow_html_th)
             formatted_ai = sub_marker(formatted_ai, 'WEEKLY_CALENDAR_HERE', '')
             
-            body_content = f"{base_top_block.replace(un_html, '', 1) if un_html else base_top_block}{formatted_ai}{closing_part}"
+            body_content = f"{base_top_block}{formatted_ai}{closing_part}"
             final_render_html = html_views.get_final_report_box(body_content) if hasattr(html_views, 'get_final_report_box') else f"<div class='vip-frame-box'>{body_content}</div>"
 
         # ----------------------------------------------------------------------
@@ -2670,6 +2670,7 @@ if st.session_state.get('app_running', False):
             clean_report_html = re.sub(r'천간(?:으로|에서|에)\s*', '겉으로 ', clean_report_html)
             clean_report_html = re.sub(r'오늘\s*일진', '오늘의 기운', clean_report_html)
             clean_report_html = re.sub(r'(?<![가-힣])일진의\s*', '그날의 ', clean_report_html)
+            clean_report_html = re.sub(r'(?<![가-힣])일진\s*기운', '그날의 기운', clean_report_html)
             clean_report_html = re.sub(r'(?<![가-힣])일진', '그날의 기운', clean_report_html)
             clean_report_html = re.sub(r'천간의\s*', '겉으로 드러난 ', clean_report_html)
             clean_report_html = re.sub(r'천간(은|는|이|가)(?![가-힣])', r'하늘 기운\1', clean_report_html)
