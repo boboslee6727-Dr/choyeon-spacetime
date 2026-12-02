@@ -552,10 +552,13 @@ def get_golden_text(name, w_val, i_val, s_name, s_type, s_desc, mb="子", gyuk_n
         '子': '대설과 소한 사이의 완연한 한겨울(子月)', '丑': '소한과 입춘 사이의 가장 추운 겨울(丑月)'
     }
     wol_korean_str = SEASON_SOLAR_TERMS.get(mb, f"{mb}월")
+
+    GYUK_EASY = {'비견격': '스스로 서는 힘이 강한', '겁재격': '경쟁 속에서 힘을 키우는', '식신격': '꾸준히 베풀고 표현하는', '상관격': '재주와 표현이 앞서는', '편재격': '재물의 흐름을 크게 다루는', '정재격': '알뜰하게 재물을 지키는', '편관격': '직장과 책임의 무게를 짊어지는', '정관격': '규율과 명예를 바르게 지키는', '편인격': '남다른 배움과 감각을 지닌', '정인격': '배움과 도움을 받는', '건록격': '스스로 일어서 자리를 지키는', '양인격': '강한 기개와 추진력을 지닌', '월겁격': '동료와 힘을 겨루며 서는'}
+    gyuk_note = f"({GYUK_EASY[gyuk_name]} 기질)" if gyuk_name in GYUK_EASY else ""
     return f"""
     <div style='font-family: "Nanum Myeongjo", "바탕체", Batang, serif; font-size: 15px; line-height: 1.8; color: #000000; margin-bottom: 20px;'>
         <p style='text-indent: 1.0em; text-align: justify; margin-bottom: 5px;'>
-            기존 명리학적으로 풀이하면 <span style="font-weight:600;">{name}님</span>은 <span style="font-weight:600;">{wol_korean_str}</span>에 <span style="font-weight:600;">'{gyuk_name}'</span>의 그릇을 갖추고 태어나셨으며, 성격은 <span style="font-weight:600;">'{s_type}'</span>으로 <span style="font-weight:600;">'{s_desc}'</span>하는 기본 성향이 있습니다.
+            기존 명리학적으로 풀이하면 <span style="font-weight:600;">{name}님</span>은 <span style="font-weight:600;">{wol_korean_str}</span>에 <span style="font-weight:600;">'{gyuk_name}'</span>{gyuk_note}의 그릇을 갖추고 태어나셨으며, 성격은 <span style="font-weight:600;">'{s_type}'</span>으로 <span style="font-weight:600;">'{s_desc}'</span>하는 기본 성향이 있습니다.
         </p>
         <p style='text-indent: 1.0em; text-align: justify; margin-bottom: 0;'>
             또한, 시공명리학적으로 풀이하면 <span style="font-weight:600;">'{w_val}'</span>의 시공간에서 태어났으며, <span style="font-weight:600;">'{i_val}'</span>과 같은 내면적 성품을 갖고 살아가고 있습니다.
@@ -563,6 +566,7 @@ def get_golden_text(name, w_val, i_val, s_name, s_type, s_desc, mb="子", gyuk_n
     </div>
     <hr style="border: 0; border-top: 2px solid #000000; margin: 25px 0;">
     """
+
 
 def get_signature_block_html(sign_html="", margin_top=14):
     """맺음말 맨 끝의 서명 묶음: 오른쪽에 2줄 글자 + 그 옆에 낙관. (1-x, 3-x 맺음말이 똑같이 사용)"""
