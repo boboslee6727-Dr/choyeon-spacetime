@@ -211,6 +211,8 @@ def _qc_scan(html_text, product=""):
             out.append(f"HTML 바깥에 낱글자가 찍힘: …{_stray.group(0)}…")
         _body_txt = " ".join(s for s in txt.split("¶") if len(s.strip()) >= 30)   # 표 칸(짧은 조각)은 빼고 문장이 있는 본문만
         for w in ("엔진", "시스템", "알고리즘", "프로그램", "연산", "인공지능", "천간", "지지 기운", "복음", "자형", "이혼", "일진", "대해수", "사실관계", "번지지는", "지나간 날입니다", "팩트폭격", "마스터 비기", "격합", "격충", "원국", "일간", "창고", "금고", "개고", "입묘", "사실문", "팩트", "상반기", "하반기", "비견", "겁재", "편관", "정관", "편인", "정인", "편재", "정재", "식상", "비겁", "재성", "관성", "인성"):
+            if w in ("상반기", "하반기") and str(product).startswith("1-2"):
+                continue   # 1-2는 제목 자체에 상반기·하반기가 들어 있음
             _src = _body_txt if w in ("비견", "겁재", "편관", "정관", "편인", "정인", "편재", "정재", "식상", "비겁", "재성", "관성", "인성") else txt
             hits = [m for m in re.finditer(("(?<![가-힣])자형" if w == "자형" else w), _src)]
             if hits:
@@ -2338,7 +2340,12 @@ if st.session_state.get('app_running', False):
 
         elif u_product.startswith("1-2"):
             # 1-2. 올 해 운세 풀이 (연운)
-            formatted_ai = sub_marker(current_ai, 'SEWUN_TABLE_HERE', flow_html_dw + sewun_table_code)
+            _sw_pat = r'[ \t]*\[\s*\*?\*?\s*SEWUN_TABLE_HERE\s*\*?\*?\s*\]'
+            _sw_cnt = [0]
+            def _sw_first_only(m):
+                _sw_cnt[0] += 1
+                return (flow_html_dw + sewun_table_code) if _sw_cnt[0] == 1 else ""
+            formatted_ai = re.sub(_sw_pat, _sw_first_only, current_ai, flags=re.IGNORECASE)
             formatted_ai = sub_marker(formatted_ai, 'WOLUN_TABLE_HERE', wolun_table_code)
             
             body_content = f"{base_top_block}{formatted_ai}{closing_part}"
