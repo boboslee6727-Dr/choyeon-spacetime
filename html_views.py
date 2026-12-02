@@ -151,12 +151,12 @@ def format_ai_text_to_html(text, qna_text="", applicant_name="", extra_names=Non
             split = _split_title_body(line_formatted)
             if split:
                 title, body = split.group(1), split.group(2)
-                html_lines.append(f"<div style='font-size: 17.5px !important; font-weight: 700 !important; color: #000000 !important; margin-top: 17px !important; margin-bottom: 15px !important; font-family: \"Noto Serif KR\", serif !important; display: block !important;'><b>{title}</b></div>")
+                html_lines.append(f"<div style='font-size: 17.5px !important; font-weight: 700 !important; color: #000000 !important; margin-top: 10px !important; margin-bottom: 5px !important; font-family: \"Noto Serif KR\", serif !important; display: block !important;'><b>{title}</b></div>")
                 html_lines.append(f"<p class='ai-body-p' style='font-size: 16px !important; font-weight: 400 !important; line-height: 1.85 !important; color: #222222 !important; text-align: justify !important; text-indent: 1.0em !important; margin-bottom: 12px !important; margin-top: 0 !important; font-family: \"Noto Serif KR\", serif !important;'>{body}</p>")
             elif len(re.sub(r'<[^>]*>', '', line_formatted)) > 60:
                 html_lines.append(f"<p class='ai-body-p' style='font-size: 16px !important; font-weight: 400 !important; line-height: 1.85 !important; color: #222222 !important; text-align: justify !important; text-indent: 1.0em !important; margin-bottom: 12px !important; margin-top: 0 !important; font-family: \"Noto Serif KR\", serif !important;'>{line_formatted}</p>")
             else:
-                html_lines.append(f"<div style='font-size: 17.5px !important; font-weight: 700 !important; color: #000000 !important; margin-top: 17px !important; margin-bottom: 15px !important; font-family: \"Noto Serif KR\", serif !important; display: block !important;'><b>{line_formatted}</b></div>")
+                html_lines.append(f"<div style='font-size: 17.5px !important; font-weight: 700 !important; color: #000000 !important; margin-top: 10px !important; margin-bottom: 5px !important; font-family: \"Noto Serif KR\", serif !important; display: block !important;'><b>{line_formatted}</b></div>")
 
         elif re.match(r'^[①②③④⑤⑥⑦⑧⑨⑩]\s*', line_formatted):
             split = _split_title_body(line_formatted)
