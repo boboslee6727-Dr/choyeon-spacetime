@@ -200,13 +200,13 @@ def yong_stage_text(engine, ds, gans, jjis, by, daewun_list):
 
 def _legend(els, COL, ys):
     """그림 위 범례 (용신 오행에는 ⭐, 칠 설명 한 줄)"""
-    h = "".join(
-        f"<span style='margin:0 8px; white-space:nowrap; font-size:13px; font-weight:700; color:{COL[g] if els[g] != '토' else '#B07800'};'>"
-        f"<span style='display:inline-block; width:10px; height:10px; background:{COL[g]}; margin-right:4px;'></span>"
+    h = "<div style='white-space:nowrap;'>" + "".join(
+        f"<span style='margin:0 5px; white-space:nowrap; font-size:12.5px; font-weight:700; color:{COL[g] if els[g] != '토' else '#B07800'};'>"
+        f"<span style='display:inline-block; width:9px; height:9px; background:{COL[g]}; margin-right:3px;'></span>"
         f"{'⭐' if els[g] in ys else ''}{EL_HANJA.get(els[g], '')} {GROUP_LABEL.get(g, g)}</span>"
-        for g in GROUPS)
+        for g in GROUPS) + "</div>"
     if ys:
-        h += "<div style='font-size:11px; color:#666; margin-top:3px;'>⭐ 용신 · 초록 = 평균보다 센 시기 · 분홍 = 평균보다 약한 시기 (진할수록 뚜렷)</div>"
+        h += "<div style='font-size:11px; color:#666; margin-top:3px;'>⭐ 용신 · 초록 칠 = 용신 기운이 평균보다 센 시기(진할수록 풍성) · 분홍 칠 = 평균보다 약한 시기(진할수록 부족)</div>"
     return h
 
 def build_flow_html(engine, ds, gans, jjis, birth_year, daewun_list, curr_year,
