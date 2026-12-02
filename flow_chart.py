@@ -206,7 +206,7 @@ def _legend(els, COL, ys):
         f"{'⭐' if els[g] in ys else ''}{EL_HANJA.get(els[g], '')} {GROUP_LABEL.get(g, g)}</span>"
         for g in GROUPS)
     if ys:
-        h += "<div style='font-size:11px; color:#666; margin-top:3px;'>⭐ 용신 · 초록 칠 = 용신 기운이 평균보다 센 시기(진할수록 풍성) · 분홍 칠 = 평균보다 약한 시기(진할수록 부족)</div>"
+        h += "<div style='font-size:11px; color:#666; margin-top:3px;'>⭐ 용신 · 초록 = 평균보다 센 시기 · 분홍 = 평균보다 약한 시기 (진할수록 뚜렷)</div>"
     return h
 
 def build_flow_html(engine, ds, gans, jjis, birth_year, daewun_list, curr_year,
