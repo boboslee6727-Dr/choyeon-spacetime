@@ -1496,6 +1496,7 @@ _IH_HWA_NOTE = {
     frozenset("丙辛"): "심장·소장 쪽을 살피고 잠과 소화 리듬을 챙길 것",
     frozenset("丁壬"): "위장 쪽을 살피고 마음의 변덕에 신경 쓸 것",
     frozenset("戊癸"): "폐와 대장 쪽을 살필 것",
+}
 
 def _ih_trait_line(me, ob, gender=None, st=None):
     """일간합 5쌍 특성 한 줄. gender는 '남성'/'여성'(없으면 배우자상 생략)"""
