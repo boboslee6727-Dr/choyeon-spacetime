@@ -564,7 +564,7 @@ def get_golden_text(name, w_val, i_val, s_name, s_type, s_desc, mb="子", gyuk_n
             또한, 시공명리학적으로 풀이하면 <span style="font-weight:600;">'{w_val}'</span>의 시공간에서 태어났으며, <span style="font-weight:600;">'{i_val}'</span>과 같은 내면적 성품을 갖고 살아가고 있습니다.
         </p>
     </div>
-    <hr style="border: 0; border-top: 2px solid #000000; margin: 25px 0;">
+    <hr style="border: 0; border-top: 2px solid #000000; margin: 6px 0;">
     """
 
 
