@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*- ver 90.2
+# -*- coding: utf-8 -*- ver 90.4
 """
 flow_chart.py  —  [ 십성의 흐름 ] 그래프 (새 파일)
 - 대운(천간·지지 십성 × 일간 기준 12운성) + 세운(같은 방식)을 원국 위에 더해
@@ -512,7 +512,7 @@ def build_flow_dev_year_html(engine, ds, gans, jjis, birth_year, daewun_list, cu
 # 1-2 · 1-3 최종판: 1-1과 같은 절대값 눈금(0~300, 점선 100)으로 기간만 잘라서 보여줍니다.
 # (위쪽에 있던 같은 이름의 옛 함수들은 이 아래 새 함수가 대신합니다)
 # ============================================================
-FLOW_WIDTH = 520   # 1-2, 1-3 그림의 가로 폭 (숫자를 줄이면 더 좁고 가파르게 보임)
+FLOW_WIDTH = 760   # 1-2, 1-3, 1-4 그림의 가로 폭 (760이면 페이지 폭에 꽉 차고 범례가 한 줄로 나옴. 숫자를 줄이면 더 좁고 가파르게 보임)
 
 
 def build_flow_dev_year_html(engine, ds, gans, jjis, birth_year, daewun_list, curr_year,
