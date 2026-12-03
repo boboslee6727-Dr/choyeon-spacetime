@@ -539,7 +539,7 @@ def get_intro_html():
             따라서, <span style="font-weight:600;">"본 초연 시공 명리학적 풀이"</span>는 기존 명리학적 풀이에 비하여 <span style="font-weight:600;">5배</span>, 요즘 유행하는 16개 유형의 MBTI와 비교하면 무려 <span style="font-weight:600;">225배</span> 더 정밀한 사주풀이 입니다.
         </p>
     </div>
-    <hr style="border: 0; border-top: 2px solid #000000; margin: 25px 0;">
+    <hr style="border: 0; border-top: 2px solid #000000; margin: 6px 0;">
     """
  
 def get_golden_text(name, w_val, i_val, s_name, s_type, s_desc, mb="子", gyuk_name="알수없음격"):
