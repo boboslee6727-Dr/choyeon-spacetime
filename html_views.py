@@ -104,6 +104,8 @@ def format_ai_text_to_html(text, qna_text="", applicant_name="", extra_names=Non
 
     text = re.sub(r'```(?:html)?\s*', '', text)
     lines = [line.strip() for line in text.split("\n")]
+    # 1-3 첫 제목: AI가 "1." 번호를 빠뜨려도("丙午 세운과 현재 12월 운의 흐름") 대제목으로 처리
+    lines = [("1. " + ln) if re.fullmatch(r'[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥] 세운과 현재 \d{1,2}월 운의 흐름', ln) else ln for ln in lines]
     html_lines = []
     preserved_markers = [
         '[DAEWUN_TABLE_HERE]', '[SEWUN_TABLE_HERE]', '[WOLUN_TABLE_HERE]',
