@@ -5098,7 +5098,7 @@ def get_yeonin_wolun_flow_str(year0, ds, db, gender, today=None, span=10, max_ye
                     continue
             mtxt = " / ".join(months) if months else "이 해에는 따로 짚을 달 없음"
             out.append(f"{y}년 {sg}{sj}년: {' + '.join(why)} | 인연의 기운이 움직이는 달: {mtxt}")
-        return "[인연 후보 해와 월운] " + " // ".join(out)
+        return "인연 후보 해와 월운 자료: " + " // ".join(out)
     except Exception:
         return "인연 후보 해 정보 없음"
 
