@@ -179,6 +179,7 @@ def _call_claude(prompt_text, max_tokens=64000):
                         result_text += text
                     final_message = stream.get_final_message()
                     stop_reason = getattr(final_message, "stop_reason", None)
+                    _out_tok = getattr(getattr(final_message, "usage", None), "output_tokens", "알 수 없음")
                 break
             except Exception as _e:
                 if _attempt == 2:
@@ -186,7 +187,7 @@ def _call_claude(prompt_text, max_tokens=64000):
                 _time.sleep(3 * (_attempt + 1))
         result_text = result_text.strip()
         if stop_reason == "max_tokens":
-            result_text += "\n\n<div style='color:red; font-weight:bold;'>⚠️ [시스템 경고] 응답이 토큰 한도에 도달하여 중간에 끊겼습니다. max_tokens를 늘려 주세요.</div>"
+            result_text += f"\n\n<div style='color:red; font-weight:bold;'>⚠️ [시스템 경고] 응답이 토큰 한도에 도달하여 중간에 끊겼습니다. (사용 토큰: {locals().get('_out_tok', '알 수 없음')} / 한도: {max_tokens}) max_tokens를 늘려 주세요.</div>"
         return result_text
     except Exception as e:
         return f"<div style='color:red;'>🚨 Claude AI 서버 통신 장애: {e}</div>"
