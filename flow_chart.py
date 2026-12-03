@@ -568,7 +568,9 @@ def build_flow_month_html(engine, ds, gans, jjis, birth_year, daewun_list, curr_
         _ys = _yong_oh(engine, ds, gans, jjis)
         for g in GROUPS:
             if els[g] in _ys:
-                s += _band([X(i) for i in range(12)], sm[g], _avg, Y)
+                _own = [sum(sm[g]) / len(sm[g])] * 12            # 용신 자신의 평균
+                s += _band([X(i) for i in range(12)], sm[g], _own, Y)
+                s.append(_own_line(L, L + pw, Y(_own[0]), COL[g]))
         s.append(f"<path d='{_path([(X(i), Y(_avg[i])) for i in range(12)], T, T + ph)}' fill='none' stroke='#7B1FA2' stroke-width='2.2' stroke-dasharray='5,4' stroke-linecap='round'/>")
         for g in GROUPS:
             pts = [(X(i), Y(sm[g][i])) for i in range(12)]
