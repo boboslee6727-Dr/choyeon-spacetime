@@ -2222,7 +2222,7 @@ if st.session_state.get('app_running', False):
             # ── L. 궁합 · 타 감명서 비교 ──
             "gh_score": gh_score, "gh_grade": gh_grade,
             "harmony_index_facts": harmony_index_str,
-            "other_reading_text": (engine.원문_번호붙이기(user_entered_text)[0] if u_product.startswith("5-1") else user_entered_text) if compare_mode == "외부 타 감명서 원문 대조" else "(실제 제출된 외부 원문 없음 - AI가 일반적인 전통 명리학 술사가 신살 나열과 오행 개수 위주로만 통상적으로 작성했을 법한 정형화된 해석을 먼저 짧게(3~5문장) 스스로 재현하여 이것을 비교 대상으로 삼을 것)",
+            "other_reading_text": (engine.원문_번호붙이기(user_entered_text)[0] if u_product.startswith("5-") else user_entered_text) if compare_mode == "외부 타 감명서 원문 대조" else "(실제 제출된 외부 원문 없음 - AI가 일반적인 전통 명리학 술사가 신살 나열과 오행 개수 위주로만 통상적으로 작성했을 법한 정형화된 해석을 먼저 짧게(3~5문장) 스스로 재현하여 이것을 비교 대상으로 삼을 것)",
             "other_report": user_entered_text,
             "dosik_fact_str": engine.get_dosik_fact(ds, [hs, ms, ys], [hb, db, mb, yb]),
             "jaeseong_fact_str": engine.get_jaeseong_fact(ds, [hs, ms, ys], [hb, db, mb, yb], st.session_state.get("u_g", "여성")),
@@ -2441,7 +2441,7 @@ if st.session_state.get('app_running', False):
         # ----------------------------------------------------------------------
         # [3계열] 2인용 궁합 및 택일 분석 (3-1 ~ 3-3)
         # ----------------------------------------------------------------------
-        elif u_product.startswith("3-1"):
+        elif u_product.startswith("3-1") or u_product.startswith("5-2"):
             # 3-1. 결혼·재혼운 (궁합) 풀이 (3단 멀티 페이지 분할)
             m_ess, f_ess, g_ess = "", "", current_ai
             m_match = re.search(r'\[MALE_START\](.*?)\[MALE_END\]', current_ai, re.DOTALL)
@@ -2473,11 +2473,31 @@ if st.session_state.get('app_running', False):
             except Exception as _fe6:
                 st.warning(f"⚠️ [궁합 십성의 흐름] 그림표를 만들지 못했습니다: {type(_fe6).__name__}: {_fe6}")
             
+            # 5-2: 제2부가 [GUNGHAP_END] 밖으로 나갔으면 궁합 쪽 글에 붙임
+            if u_product.startswith("5-2") and g_match and "제2부" not in g_ess:
+                _after52 = current_ai[g_match.end():].strip()
+                if "제2부" in _after52:
+                    g_ess = g_ess + "\n\n" + _after52
             g_ess = sub_marker(g_ess, 'COUPLE_DAEWUN_TABLES_HERE', c_daewun_html)
             g_ess = sub_marker(g_ess, 'DAEWUN_TABLE_HERE', c_daewun_html)
 
+            # 5-2: 타 감명서 원문 상자를 "제2부" 바로 앞에 넣고, 인용되지 않은 원문 문장을 알려 줌
+            if u_product.startswith("5-2"):
+                external_raw_box = html_views.get_external_raw_text_box(user_entered_text) if hasattr(html_views, 'get_external_raw_text_box') else f"<div>{user_entered_text}</div>"
+                _번호글, _총수 = engine.원문_번호붙이기(user_entered_text)
+                g_ess, _빠짐 = engine.원문_번호_정리(g_ess, _총수)
+                _p2 = g_ess.find('제2부')
+                if _p2 >= 0:
+                    _p2s = g_ess.rfind('\n', 0, _p2) + 1
+                    g_ess = g_ess[:_p2s] + "<div style='break-before: page; page-break-before: always;'></div>" + external_raw_box + "\n" + g_ess[_p2s:]
+                else:
+                    g_ess = g_ess + "\n" + external_raw_box
+                if _총수 and _빠짐:
+                    import html as _html
+                    _빠진줄 = [ln for ln in _번호글.splitlines() if int(ln[2:ln.index("]")]) in _빠짐]
+                    g_ess = g_ess + "<div style='margin:14px 0; padding:10px 14px; border:1px solid #bbb; border-radius:8px; font-size:13px; color:#555;'><b>미대조 원문 문장 (" + str(len(_빠짐)) + "개)</b><br>" + "<br>".join(_html.escape(x) for x in _빠진줄) + "</div>"
             score_ui, closing_ui = "", ""
-            if 'gh_engine' in locals() and hasattr(html_views, 'get_gunghap_score_visual_html'):
+            if 'gh_engine' in locals() and hasattr(html_views, 'get_gunghap_score_visual_html') and not u_product.startswith("5-2"):
                 score_ui = html_views.get_gunghap_score_visual_html(gh_engine)
                 closing_ui = html_views.get_gunghap_closing(m_name_val, f_name_val, sign_html=safe_part_5) if hasattr(html_views, 'get_gunghap_closing') else ""
             g_ess += score_ui + closing_ui   # 낙관은 맺음말 서명 안에 함께 들어감
