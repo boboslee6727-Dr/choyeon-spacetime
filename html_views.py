@@ -530,7 +530,7 @@ def generate_weekly_calendar_html(weekly_days_data, today_day, yb=None, db=None,
  
 def get_intro_html():
     return """
-    <hr style="border: 0; border-top: 2px solid #000000; margin: 25px 0;">
+    <hr style="border: 0; border-top: 2px solid #000000; margin: 6px 0;">
     <div style="margin: 0; padding: 0;">
         <p class="ai-body-p" style="margin-top: 0; margin-bottom: 6px; font-weight: 400; text-align: justify; text-indent: 0; color: #000000;">
             <span style="font-weight:600;">"초연 시공 명리학"</span>은 5년에 한 번 돌아오는 <span style="font-weight:600;">'60월령과 60일주'</span>의 조합으로 <span style="font-weight:600;">3,600개 유형</span>으로 분류하지만, <span style="font-weight:600;">"기존의 전통 명리학"</span>은 1년에 한 번 돌아오는 <span style="font-weight:600;">'12월지와 60일주'</span>의 조합으로 <span style="font-weight:600;">720개 유형</span>으로 분류하여 풀이합니다.
@@ -556,7 +556,7 @@ def get_golden_text(name, w_val, i_val, s_name, s_type, s_desc, mb="子", gyuk_n
     GYUK_EASY = {'비견격': '스스로 서는 힘이 강한', '겁재격': '경쟁 속에서 힘을 키우는', '식신격': '꾸준히 베풀고 표현하는', '상관격': '재주와 표현이 앞서는', '편재격': '재물의 흐름을 크게 다루는', '정재격': '알뜰하게 재물을 지키는', '편관격': '직장과 책임의 무게를 짊어지는', '정관격': '규율과 명예를 바르게 지키는', '편인격': '남다른 배움과 감각을 지닌', '정인격': '배움과 도움을 받는', '건록격': '스스로 일어서 자리를 지키는', '양인격': '강한 기개와 추진력을 지닌', '월겁격': '동료와 힘을 겨루며 서는'}
     gyuk_note = f"({GYUK_EASY[gyuk_name]} 기질)" if gyuk_name in GYUK_EASY else ""
     return f"""
-    <div style='font-family: "Nanum Myeongjo", "바탕체", Batang, serif; font-size: 15px; line-height: 1.8; color: #000000; margin-bottom: 20px;'>
+    <div style='font-family: "Nanum Myeongjo", "바탕체", Batang, serif; font-size: 15px; line-height: 1.65; color: #000000; margin-bottom: 6px;'>
         <p style='text-indent: 1.0em; text-align: justify; margin-bottom: 5px;'>
             기존 명리학적으로 풀이하면 <span style="font-weight:600;">{name}님</span>은 <span style="font-weight:600;">{wol_korean_str}</span>에 <span style="font-weight:600;">'{gyuk_name}'</span>{gyuk_note}의 그릇을 갖추고 태어나셨으며, 성격은 <span style="font-weight:600;">'{s_type}'</span>으로 <span style="font-weight:600;">'{s_desc}'</span>하는 기본 성향이 있습니다.
         </p>
