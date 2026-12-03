@@ -5845,8 +5845,6 @@ def get_jaeseong_status_fact_str(ds_hanja, gans, jjis, yb, year_gongmang_sipseon
     result = " / ".join(parts) if parts else "원국에 재성(정재·편재) 없음"
 
     gongmang_notes = []
-    if year_gongmang_sipseong in ("정재", "편재"):
-        gongmang_notes.append("년지공망이 재성 공망")
     if day_gongmang_sipseong in ("정재", "편재"):
         gongmang_notes.append("일지공망이 재성 공망")
     if gongmang_notes:
