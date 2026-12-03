@@ -8085,7 +8085,12 @@ def 원문_번호붙이기(text):
 
 def 원문_번호_정리(ai_text, total):
     """보고서에서 (원3, 원4) 표시를 지우고, 한 번도 인용되지 않은 원문 번호 목록을 돌려준다."""
-    pat = re.compile(r"\s*\(원\d+(?:\s*,\s*원\d+)*\)")
-    cited = {int(n) for m in pat.finditer(ai_text) for n in re.findall(r"\d+", m.group())}
+    pat = re.compile(r"\s*\(원\d+(?:\s*[~\-–]\s*원?\d+)?(?:\s*,\s*원\d+(?:\s*[~\-–]\s*원?\d+)?)*\)")
+    cited = set()
+    for m in pat.finditer(ai_text):
+        for a, b in re.findall(r"원(\d+)(?:\s*[~\-–]\s*원?(\d+))?", m.group()):
+            lo = int(a); hi = int(b) if b else lo
+            if lo <= hi <= lo + 60:
+                cited.update(range(lo, hi + 1))
     missing = [i for i in range(1, total + 1) if i not in cited]
     return pat.sub("", ai_text), missing
