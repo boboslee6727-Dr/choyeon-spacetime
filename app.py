@@ -959,7 +959,9 @@ if st.session_state.get('app_running', False):
         elif u_product.startswith("2-5"): report_title = "건강운 특성화 풀이"
         elif u_product.startswith("2-6"): report_title = "이사 택일 추천"
         elif u_product.startswith("2-7"): report_title = "개업 택일 추천"
-        elif u_product.startswith("3-1"): report_title = "결혼·재혼운 (궁합) 풀이"
+        elif u_product.startswith("3-1"):
+            _is_remarry = ("돌싱" in (str(u_marital), str(st.session_state.get("f_m_stat", ""))))
+            report_title = "재혼운 (궁합) 풀이" if _is_remarry else "결혼운 (궁합) 풀이"
         elif u_product.startswith("3-2"): report_title = "결혼 택일 추천"
         elif u_product.startswith("3-3"): report_title = "출산 택일 추천"
         elif u_product.startswith("5-1"): report_title = "타 감명서 비교 (사주)"
