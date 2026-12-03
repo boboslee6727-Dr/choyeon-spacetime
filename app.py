@@ -960,8 +960,13 @@ if st.session_state.get('app_running', False):
         elif u_product.startswith("2-6"): report_title = "이사 택일 추천"
         elif u_product.startswith("2-7"): report_title = "개업 택일 추천"
         elif u_product.startswith("3-1"):
-            _is_remarry = ("돌싱" in (str(u_marital), str(st.session_state.get("f_m_stat", ""))))
-            report_title = "재혼운 (궁합) 풀이" if _is_remarry else "결혼운 (궁합) 풀이"
+            _ma, _mb = str(u_marital), str(st.session_state.get("f_m_stat", ""))
+            if "기혼" in (_ma, _mb) and _ma != _mb:
+                report_title = "궁합 풀이"
+            elif "돌싱" in (_ma, _mb):
+                report_title = "재혼운 (궁합) 풀이"
+            else:
+                report_title = "결혼운 (궁합) 풀이"
         elif u_product.startswith("3-2"): report_title = "결혼 택일 추천"
         elif u_product.startswith("3-3"): report_title = "출산 택일 추천"
         elif u_product.startswith("5-1"): report_title = "타 감명서 비교 (사주)"
@@ -2679,6 +2684,7 @@ if st.session_state.get('app_running', False):
             clean_report_html = re.sub(r'조열한', '뜨겁고 마른', clean_report_html)
             clean_report_html = re.sub(r'\s*\(공망\)', '', clean_report_html)
             clean_report_html = re.sub(r'시공간\s*흐름', '흐름', clean_report_html)
+            clean_report_html = re.sub(r'용신으로 볼 때\s*', '', clean_report_html)
             clean_report_html = re.sub(r'쌓아 둔 기운의 곳간', '쌓아 둔 기운의 곳간', clean_report_html)
             clean_report_html = re.sub(r"'?나 자신'?\s*자신", '나 자신', clean_report_html)
             clean_report_html = re.sub(r"'시간'의 기운", '말년 자리의 기운', clean_report_html)
