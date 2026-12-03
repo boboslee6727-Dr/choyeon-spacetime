@@ -2665,6 +2665,10 @@ if st.session_state.get('app_running', False):
             for _a, _b in (('가', '이'), ('는', '은'), ('를', '을'), ('와', '과'), ('로', '으로')):
                 clean_report_html = re.sub(r'(?:창고|금고)' + _a, '곳간' + _b, clean_report_html)
             clean_report_html = re.sub(r'(?:창고|금고)', '곳간', clean_report_html)
+            clean_report_html = re.sub(r'(?:비견|겁재|식신|상관|편재|정재|편관|정관|편인|정인)(?:의 기운)?\s*,\s*즉\s*', '', clean_report_html)
+            clean_report_html = re.sub(r'다행히\s*,?\s*', '', clean_report_html)
+            clean_report_html = re.sub(r'겹치는\s*복음의', '겹치는', clean_report_html)
+            clean_report_html = re.sub(r'복음', '같은 글자 겹침', clean_report_html)
             clean_report_html = re.sub(r'쌓아 둔 기운의 곳간', '쌓아 둔 기운의 곳간', clean_report_html)
             clean_report_html = re.sub(r"'?나 자신'?\s*자신", '나 자신', clean_report_html)
             clean_report_html = re.sub(r"'시간'의 기운", '말년 자리의 기운', clean_report_html)
