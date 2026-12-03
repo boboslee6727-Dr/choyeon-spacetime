@@ -1,5 +1,5 @@
 # ==============================================================================
-# engine.py (ver 90.63 - 상품별 정리판)
+# engine.py (ver 90.64 - 상품별 정리판)
 # ==============================================================================
 import os
 import streamlit as st
@@ -4923,7 +4923,7 @@ def _gungwi_note(label, hits):
     return ("원국 " + "·".join(f"{n}({c})" for n, c in hits) + "와 " + label) if hits else ("원국과 " + label)
 
 def _wonjin_gwimun_score(jjis, u_ji):
-    """운의 지지가 원국 지지와 맺는 원진·귀문 감점. 원진 -1, 귀문 -1(둘이 겹치면 -2)에 자리별 가중치를 곱한 최댓값 하나.
+    """운의 지지가 원국 지지와 맺는 원진·귀문 감점. 원진 -1.5, 귀문 -1(둘이 겹치면 -2.5)에 자리별 가중치를 곱한 최댓값 하나.
     반환: (점수 0 이상, 메모 또는 '')"""
     best = (0, "")
     for nm, j in zip(("시지", "일지", "월지", "년지"), jjis):
@@ -4933,7 +4933,7 @@ def _wonjin_gwimun_score(jjis, u_ji):
         r = get_ji_rel_set(u_ji, jj)
         kinds = [k for k in ("원진", "귀문") if k in r]
         if kinds:
-            val = len(kinds) * _GUNGWI_W[nm]
+            val = sum({"원진": 1.5, "귀문": 1.0}[k] for k in kinds) * _GUNGWI_W[nm]
             if val > best[0]:
                 best = (val, f"원국 {nm}({jj})와 " + "·".join(kinds))
     return best
@@ -6248,15 +6248,6 @@ def get_spouse_palace_facts(ds, gans, jjis, gender):
         if ss in ("정관", "편관"): good.append(f"배우자궁에 남편별({ss})이 자리해 인연이 직접적임")
         elif ss in ("상관", "식신"): bad.append(f"배우자궁에 남편별을 누르는 기운({ss})이 앉아 주관이 강해질 수 있음")
 
-    # 일지 공망 (년주 기준 공망)
-    try:
-        if gans[3] and jjis[3]:
-            gm = calculate_gongmang(gans[3], jjis[3])
-            if gm and gm != "-" and dj in gm:
-                bad.append(f"일지({dj})가 년주 기준 공망에 해당해 배우자 인연이 늦거나 허전함을 느끼기 쉬움")
-    except Exception:
-        pass
-
     # 고신·과숙
     try:
         gg_ji, gg_label = get_goshin_gwasook_ji(dj, gender)
@@ -6787,15 +6778,6 @@ class UniversalPrintableGunghap:
             else:
                 if ss in ("정관", "편관"): plus += 1
                 elif ss in ("상관", "식신"): score -= 1
-        except Exception:
-            pass
-        # 일지가 년주 기준 공망이면 -2
-        try:
-            gy, jy = _to_hanja(g[0]), jj[0]
-            if gy and jy:
-                gm = calculate_gongmang(gy, jy)
-                if gm and gm != "-" and dj in gm:
-                    score -= 2
         except Exception:
             pass
         # 고신·과숙이 원국에 있으면 -1
