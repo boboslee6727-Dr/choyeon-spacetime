@@ -1233,6 +1233,7 @@ if st.session_state.get('app_running', False):
         # ----------------------------------------------------------------------
         p_un_html = ""
         p_daewun_che_flow_str = ""
+        p_daewun_relation_all_str = ""
         couple_daewun_overlap_str = ""
         couple_dw_wave_score, couple_dw_wave_str = None, ""
         couple_sewun_m_str, couple_sewun_f_str, couple_year_ganji_str = "", "", ""
@@ -1296,6 +1297,18 @@ if st.session_state.get('app_running', False):
                 
                 p_gans = [partner_bazi[0][0] if len(partner_bazi[0])>0 else "-", partner_bazi[1][0] if len(partner_bazi[1])>0 else "甲", partner_bazi[2][0] if len(partner_bazi[2])>0 else "甲", partner_bazi[3][0] if len(partner_bazi[3])>0 else "甲"]
                 p_jjis = [partner_bazi[0][1] if len(partner_bazi[0])>1 else "-", partner_bazi[1][1] if len(partner_bazi[1])>1 else "子", partner_bazi[2][1] if len(partner_bazi[2])>1 else "子", partner_bazi[3][1] if len(partner_bazi[3])>1 else "子"]
+
+                # 🆕 상대방의 과거~현재 대운 지지가 원국과 맺는 합충 (미래 대운은 제외) — 신청자 쪽 daewun_relation_all_str과 같은 방식
+                try:
+                    _p_cur_idx = next((idx for idx, dw in enumerate(p_daewun_data_list) if dw['is_current']), 0)
+                    p_daewun_relation_all_str = " / ".join(
+                        f"{dw['age_range']}({dw['c_hanja']}{dw['j_hanja']}): "
+                        + engine.get_unun_relation_facts(p_jjis, dw['j_hanja'], "대운", gans=p_gans, u_g=dw['c_hanja'])
+                        for _i, dw in enumerate(p_daewun_data_list)
+                        if _i <= _p_cur_idx and dw['j_hanja'] != "-"
+                    )
+                except Exception:
+                    p_daewun_relation_all_str = ""
 
                 # 🚨 [3-1 궁합] 두 사람의 올해·내년 세운 사실과 연도별 간지표 (AI가 일반론으로 쓰지 않도록)
                 def _gz_of_year(_ty):
@@ -1765,7 +1778,7 @@ if st.session_state.get('app_running', False):
 - 원국 12운성(일간 {ds} 기준): 시지({hb}) {engine.get_unsung(ds, hb)}, 일지({db}) {engine.get_unsung(ds, db)}, 월지({mb}) {engine.get_unsung(ds, mb)}, 년지({yb}) {engine.get_unsung(ds, yb)}
 - 격국 및 용신 팩트: {gyukgook_detail}
 - 원국 오행 분포: 목:{counts['목']}, 화:{counts['화']}, 토:{counts['토']}, 금:{counts['금']}, 수:{counts['수']}
-- 공망 궁위 팩트: [년지공망] {n_gong} / [일지공망] {i_gong}
+- 공망 궁위 팩트: [일지공망] {i_gong}
 - 삼재 여부: {cur_samjae}
 - 시공간 파동 정밀 감지: {adv_warning_str}
 """
@@ -1778,7 +1791,7 @@ if st.session_state.get('app_running', False):
         _sw_ji_h = engine._to_hanja_ji(cur_sewun_ji_val)
         _won_ji_h = [engine._to_hanja_ji(_x) for _x in jjis]
         _sw_gm_parts = []
-        for _lbl, _gm in (("일 기준", i_gong), ("년 기준", n_gong)):
+        for _lbl, _gm in (("일 기준", i_gong),):
             if _gm and _gm != "-" and _sw_ji_h and _sw_ji_h in str(_gm):
                 if _sw_ji_h in _won_ji_h:
                     _sw_gm_parts.append(f"{_lbl}: 올해 글자({_sw_ji_h})가 공망이지만 원국에 같은 글자가 이미 있어 공망 운으로 보지 않음(전실)")
@@ -1894,11 +1907,8 @@ if st.session_state.get('app_running', False):
                 _gm_facts = []
                 for _who, _g, _j in (("남명", m_gans_val, m_jjis_val), ("여명", f_gans_val, f_jjis_val)):
                     _gm_day = str(engine.calculate_gongmang(_g[1], _j[1]) or "-")
-                    _gm_year = str(engine.calculate_gongmang(_g[3], _j[3]) or "-")
                     if str(_j[1]) in _gm_day:
                         _gm_facts.append(f"{_who}: 배우자 자리(일지 {_j[1]})가 일 기준 공망에 걸림")
-                    if str(_j[1]) in _gm_year:
-                        _gm_facts.append(f"{_who}: 배우자 자리(일지 {_j[1]})가 년 기준 공망에 걸림(영향 약함)")
                 couple_gongmang_str = " / ".join(_gm_facts) if _gm_facts else "배우자 자리 공망 없음"
             except Exception:
                 couple_gongmang_str = "배우자 자리 공망 없음"
@@ -1921,7 +1931,7 @@ if st.session_state.get('app_running', False):
             for _who, _g, _j in (("남명", m_gans_val, m_jjis_val), ("여명", f_gans_val, f_jjis_val)):
                 try:
                     _txt = f"{_who}:"
-                    for _lbl, _gg, _jj in (("일 기준", _g[1], _j[1]), ("년 기준", _g[3], _j[3])):
+                    for _lbl, _gg, _jj in (("일 기준", _g[1], _j[1]),):
                         _gm = str(engine.calculate_gongmang(_gg, _jj) or "-")
                         _hit = [f"{_pos[i]}({_j[i]})" for i in range(4) if _j[i] and str(_j[i]) not in ("?", "-") and str(_j[i]) in _gm]
                         _txt += f" {_lbl} 공망 {_gm}" + (f", 걸린 자리 {', '.join(_hit)}" if _hit else ", 원국에 걸린 자리 없음") + ";"
@@ -2091,6 +2101,8 @@ if st.session_state.get('app_running', False):
             "daewun_che_flow_str": daewun_che_flow_str,
             "m_daewun_che_flow_str": daewun_che_flow_str if gender == "남성" else p_daewun_che_flow_str,
             "f_daewun_che_flow_str": p_daewun_che_flow_str if gender == "남성" else daewun_che_flow_str,
+            "m_daewun_relation_all_str": daewun_relation_all_str if gender == "남성" else p_daewun_relation_all_str,
+            "f_daewun_relation_all_str": p_daewun_relation_all_str if gender == "남성" else daewun_relation_all_str,
             "couple_daewun_overlap_str": couple_daewun_overlap_str,
             "couple_daewun_wave_str": couple_dw_wave_str,
             "couple_sewun_m_str": couple_sewun_m_str,
@@ -2144,7 +2156,7 @@ if st.session_state.get('app_running', False):
             "ilun_gj_cur": ilun_gj_cur,
             "ilun_gj_han_cur": ilun_gj_han_cur,
             "ilun_relation_fact_str": engine.get_unun_relation_facts([hb, db, mb, yb], _sel_pillar_d[1], "일운", gans=[hs, ds, ms, ys], u_g=_sel_pillar_d[0], yong=_yong_el),
-            "ilun_gongmang_fact": "; ".join([x for x in [("일 기준 공망" if (_sel_pillar_d[1] in str(i_gong) and _sel_pillar_d[1] not in _won_ji_h) else ""), ("년 기준 공망" if (_sel_pillar_d[1] in str(n_gong) and _sel_pillar_d[1] not in _won_ji_h) else "")] if x]) or "(해당 없음 — 공망은 글에 한 글자도 쓰지 말 것)",
+            "ilun_gongmang_fact": "; ".join([x for x in [("일 기준 공망" if (_sel_pillar_d[1] in str(i_gong) and _sel_pillar_d[1] not in _won_ji_h) else "")] if x]) or "(해당 없음 — 공망은 글에 한 글자도 쓰지 말 것)",
             "time_block_relation_str": engine.get_time_block_relation_facts([hb, db, mb, yb], wolun_j=_cur_wol_pillar[1], ilun_j=_sel_pillar_d[1], now=(_now_kst if selected_target_date == _now_kst.date() else None)),
             "week_day_facts_str": engine.get_period_day_facts(selected_target_date - dt_mod.timedelta(days=(selected_target_date.weekday() + 1) % 7), 7, ds, db, ys, yb, [hb, db, mb, yb], guiin_str, yong=engine.get_yongshin_elements(yongshin_fact_str), today=_now_kst.date(), gans=gans, keep_past=True),
 
