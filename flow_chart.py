@@ -154,12 +154,18 @@ def _yong_oh(engine, ds, gans, jjis):
         return []
 
 
-def _band(xs, vg, va, Y):
-    """용신 선과 평균선 사이 칠하기: 위 = 초록(도움), 아래 = 분홍(부족), 차이가 50 이상이면 진하게"""
+def _own_line(x0, x1, y, color):
+    """용신 자신의 평균(그림에 보이는 구간 전체의 평균)을 나타내는 가는 점선"""
+    return (f"<line x1='{x0:.1f}' x2='{x1:.1f}' y1='{y:.1f}' y2='{y:.1f}' stroke='{color}' "
+            f"stroke-width='1.2' stroke-dasharray='2,3' stroke-linecap='round'/>")
+
+
+def _band(xs, vg, va, Y, strong=15):
+    """용신 선과 '용신 자신의 평균선' 사이 칠하기: 위 = 초록(평소보다 도움), 아래 = 분홍(평소보다 약함), 차이가 strong 이상이면 진하게"""
     d = {}
 
     def poly(p, gap):
-        k = (gap > 0, abs(gap) >= 50)
+        k = (gap > 0, abs(gap) >= strong)
         d[k] = d.get(k, "") + "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in p) + "Z "
 
     for i in range(len(xs) - 1):
@@ -173,7 +179,7 @@ def _band(xs, vg, va, Y):
             poly([c, a1, b1], d1 / 2)
         else:
             poly([a0, a1, b1, b0], (d0 + d1) / 2)
-    return [f"<path d='{v}' fill='{'#43A047' if up else '#E91E63'}' fill-opacity='{(0.38 if up else 0.20) if strong else (0.2 if up else 0.09)}'/>"
+    return [f"<path d='{v}' fill='{'#43A047' if up else '#E91E63'}' fill-opacity='{(0.38 if up else 0.28) if strong else (0.2 if up else 0.16)}'/>"
             for (up, strong), v in d.items()]
 
 YONG_LEVELS = ((50, "필요한 기운이 아주 풍성하게 들어오는 시기"), (20, "도움이 되는 기운이 잘 들어오는 시기"),
@@ -206,7 +212,7 @@ def _legend(els, COL, ys):
         f"{'⭐' if els[g] in ys else ''}{EL_HANJA.get(els[g], '')} {GROUP_LABEL.get(g, g)}</span>"
         for g in GROUPS)
     if ys:
-        h += "<div style='font-size:11px; color:#666; margin-top:3px;'>⭐ 용신 · 초록 = 평균보다 센 시기 · 분홍 = 평균보다 약한 시기 (진할수록 뚜렷)</div>"
+        h += "<div style='font-size:11px; color:#666; margin-top:3px;'>⭐ 용신 · 가는 점선 = 용신의 평소 수준 · 초록 = 평소보다 센 시기 · 분홍 = 평소보다 약한 시기 (진할수록 뚜렷) · 보라 점선 = 다섯 기운 평균</div>"
     return h
 
 def build_flow_html(engine, ds, gans, jjis, birth_year, daewun_list, curr_year,
@@ -256,7 +262,10 @@ def build_flow_html(engine, ds, gans, jjis, birth_year, daewun_list, curr_year,
         _ys = _yong_oh(engine, ds, gans, jjis)
         for g in GROUPS:
             if els[g] in _ys:
-                s += _band([X(ys[i]) for i in range(idx0, idx1 + 1)], sm[g][idx0:idx1 + 1], _avg, Y)
+                _vg = sm[g][idx0:idx1 + 1]
+                _own = [sum(_vg) / len(_vg)] * len(_vg)          # 용신 자신의 평균
+                s += _band([X(ys[i]) for i in range(idx0, idx1 + 1)], _vg, _own, Y)
+                s.append(_own_line(L, L + pw, Y(_own[0]), COL[g]))
         _apts = [(X(ys[idx0 + k]), Y(_avg[k])) for k in range(len(_avg))]
         s.append(f"<path d='{_path(_apts, T, T + ph)}' fill='none' stroke='#7B1FA2' stroke-width='2.2' stroke-dasharray='5,4' stroke-linecap='round'/>")
         # 대운 경계
@@ -663,7 +672,9 @@ def build_flow_week_html(engine, ds, gans, jjis, birth_year, daewun_list, target
         _ys = _yong_oh(engine, ds, gans, jjis)
         for g in GROUPS:
             if els[g] in _ys:
-                s += _band([X(i) for i in range(7)], sm[g], _avg, Y)
+                _own = [sum(sm[g]) / len(sm[g])] * 7             # 용신 자신의 평균
+                s += _band([X(i) for i in range(7)], sm[g], _own, Y)
+                s.append(_own_line(L, L + pw, Y(_own[0]), COL[g]))
         s.append(f"<path d='{_path([(X(i), Y(_avg[i])) for i in range(7)], T, T + ph)}' fill='none' stroke='#7B1FA2' stroke-width='2.2' stroke-dasharray='5,4' stroke-linecap='round'/>")
         for g in GROUPS:
             pts = [(X(i), Y(sm[g][i])) for i in range(7)]
