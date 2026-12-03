@@ -1,5 +1,5 @@
 # ==============================================================================
-# app.py (ver 90.63 Master - Claude 전용 버젼 - 솔라피 가동)
+# app.py (ver 90.64 Master - Claude 전용 버젼 - 솔라피 가동)
 # ==============================================================================
 import streamlit as st
 import streamlit.components.v1 as components
@@ -30,7 +30,7 @@ get_oh_class = engine.get_oh_class
 # ==============================================================================
 # 1. 초기 설정 및 공통 함수
 # ==============================================================================
-APP_VERSION = "ver 90.63 Master"
+APP_VERSION = "ver 90.64 Master"
 st.set_page_config(page_title=f"초연시공 Claud{APP_VERSION}", layout="wide")
 
 # 화면 하단 "Hosted with Streamlit" 표시와 프로필 사진 숨기기 시도
@@ -614,6 +614,7 @@ else:
                 compare_mode = st.radio("대조 분석 모드", ["전통 명리학과 1:1 자동 대조", "외부 타 감명서 원문 대조"], index=0, key="compare_mode_1")
                 if compare_mode == "외부 타 감명서 원문 대조":
                     other_reading_text = st.text_area("비교할 타 감명서 (사주) 원문을 넣어 주세요.", height=150, key="text_4_1")
+                st.selectbox("비교할 풀이 종류 (자동이 틀렸을 때만 직접 고르세요)", ["자동(권장)", "1-1 사주팔자·운세 종합", "2-1 재물운", "2-2 연애운", "2-3 진학운", "2-4 직업운", "2-5 건강운"], key="compare_kind_1", on_change=stop_ai)
 
         # =========================================================================
         # 🔍 [상대방] 정보 및 사주간지 역산 UI
@@ -1162,15 +1163,43 @@ if st.session_state.get('app_running', False):
         except Exception as _fe3:
             flow_html_mo = ""
             st.warning(f"⚠️ [십성의 흐름 · 월별] 그림표를 만들지 못했습니다: {type(_fe3).__name__}: {_fe3}")
+        # [추가] 5-1: 타 감명서 원문을 읽고 비교할 풀이(1-1 또는 2-1~2-5)를 고른다
+        def 비교_종류_고르기(text, choice="자동(권장)"):
+            """타 감명서 원문을 읽고 어떤 풀이(1-1 종합, 2-1 재물, 2-2 연애, 2-3 진학, 2-4 직업, 2-5 건강)와 비교할지 고른다."""
+            _names = {"1-1": "1-1 사주팔자·운세 종합", "2-1": "2-1 재물운", "2-2": "2-2 연애운",
+                      "2-3": "2-3 진학운", "2-4": "2-4 직업운", "2-5": "2-5 건강운"}
+            for _k in _names:
+                if str(choice).startswith(_k):
+                    return _k, _names[_k] + " (직접 선택)"
+            _t = str(text or "")
+            _kw = {
+                "2-1": ["재물", "재성", "금전", "재산", "사업", "투자", "재테크", "수입", "월급", "부자", "식상생재", "재운", "돈"],
+                "2-2": ["연애", "이성", "배우자", "결혼", "애인", "남편", "아내", "부부", "도화", "이혼", "궁합", "인연"],
+                "2-3": ["진학", "학업", "공부", "시험", "합격", "입시", "대학", "성적", "수능", "문창", "학당", "학교"],
+                "2-4": ["직업", "적성", "직장", "취업", "진로", "승진", "이직", "공직", "전문직", "직종"],
+                "2-5": ["건강", "질병", "체질", "수술", "허약", "오장", "통증", "병원", "수명"],
+            }
+            _general = ["성격", "격국", "용신", "대운", "신강", "신약", "일간", "일주", "세운", "조후", "부모", "형제"]
+            _sc = {k: sum(_t.count(w) for w in ws) for k, ws in _kw.items()}
+            _gen = sum(_t.count(w) for w in _general)
+            _rank = sorted(_sc.items(), key=lambda x: -x[1])
+            (_top, _top_n), (_sec, _sec_n) = _rank[0], _rank[1]
+            if _top_n >= 4 and _top_n >= 2 * _gen and _top_n >= 1.5 * _sec_n:
+                return _top, _names[_top] + " (자동 선택: 재물·연애 등 한 주제가 두드러짐)"
+            return "1-1", _names["1-1"] + " (자동 선택: 종합 감명서 또는 한 주제가 뚜렷하지 않음)"
+        _kind_5_1, _kind_5_1_label = "1-1", ""
+        if str(u_product).startswith("5-1"):
+            _kind_5_1, _kind_5_1_label = 비교_종류_고르기(st.session_state.get("text_4_1", "") if st.session_state.get("compare_mode_1") == "외부 타 감명서 원문 대조" else "", st.session_state.get("compare_kind_1", "자동(권장)"))
         # [추가] 2-1~2-4 테마별: 인생 전체 그림 + 테마 강조선
         try:
             _is_m = str(st.session_state.get('u_g', '여성')).startswith("남")
             _th = None
-            if str(u_product).startswith("2-1"): _th = (["재성"], ["식상"], "재물", ["비겁"])
-            elif str(u_product).startswith("2-2"): _th = (["재성"] if _is_m else ["관성"], ["식상"] if _is_m else ["재성"], "연애", ["비겁"] if _is_m else ["식상"])
-            elif str(u_product).startswith("2-3"): _th = (["인성"], ["식상"], "학업", ["재성"])
-            elif str(u_product).startswith("2-4"): _th = (["관성"], ["인성"], "직업", ["식상"])
-            elif str(u_product).startswith("2-5"): _th = (["비겁"], ["인성"], "건강", ["관성"])
+            _pk = _kind_5_1 if str(u_product).startswith("5-1") else str(u_product)
+            if _pk.startswith("2-1"): _th = (["재성"], ["식상"], "재물", ["비겁"])
+            elif _pk.startswith("2-2"): _th = (["재성"] if _is_m else ["관성"], ["식상"] if _is_m else ["재성"], "연애", ["비겁"] if _is_m else ["식상"])
+            elif _pk.startswith("2-3"): _th = (["인성"], ["식상"], "학업", ["재성"])
+            elif _pk.startswith("2-4"): _th = (["관성"], ["인성"], "직업", ["식상"])
+            elif _pk.startswith("2-5"): _th = (["비겁"], ["인성"], "건강", ["관성"])
             flow_html_th = flow_chart.build_flow_html(engine, ds_hanja, gans, jjis, int(sol_y), daewun_data_list, curr_year, title=f"[ 다섯 기운의 흐름 · {_th[2]} ]", focus=_th[0], sub=_th[1], contra=_th[3]) if _th else ""
         except Exception as _fe5:
             flow_html_th = ""
@@ -2227,6 +2256,8 @@ if st.session_state.get('app_running', False):
             return "프롬프트_1_1_기본"
 
         prompt_var_name = get_prompt_var_name(u_product)
+        if str(u_product).startswith("5-1") and _kind_5_1 != "1-1":
+            prompt_var_name = {"2-1": "프롬프트_5_1_재물운", "2-2": "프롬프트_5_1_연애운", "2-3": "프롬프트_5_1_진학운", "2-4": "프롬프트_5_1_직업운", "2-5": "프롬프트_5_1_건강운"}.get(_kind_5_1, prompt_var_name)
         if not hasattr(prompts, prompt_var_name):
             st.error(f"🚨 시스템 경고: prompts.py 파일 안에 '{prompt_var_name}' 변수가 없습니다!")
             target_prompt = getattr(prompts, "프롬프트_1_1_기본", "")
@@ -2588,10 +2619,16 @@ if st.session_state.get('app_running', False):
                 external_raw_box = html_views.get_external_raw_text_box(user_entered_text) if hasattr(html_views, 'get_external_raw_text_box') else f"<div>{user_entered_text}</div>"
                 _번호글, _총수 = engine.원문_번호붙이기(user_entered_text)
                 _정리글, _빠짐 = engine.원문_번호_정리(current_ai, _총수)
-                formatted_ai = sub_marker(_정리글, 'DAEWUN_TABLE_HERE', un_html + flow_html)
-                formatted_ai = sub_marker(formatted_ai, 'SEWUN_TABLE_HERE', sewun_table_code)
+                if _kind_5_1 == "1-1":
+                    formatted_ai = sub_marker(_정리글, 'DAEWUN_TABLE_HERE', un_html + flow_html)
+                    formatted_ai = sub_marker(formatted_ai, 'SEWUN_TABLE_HERE', sewun_table_code)
+                else:
+                    formatted_ai = sub_marker(_정리글, 'DAEWUN_TABLE_HERE', '')
+                    formatted_ai = sub_marker(formatted_ai, 'SEWUN_TABLE_HERE', sewun_table_code + flow_html_th)
+                    formatted_ai = sub_marker(formatted_ai, 'WEEKLY_CALENDAR_HERE', '')
                 formatted_ai = sub_marker(formatted_ai, 'GOLDEN_TEXT_HERE', '')
                 formatted_ai = sub_marker(formatted_ai, 'CHOYEON_SIGN_HERE', '')
+                external_raw_box = f"<div style='margin:10px 0; padding:8px 12px; border:1px solid #bbb; border-radius:8px; font-size:13px; color:#555;'>비교한 풀이: {_kind_5_1_label}</div>" + external_raw_box
                 # 타 감명서 원문 상자는 "제2부" 바로 앞에 넣고 쪽을 나눈다 (제2부를 못 찾으면 맨 위에 둔다)
                 _p2 = formatted_ai.find('제2부')
                 if _p2 >= 0:
@@ -2610,8 +2647,8 @@ if st.session_state.get('app_running', False):
                 {table_html}
                 {master_bar_html}
                 {'' if ('대운의 흐름 (대운수' in formatted_ai) else un_html}
-                {'' if (not flow_html or flow_html in formatted_ai) else flow_html}
-                {intro_block}
+                {'' if (_kind_5_1 != "1-1" or not flow_html or flow_html in formatted_ai) else flow_html}
+                {intro_block if _kind_5_1 == "1-1" else ''}
                 {golden_text_code}
                 {external_raw_box}
                 {formatted_ai}
