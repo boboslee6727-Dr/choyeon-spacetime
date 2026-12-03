@@ -2588,14 +2588,34 @@ if st.session_state.get('app_running', False):
                 external_raw_box = html_views.get_external_raw_text_box(user_entered_text) if hasattr(html_views, 'get_external_raw_text_box') else f"<div>{user_entered_text}</div>"
                 _번호글, _총수 = engine.원문_번호붙이기(user_entered_text)
                 _정리글, _빠짐 = engine.원문_번호_정리(current_ai, _총수)
-                formatted_ai = sub_marker(_정리글, 'DAEWUN_TABLE_HERE', flow_html)
+                formatted_ai = sub_marker(_정리글, 'DAEWUN_TABLE_HERE', un_html + flow_html)
                 formatted_ai = sub_marker(formatted_ai, 'SEWUN_TABLE_HERE', sewun_table_code)
+                formatted_ai = sub_marker(formatted_ai, 'GOLDEN_TEXT_HERE', '')
+                formatted_ai = sub_marker(formatted_ai, 'CHOYEON_SIGN_HERE', '')
+                # 타 감명서 원문 상자는 "제2부" 바로 앞에 넣고 쪽을 나눈다 (제2부를 못 찾으면 맨 위에 둔다)
+                _p2 = formatted_ai.find('제2부')
+                if _p2 >= 0:
+                    _p2s = max(formatted_ai.rfind('<div', 0, _p2), formatted_ai.rfind('<p', 0, _p2))
+                    _p2s = _p2s if _p2s >= 0 else _p2
+                    formatted_ai = formatted_ai[:_p2s] + "<div style='break-before: page; page-break-before: always;'></div>" + external_raw_box + formatted_ai[_p2s:]
+                    external_raw_box = ""
                 if _총수 and _빠짐:
                     import html as _html
                     _빠진줄 = [ln for ln in _번호글.splitlines() if int(ln[2:ln.index("]")]) in _빠짐]
                     formatted_ai = formatted_ai + "<div style='margin:14px 0; padding:10px 14px; border:1px solid #bbb; border-radius:8px; font-size:13px; color:#555;'><b>미대조 원문 문장 (" + str(len(_빠짐)) + "개)</b><br>" + "<br>".join(_html.escape(x) for x in _빠진줄) + "</div>"
                 
-                body_content = f"{base_top_block}{external_raw_box}{formatted_ai}"
+                body_content = f"""
+                {main_title_html}
+                {info_h}
+                {table_html}
+                {master_bar_html}
+                {'' if ('대운의 흐름 (대운수' in formatted_ai) else un_html}
+                {'' if (not flow_html or flow_html in formatted_ai) else flow_html}
+                {intro_block}
+                {golden_text_code}
+                {external_raw_box}
+                {formatted_ai}
+                """
                 final_render_html = html_views.get_final_report_box(body_content) if hasattr(html_views, 'get_final_report_box') else f"<div class='vip-frame-box'>{body_content}</div>"
 
         elif u_product.startswith("5-2"):
