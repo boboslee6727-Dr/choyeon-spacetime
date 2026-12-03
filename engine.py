@@ -1,5 +1,5 @@
 # ==============================================================================
-# engine.py (ver 90.62 - 상품별 정리판)
+# engine.py (ver 90.63 - 상품별 정리판)
 # ==============================================================================
 import os
 import streamlit as st
@@ -4905,6 +4905,52 @@ def _bokeum_score(jjis, gans, u_gan, u_ji):
         sc -= 1; notes.append("같은 글자가 겹치는 자형")
     return sc, notes, severe
 
+# ---- 택일 점수용 도우미: 궁위(자리)별 가중치 · 원진/귀문 · 천라지망 · 월덕귀인 ----
+_GUNGWI_W = {"일지": 1.5, "월지": 1.0, "시지": 0.5, "년지": 0.5}   # 일지가 가장 무겁고 시지·년지가 가장 가볍습니다
+
+def _gungwi_pick(rel, pattern, base):
+    """운 관계 사실문(rel)에서 '원국 ○지(글자)와 <관계>'를 찾아, 기본 점수(base)에 자리별 가중치를 곱한 값 중
+    가장 큰 하나만 돌려줍니다(여러 자리가 겹쳐도 한 번만 셈). 반환: (점수 0 이상, [(자리, 글자), ...]).
+    자리 표시가 없는 문장만 있으면 가중치 1로 셉니다."""
+    hits = re.findall(r"원국 (시지|일지|월지|년지)\(([^)]*)\)와 " + pattern, rel)
+    if hits:
+        return base * max(_GUNGWI_W[n] for n, _ in hits), hits
+    if re.search(r"와 " + pattern, rel):
+        return base * 1.0, []
+    return 0, []
+
+def _gungwi_note(label, hits):
+    return ("원국 " + "·".join(f"{n}({c})" for n, c in hits) + "와 " + label) if hits else ("원국과 " + label)
+
+def _wonjin_gwimun_score(jjis, u_ji):
+    """운의 지지가 원국 지지와 맺는 원진·귀문 감점. 원진 -1, 귀문 -1(둘이 겹치면 -2)에 자리별 가중치를 곱한 최댓값 하나.
+    반환: (점수 0 이상, 메모 또는 '')"""
+    best = (0, "")
+    for nm, j in zip(("시지", "일지", "월지", "년지"), jjis):
+        jj = _to_hanja(j) if j else ""
+        if not jj or jj in ("?", "-", " "):
+            continue
+        r = get_ji_rel_set(u_ji, jj)
+        kinds = [k for k in ("원진", "귀문") if k in r]
+        if kinds:
+            val = len(kinds) * _GUNGWI_W[nm]
+            if val > best[0]:
+                best = (val, f"원국 {nm}({jj})와 " + "·".join(kinds))
+    return best
+
+def _ramang_score(jjis, u_ji):
+    """천라지망(책: 일지 기준 술해진사). 일지와 운 지지가 戌亥(천라) 또는 辰巳(지망)이면 -3, 주의일."""
+    dj = _to_hanja(jjis[1]) if len(jjis) > 1 and jjis[1] else ""
+    p = frozenset((dj, _to_hanja(u_ji)))
+    if p == frozenset("戌亥"): return 3, "일지와 운이 천라(戌亥)를 이룸"
+    if p == frozenset("辰巳"): return 3, "일지와 운이 지망(辰巳)을 이룸"
+    return 0, ""
+
+def _woldeok_bonus(jjis, u_gan):
+    """월덕귀인(원국 월지 기준 천간)이 운의 천간으로 들어오면 +1."""
+    mj = _to_hanja(jjis[2]) if len(jjis) > 2 and jjis[2] else ""
+    return 1 if (u_gan and _WOLDEOK_MAP.get(mj) == _to_hanja(u_gan)) else 0
+
 def get_year_month_facts(year, ds, db, ys, yb, jjis, cheon_eul_str, dw_j, yong=None, today=None, gans=None):
     """해당 연도 12개월의 월운 간지가 원국·세운과 맺는 충·파·해·삼형·공망·합·천을귀인과
     용신 오행을 따져 '기운이 도와주는 달'과 '서두르지 말 달'로 나눕니다.
@@ -4936,18 +4982,23 @@ def get_year_month_facts(year, ds, db, ys, yb, jjis, cheon_eul_str, dw_j, yong=N
         rel = get_unun_relation_facts(jjis, ji, "월운")
         sam = check_samhyung_facts(jjis, dw_j, sewun_j=sewun_raw, wolun_j=ji)
         score, notes, severe = 0, [], False
-        if "와 충" in rel:
-            _ch = re.findall(r"원국 (시지|일지|월지|년지)\(([^)]*)\)와 충", rel)
-            score -= 2
-            notes.append(("원국 " + "·".join(f"{n}({c})" for n, c in _ch) + "와 충") if _ch else "원국과 충")
+        _v, _h = _gungwi_pick(rel, "충", 2)
+        if _v:
+            score -= _v; notes.append(_gungwi_note("충", _h))
             if re.search(r"(일지|월지)\([^)]*\)와 충", rel):
                 severe = True
-        if "와 형" in rel or "자묘형" in rel:
-            score -= 2; notes.append("원국과 형")
+        _v, _h = _gungwi_pick(rel, "(?:자묘)?형", 2)
+        if _v:
+            score -= _v; notes.append(_gungwi_note("형", _h))
             if re.search(r"(일지|월지)\([^)]*\)와 (?:자묘)?형", rel):
                 severe = True
-        if "와 파" in rel: score -= 1; notes.append("원국과 파")
-        if "와 해" in rel: score -= 1; notes.append("원국과 해")
+        for _kw in ("파", "해"):
+            _v, _h = _gungwi_pick(rel, _kw, 1)
+            if _v: score -= _v; notes.append(_gungwi_note(_kw, _h))
+        _v, _msg = _wonjin_gwimun_score(jjis, ji)
+        if _v: score -= _v; notes.append(_msg)
+        _v, _msg = _ramang_score(jjis, ji)
+        if _v: score -= _v; notes.append(_msg); severe = True
         _bs, _bn, _bsev = _bokeum_score(jjis, gans, gan, ji)
         score += _bs; notes.extend(_bn); severe = severe or _bsev
         if any(("월운(" in seg and "삼형 완성" in seg) for seg in re.split(r"\s*/\s*|\n", str(sam))):
@@ -4957,10 +5008,9 @@ def get_year_month_facts(year, ds, db, ys, yb, jjis, cheon_eul_str, dw_j, yong=N
                 notes.append("일 기준 공망이나 원국과 충·형·합으로 풀림(해공)")
             else:
                 score -= 2; notes.append("일 기준 공망"); severe = True
-        if "육합" in rel:
-            score += 2
-            _m = re.findall(r"원국 (시지|일지|월지|년지)\(([^)]*)\)와 육합", rel)
-            notes.append(("원국 " + "·".join(f"{n}({c})" for n, c in _m) + "와 육합") if _m else "원국과 육합")
+        _v, _h = _gungwi_pick(rel, "육합", 2)
+        if _v:
+            score += _v; notes.append(_gungwi_note("육합", _h))
         m = re.search(r"([木火土金水])국 삼합 완성", rel)
         if m:
             oh = h2k[m.group(1)]; score += oh_score(oh) * 2; notes.append(f"{oh}국 삼합 완성")
@@ -4968,11 +5018,15 @@ def get_year_month_facts(year, ds, db, ys, yb, jjis, cheon_eul_str, dw_j, yong=N
             m = re.search(r"([木火土金水])국 반합", rel)
             if m:
                 oh = h2k[m.group(1)]; score += oh_score(oh); notes.append(f"{oh}국 반합")
+        m = re.search(r"([木火土金水])국 방합 완성", rel)
+        if m:
+            oh = h2k[m.group(1)]; score += oh_score(oh) * 2; notes.append(f"{oh}국 방합 완성")
         pair = frozenset((ji, sj))
         if ji != sj:
             if pair in _UN_CHUNG: score -= 1; notes.append("세운과 충")
             elif pair in _UN_HAP: score += 1; notes.append("세운과 육합")
         if ji in guiin: score += 2; notes.append("천을귀인")
+        if _woldeok_bonus(jjis, gan): score += 1; notes.append("월덕귀인")
         if gans:
             _gs, _gn, _gsev = _gan_rel_score(gans, gan, "월운 천간")
             score += _gs; notes.extend(_gn); severe = severe or _gsev
@@ -5140,27 +5194,31 @@ def get_period_day_facts(start_date, days, ds, db, ys, yb, jjis, cheon_eul_str, 
         rel = get_unun_relation_facts(jjis, ji, "일운")
         sam = check_samhyung_facts(jjis, ilun_j=ji)
         score, notes, severe = 0, [], False
-        if "와 충" in rel:
-            _ch = re.findall(r"원국 (시지|일지|월지|년지)\(([^)]*)\)와 충", rel)
-            score -= 2
-            notes.append(("원국 " + "·".join(f"{n}({c})" for n, c in _ch) + "와 충") if _ch else "원국과 충")
+        _v, _h = _gungwi_pick(rel, "충", 2)
+        if _v:
+            score -= _v; notes.append(_gungwi_note("충", _h))
             if re.search(r"(일지|월지)\([^)]*\)와 충", rel):
                 severe = True                      # 일지·월지 충은 무겁게 본다
         if "왕신발" in rel:
             notes.append("일지 쪽 세력이 강해 충을 받아도 힘이 드러나는 구조(왕신발)")
         elif "쇠자발" in rel:
             notes.append("일지 쪽 세력이 약해 충에 뽑혀 나가듯 흔들리기 쉬운 구조(쇠자발)")
-        if "와 형" in rel or "자묘형" in rel:
-            score -= 2; notes.append("원국과 형")
+        _v, _h = _gungwi_pick(rel, "(?:자묘)?형", 2)
+        if _v:
+            score -= _v; notes.append(_gungwi_note("형", _h))
             if re.search(r"(일지|월지)\([^)]*\)와 (?:자묘)?형", rel):
                 severe = True                      # 일지·월지 형은 무겁게 본다
-        for _kw, _sc in (("파", -1), ("해", -1)):
-            _m = re.findall(r"원국 (시지|일지|월지|년지)\(([^)]*)\)와 " + _kw, rel)
-            if _m: score += _sc; notes.append("원국 " + "·".join(f"{n}({c})" for n, c in _m) + "와 " + _kw)
-            elif ("와 " + _kw) in rel: score += _sc; notes.append("원국과 " + _kw)
+        for _kw in ("파", "해"):
+            _v, _h = _gungwi_pick(rel, _kw, 1)
+            if _v: score -= _v; notes.append(_gungwi_note(_kw, _h))
+        _v, _msg = _wonjin_gwimun_score(jjis, ji)
+        if _v: score -= _v; notes.append(_msg)
+        _v, _msg = _ramang_score(jjis, ji)
+        if _v: score -= _v; notes.append(_msg); severe = True
         _bs, _bn, _bsev = _bokeum_score(jjis, gans, gan, ji)
         score += _bs; notes.extend(_bn); severe = severe or _bsev
-        if "일운(" in sam and "삼형 완성" in sam: score -= 3; notes.append("삼형 완성"); severe = True
+        _sam_done = ("일운(" in sam and "삼형 완성" in sam)
+        if _sam_done: score -= 3; notes.append("삼형 완성"); severe = True
         _wj = _to_hanja(_wol[1]) if len(str(_wol)) > 1 else ""
         _SUL = {"丑", "戌", "未"}
         _base = {_to_hanja(x) for x in jjis}
@@ -5178,7 +5236,7 @@ def get_period_day_facts(start_date, days, ds, db, ys, yb, jjis, cheon_eul_str, 
                 if _ent: _part.append("천간에 이미 드러난 " + "·".join(_ent) + "은 한동안 가려지고 묶이는 입고")
                 if _opn: _part.append("천간에 없던 " + "·".join(_opn) + "은 숨은 기운이 드러나는 개고")
                 _det.append(f"{_n} {_bj}에 쌓인 기운: " + ", ".join(_part))
-            score -= 3
+            if not _sam_done: score -= 3          # 위에서 이미 -3을 깎았으면 중복해서 깎지 않음(인사신과 같은 -3)
             _who = f"월운({_wj})·일진({ji})" if _wj in _SUL else f"일진({ji})"
             notes.append(f"{_who}이 원국과 모여 축술미 삼형 완성 — " + (" / ".join(_det) if _det else "원국 창고가 움직이는 날")); severe = True
         if ji in gm_day:
@@ -5186,7 +5244,8 @@ def get_period_day_facts(start_date, days, ds, db, ys, yb, jjis, cheon_eul_str, 
                 notes.append("일 기준 공망이나 원국과 충·형·합으로 풀림(해공)")
             else:
                 score -= 2; notes.append("일 기준 공망"); severe = True
-        if "육합" in rel: score += 2; notes.append("원국과 육합")
+        _v, _h = _gungwi_pick(rel, "육합", 2)
+        if _v: score += _v; notes.append(_gungwi_note("육합", _h))
         m = re.search(r"([木火土金水])국 삼합 완성", rel)
         if m:
             oh = h2k[m.group(1)]; score += oh_score(oh) * 2; notes.append(f"{oh}국 삼합 완성")
@@ -5194,7 +5253,11 @@ def get_period_day_facts(start_date, days, ds, db, ys, yb, jjis, cheon_eul_str, 
             m = re.search(r"([木火土金水])국 반합", rel)
             if m:
                 oh = h2k[m.group(1)]; score += oh_score(oh); notes.append(f"{oh}국 반합")
+        m = re.search(r"([木火土金水])국 방합 완성", rel)
+        if m:
+            oh = h2k[m.group(1)]; score += oh_score(oh) * 2; notes.append(f"{oh}국 방합 완성")
         if ji in guiin: score += 2; notes.append("천을귀인")
+        if _woldeok_bonus(jjis, gan): score += 1; notes.append("월덕귀인")
         if gans:
             _gs, _gn, _gsev = _gan_rel_score(gans, gan, "일진 천간")
             if _gs > 0 and score < 0: _gs = 0   # 천간 합이 충·형·파의 감점을 덮어 주의일이 사라지지 않도록, 합 가산은 건너뜀
