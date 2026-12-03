@@ -2673,6 +2673,7 @@ if st.session_state.get('app_running', False):
             clean_report_html = re.sub(r'(\d{4}년)\s*상반기(?:\s*무렵)?', r'\1 2월~8월 사이', clean_report_html)
             clean_report_html = re.sub(r'신약한', '약한', clean_report_html)
             clean_report_html = re.sub(r'신강한', '강한', clean_report_html)
+            clean_report_html = re.sub(r'\s*이후(?:의)?\s*(?:내용|모든 조언|설명)(?:도|은)\s*이\s*(?:방향|결론)을\s*축으로\s*(?:이어\s*가겠습니다|삼겠습니다)\.?', '', clean_report_html)
             clean_report_html = re.sub(r'쌓아 둔 기운의 곳간', '쌓아 둔 기운의 곳간', clean_report_html)
             clean_report_html = re.sub(r"'?나 자신'?\s*자신", '나 자신', clean_report_html)
             clean_report_html = re.sub(r"'시간'의 기운", '말년 자리의 기운', clean_report_html)
