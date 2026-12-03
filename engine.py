@@ -4922,7 +4922,6 @@ def get_year_month_facts(year, ds, db, ys, yb, jjis, cheon_eul_str, dw_j, yong=N
     # 전실공망: 원국 지지에 이미 있는 글자는 행운(월운)에서 공망으로 보지 않음
     _won_ji = {_to_hanja(x) for x in jjis}
     gm_day = "".join(c for c in str(calculate_gongmang(ds, db)) if c != "-" and c not in _won_ji)
-    gm_year = "".join(c for c in str(calculate_gongmang(ys, yb)) if c != "-" and c not in _won_ji)
     guiin = [c for c in str(cheon_eul_str) if c in "子丑寅卯辰巳午未申酉戌亥"]
     sewun_raw = JI[(year - 1984) % 12]
     sj = _to_hanja(sewun_raw)
@@ -4953,8 +4952,11 @@ def get_year_month_facts(year, ds, db, ys, yb, jjis, cheon_eul_str, dw_j, yong=N
         score += _bs; notes.extend(_bn); severe = severe or _bsev
         if any(("월운(" in seg and "삼형 완성" in seg) for seg in re.split(r"\s*/\s*|\n", str(sam))):
             score -= 3; notes.append("삼형 완성"); severe = True
-        if ji in gm_day: score -= 2; notes.append("일 기준 공망"); severe = True
-        elif ji in gm_year: score -= 1; notes.append("년 기준 공망")
+        if ji in gm_day:
+            if ("와 충" in rel) or ("와 형" in rel) or ("자묘형" in rel) or ("육합" in rel):
+                notes.append("일 기준 공망이나 원국과 충·형·합으로 풀림(해공)")
+            else:
+                score -= 2; notes.append("일 기준 공망"); severe = True
         if "육합" in rel:
             score += 2
             _m = re.findall(r"원국 (시지|일지|월지|년지)\(([^)]*)\)와 육합", rel)
@@ -5120,9 +5122,9 @@ def get_period_day_facts(start_date, days, ds, db, ys, yb, jjis, cheon_eul_str, 
 
     # 전실공망: 원국 지지에 이미 있는 글자는 행운(일운)에서 공망으로 보지 않음
     _won_ji = {_to_hanja(x) for x in jjis}
-    gm_day = "".join(c for c in str(calculate_gongmang(ds, db)) if c != "-" and c not in _won_ji)     # 일 기준 공망
-    gm_year = "".join(c for c in str(calculate_gongmang(ys, yb)) if c != "-" and c not in _won_ji)     # 년 기준 공망
+    gm_day = "".join(c for c in str(calculate_gongmang(ds, db)) if c != "-" and c not in _won_ji)
     guiin = [c for c in str(cheon_eul_str) if c in "子丑寅卯辰巳午未申酉戌亥"]
+
     good, bad, mild, calm, weak = [], [], [], [], []
     _PROD = {"목": "수", "화": "목", "토": "화", "금": "토", "수": "금"}
     doc_el = _PROD.get(get_color(ds))
@@ -5179,8 +5181,11 @@ def get_period_day_facts(start_date, days, ds, db, ys, yb, jjis, cheon_eul_str, 
             score -= 3
             _who = f"월운({_wj})·일진({ji})" if _wj in _SUL else f"일진({ji})"
             notes.append(f"{_who}이 원국과 모여 축술미 삼형 완성 — " + (" / ".join(_det) if _det else "원국 창고가 움직이는 날")); severe = True
-        if ji in gm_day: score -= 2; notes.append("일 기준 공망"); severe = True
-        elif ji in gm_year: score -= 1; notes.append("년 기준 공망")
+        if ji in gm_day:
+            if ("와 충" in rel) or ("와 형" in rel) or ("자묘형" in rel) or ("육합" in rel):
+                notes.append("일 기준 공망이나 원국과 충·형·합으로 풀림(해공)")
+            else:
+                score -= 2; notes.append("일 기준 공망"); severe = True
         if "육합" in rel: score += 2; notes.append("원국과 육합")
         m = re.search(r"([木火土金水])국 삼합 완성", rel)
         if m:
