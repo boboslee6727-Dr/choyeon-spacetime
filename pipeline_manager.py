@@ -544,6 +544,8 @@ div.stButton > button:hover, div.stButton > button:active { background-color: #3
         from urllib.parse import quote
         share_msg_plain = f"친구에게 '사주박사'를 소개하고 너도 한번 봐봐! 친구 소개로 같이 신청하면 우리 둘 다 쿠폰 득템 혜택받는다구! ㅎㅎ💥🎉\n\n👇 아래 링크에서 신청해봐!\n{ref_order_link}"
         share_msg = quote(share_msg_plain, safe="")
+        import json as _json
+        _js_msg = _json.dumps(share_msg_plain)
 
         st.components.v1.html(f"""
 <div style='background-color: #FFFDF5; border: 1.5px solid #FFE082; border-radius: 12px; padding: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-top: 20px; margin-bottom: 20px; font-family: sans-serif;'>
@@ -553,13 +555,27 @@ div.stButton > button:hover, div.stButton > button:active { background-color: #3
 <div style='font-size: 14.5px; color: #31333F; line-height: 1.6; text-align: center; margin-bottom: 15px;'>
 친구에게 '사주박사'를 소개하고 <br> 너도 한번 봐봐! 친구 소개로 같이 신청하면 <br> 우리 둘 다 <b>할인 쿠폰</b> 득템 혜택받는다구! 💥🎉
 </div>
-<a href="sms:?&body={share_msg}" style='display:block; text-decoration:none;'>
-<div style='background-color:#FEE500; color:#191919; text-align:center; padding:14px 20px; border-radius:10px; font-weight:bold; font-size:15px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); width: 100%;'>
-🟡 친구에게 카톡/문자 바로 보내기
+<div id="kbtn" onclick="shareKakao()" style='display:block; cursor:pointer; background-color:#FEE500; color:#191919; text-align:center; padding:14px 20px; border-radius:10px; font-weight:bold; font-size:15px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); width: 100%; box-sizing:border-box;'>
+🟡 친구에게 카톡 보내기 (문구 자동 복사)
 </div>
-</a>
+<div id="kmsg" style='text-align:center; font-size:13px; color:#555; margin-top:8px;'></div>
+<div style='text-align:center; margin-top:8px;'>
+<a href="sms:?&body={share_msg}" style='font-size:13px; color:#777;'>문자로 보내기</a>
 </div>
-""", height=220)
+</div>
+<script>
+function shareKakao() {{
+  var msg = {_js_msg};
+  var ta = document.createElement('textarea');
+  ta.value = msg; document.body.appendChild(ta); ta.select();
+  var ok = false;
+  try {{ ok = document.execCommand('copy'); }} catch(e) {{}}
+  document.body.removeChild(ta);
+  document.getElementById('kmsg').innerText = ok ? '✅ 문구가 복사되었어요! 카톡 대화창에 붙여넣기 하세요.' : '⚠️ 아래 글을 복사해서 붙여 넣어 주세요.';
+  setTimeout(function() {{ window.location.href = 'kakaotalk://launch'; }}, 700);
+}}
+</script>
+""", height=260)
         st.caption("📋 컴퓨터이거나 문자 앱이 열리지 않으면, 아래 글 오른쪽 위의 복사 버튼을 눌러 카톡에 붙여 넣으세요.")
         st.code(share_msg_plain, language=None)
         return
