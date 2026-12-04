@@ -541,7 +541,9 @@ div.stButton > button:hover, div.stButton > button:active { background-color: #3
             st.rerun()
 
         ref_order_link = f"{BASE_URL}/?mode=order&ref={ord_info['order_id']}"
-        share_msg = f"친구에게 '사주박사'를 소개하고 너도 한번 봐봐! 친구 소개로 같이 신청하면 우리 둘 다 쿠폰 득템 혜택받는다구! ㅎㅎ💥🎉\\n\\n👇 아래 링크에서 신청해봐!\\n{ref_order_link}"
+        from urllib.parse import quote
+        share_msg_plain = f"친구에게 '사주박사'를 소개하고 너도 한번 봐봐! 친구 소개로 같이 신청하면 우리 둘 다 쿠폰 득템 혜택받는다구! ㅎㅎ💥🎉\n\n👇 아래 링크에서 신청해봐!\n{ref_order_link}"
+        share_msg = quote(share_msg_plain, safe="")
 
         st.components.v1.html(f"""
 <div style='background-color: #FFFDF5; border: 1.5px solid #FFE082; border-radius: 12px; padding: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-top: 20px; margin-bottom: 20px; font-family: sans-serif;'>
@@ -558,6 +560,8 @@ div.stButton > button:hover, div.stButton > button:active { background-color: #3
 </a>
 </div>
 """, height=220)
+        st.caption("📋 컴퓨터이거나 문자 앱이 열리지 않으면, 아래 글 오른쪽 위의 복사 버튼을 눌러 카톡에 붙여 넣으세요.")
+        st.code(share_msg_plain, language=None)
         return
 
     st.markdown(f"""
