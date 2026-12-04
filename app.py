@@ -1,5 +1,5 @@
 # ==============================================================================
-# app.py (ver 90.64 Master - Claude 전용 버젼 - 솔라피 가동)
+# app.py (ver 90.65 Master - Claude 전용 버젼 - 솔라피 가동)
 # ==============================================================================
 import streamlit as st
 import streamlit.components.v1 as components
@@ -30,7 +30,7 @@ get_oh_class = engine.get_oh_class
 # ==============================================================================
 # 1. 초기 설정 및 공통 함수
 # ==============================================================================
-APP_VERSION = "ver 90.64 Master"
+APP_VERSION = "ver 90.65 Master"
 st.set_page_config(page_title=f"초연시공 Claud{APP_VERSION}", layout="wide")
 
 # 화면 하단 "Hosted with Streamlit" 표시와 프로필 사진 숨기기 시도
@@ -214,7 +214,7 @@ def _qc_scan(html_text, product=""):
         for w in ("엔진", "시스템", "알고리즘", "프로그램", "연산", "인공지능", "천간", "지지 기운", "복음", "자형", "이혼", "일진", "대해수", "사실관계", "번지지는", "지나간 날입니다", "팩트폭격", "마스터 비기", "격합", "격충", "원국", "일간", "창고", "금고", "개고", "입묘", "사실문", "팩트", "상반기", "하반기", "비견", "겁재", "편관", "정관", "편인", "정인", "편재", "정재", "식상", "비겁", "재성", "관성", "인성"):
             
             _src = _body_txt if w in ("비견", "겁재", "편관", "정관", "편인", "정인", "편재", "정재", "식상", "비겁", "재성", "관성", "인성") else txt
-            hits = [m for m in re.finditer(("(?<![가-힣])자형" if w == "자형" else (w + "(?!격)")), _src)]
+            hits = [m for m in re.finditer(("(?<![가-힣])자형" if w == "자형" else (w + ("(?!격|데)" if w == "편인" else "(?!격)"))), _src)]
             if hits:
                 a = max(0, hits[0].start() - 12)
                 out.append(f"'{w}' {len(hits)}번: …{_src[a:hits[0].end() + 12]}…")
@@ -2034,7 +2034,21 @@ if st.session_state.get('app_running', False):
             else:
                 shinsal_risk_str = "연애 관련 신살 판정 정보 없음"
 
+        def _yong_flow_fact_for(_up):
+            """그림(1-1~1-4)의 '도움이 되는 기운 선'이 평소보다 센 때·약한 때를 풀이용 글감으로 만듭니다. 해당 상품이 아니면 '(해당 없음)'"""
+            try:
+                import flow_chart as _fc
+                _md = ("life" if "1-1" in _up else "daewun" if "1-2" in _up else "month" if "1-3" in _up else "week" if "1-4" in _up else None)
+                if not _md or str(_up).startswith("5-"):
+                    return "(해당 없음)"
+                _wk = engine.get_weekly_calendar_data(selected_target_date, ds_hanja, yb, db) if (_md == "week" and hasattr(engine, 'get_weekly_calendar_data')) else None
+                return _fc.yong_flow_fact(engine, ds_hanja, gans, jjis, int(sol_y), daewun_data_list, _md, curr_year,
+                                          selected_target_date.month, selected_target_date, _wk) or "(해당 없음)"
+            except Exception:
+                return "(해당 없음)"
+
         prompt_data = {
+            "yong_flow_fact_str": _yong_flow_fact_for(u_product),
             # ── A. 신청자 기본 ──
             "name": name, "age": age, "gender": gender, "marital": u_marital,
             "age_prompt": engine.get_age_prompt(age), "gender_prompt": engine.get_gender_prompt(gender),
@@ -2778,7 +2792,7 @@ if st.session_state.get('app_running', False):
             clean_report_html = re.sub(r'쌓아 둔 기운의 곳간', '쌓아 둔 기운의 곳간', clean_report_html)
             clean_report_html = re.sub(r"'?나 자신'?\s*자신", '나 자신', clean_report_html)
             clean_report_html = re.sub(r"'시간'의 기운", '말년 자리의 기운', clean_report_html)
-            clean_report_html = re.sub(r'(월운|일운|세운)의 천간 기운', r'\1의 기운', clean_report_html)
+            clean_report_html = re.sub(r"((?:월운|일운|세운)|'[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥](?:월|일|년)')의 천간 기운", r'\1의 기운', clean_report_html)
             clean_report_html = re.sub(r'천간(?:으로|에서|에)\s*', '겉으로 ', clean_report_html)
             clean_report_html = re.sub(r'오늘\s*일진', '오늘의 기운', clean_report_html)
             clean_report_html = re.sub(r'(?<![가-힣])일진의\s*', '그날의 ', clean_report_html)
