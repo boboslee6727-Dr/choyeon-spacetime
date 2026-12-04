@@ -839,6 +839,10 @@ if st.session_state.get('app_running', False):
         leap_str = "윤달" if klc.isIntercalation else "평달"
         
     curr_year = selected_target_date.year
+    # 12월에 접수된 1-2(올해의 운세)는 새해(내년) 운세로 풀이
+    new_year_mode = u_product.startswith("1-2") and selected_target_date.month == 12
+    if new_year_mode:
+        curr_year += 1
     curr_m = selected_target_date.month if "1-3" in u_product else (engine.get_jeolgi_month_no(selected_target_date) if hasattr(engine, "get_jeolgi_month_no") else selected_target_date.month)
     curr_d = selected_target_date.day
     next_year = curr_year + 1
@@ -951,7 +955,7 @@ if st.session_state.get('app_running', False):
         time_str_fmt = f"{b_time}" if b_time != "시간 모름" else "시간 미상"
         
         if u_product.startswith("1-1"): report_title = "사주팔자 및 총 운세 풀이"
-        elif u_product.startswith("1-2"): report_title = "올 해의 운세 풀이"
+        elif u_product.startswith("1-2"): report_title = (f"{curr_year}년 신년 운세 풀이" if new_year_mode else "올 해의 운세 풀이")
         elif u_product.startswith("1-3"): report_title = "이 달의 운세 풀이"
         elif u_product.startswith("1-4"): report_title = "이번 주 및 일운의 운세 풀이"
         elif u_product.startswith("2-1"): report_title = "재물운 특성화 풀이"
@@ -2133,6 +2137,7 @@ if st.session_state.get('app_running', False):
             "hang_un_vaults_str": engine.get_hang_un_vaults_str(dw_j_cur, [ys, ms, ds, hs], [yb, mb, db, hb]),
 
             # ── E. 세운 ──
+            "new_year_note_str": (f"이 풀이는 12월에 접수된 새해 운세입니다. 풀이의 해는 {curr_year}년이며, 글에서 '올해'라는 말 대신 '새해' 또는 '{curr_year}년'이라고 써 주십시오." if new_year_mode else ""),
             "curr_year": target_year_val, "target_year": target_year_val,
             "next_year": target_year_val + 1,
             "cur_sewun_gan": cur_sewun_gan_val, "cur_sewun_ji": cur_sewun_ji_val,
