@@ -206,6 +206,158 @@ def yong_stage_text(engine, ds, gans, jjis, by, daewun_list):
     except Exception:
         return ""
 
+
+# ============================================================
+# 풀이용 글감: 그림의 '도움이 되는 기운(용신) 선'이 평소보다 센 때·약한 때 (그림과 같은 계산·같은 기준)
+# ============================================================
+EL_PLAIN = {"목": "나무", "화": "불", "토": "땅", "금": "쇠", "수": "물"}
+_TIER_TXT = {2: "평소보다 뚜렷하게 강한 때", 1: "평소보다 조금 강한 때", 0: "평소와 비슷한 때",
+             -1: "평소보다 조금 약한 때", -2: "평소보다 뚜렷하게 약한 때"}
+
+
+def _tier(x, strong=15.0, mild=5.0):
+    if x >= strong: return 2
+    if x >= mild: return 1
+    if x <= -strong: return -2
+    if x <= -mild: return -1
+    return 0
+
+
+def _jo(w):
+    """조사 은/는 (받침 있으면 은)"""
+    c = w[-1]
+    return "은" if 0xAC00 <= ord(c) <= 0xD7A3 and (ord(c) - 0xAC00) % 28 else "는"
+
+
+def _gibok_fact(unit, scope, labels, vals, avg5, cur_i, g, el):
+    """vals = 도움이 되는 기운 선(그림에 그려진 값), avg5 = 보라 점선 값. 같은 구간의 평균을 '평소 수준'으로 삼음"""
+    n = len(vals)
+    own = sum(vals) / n
+    gaps = [v - own for v in vals]
+    lvl = own - sum(avg5) / len(avg5)
+    name = f"{GROUP_LABEL[g]}의 기운({EL_PLAIN.get(el, el)})"
+    if lvl <= -10:
+        base = "다섯 기운의 평균보다 낮은 편이라 원래 부족한 기운"
+    elif lvl >= 10:
+        base = "다섯 기운의 평균보다 높은 편이라 비교적 넉넉한 기운"
+    else:
+        base = "다섯 기운의 평균과 비슷한 수준"
+    buckets = {2: [], 1: [], -1: [], -2: []}
+    for lab, x in zip(labels, gaps):
+        tr = _tier(x)
+        if tr:
+            buckets[tr].append(lab)
+    def j(k):
+        return ", ".join(buckets[k]) if buckets[k] else "없음"
+    hi = labels[max(range(n), key=lambda i: gaps[i])]
+    lo = labels[min(range(n), key=lambda i: gaps[i])]
+    cur = ""
+    if cur_i is not None and 0 <= cur_i < n:
+        vs = "여전히 다섯 기운의 평균보다 낮은 편" if vals[cur_i] < avg5[cur_i] - 5 else (
+            "다섯 기운의 평균보다 높은 편" if vals[cur_i] > avg5[cur_i] + 5 else "다섯 기운의 평균과 비슷한 편")
+        cur = f" 지금 {labels[cur_i]}은 이 기운의 평소보다 보면 {_TIER_TXT[_tier(gaps[cur_i])]}이고, 다섯 기운의 평균과 견주면 {vs}입니다."
+    return (f"[도움이 되는 기운의 흐름(그림과 같은 기준, {scope}): 이 분께 도움이 되는 기운은 '{name}'이고, "
+            f"그림에서 이 기운의 평소 수준은 {base}입니다. "
+            f"평소보다 뚜렷하게 강한 {unit}: {j(2)} / 조금 강한 {unit}: {j(1)} / 조금 약한 {unit}: {j(-1)} / 뚜렷하게 약한 {unit}: {j(-2)}. "
+            f"가장 강한 {unit}{_jo(unit)} {hi}, 가장 약한 {unit}{_jo(unit)} {lo}입니다.{cur}]")
+
+
+def yong_flow_fact(engine, ds, gans, jjis, by, daewun_list, mode, curr_year, curr_month=None, target_date=None, weekly_days_data=None):
+    """mode: 'life'(1-1 나이대별) / 'daewun'(1-2 현재 대운 10년) / 'month'(1-3 올해 월별) / 'week'(1-4 이번 주). 계산이 안 되면 빈 글."""
+    try:
+        by = int(by)
+        ys_el = _yong_oh(engine, ds, gans, jjis)
+        els = _group_elements(engine, ds)
+        gg = [g for g in GROUPS if els[g] in ys_el]
+        if not gg:
+            return ""
+        g = gg[0]
+        el = els[g]
+        if mode == "life":
+            data = compute_series(engine, ds, gans, jjis, by, daewun_list, by + 9, by + 68)[0]
+            vals_all = [data[by + k][g] for k in range(9, 69)]
+            avg_all = [sum(data[by + k].values()) / 5.0 for k in range(9, 69)]
+            labels, vals, avg5 = [], [], []
+            for a in range(10, 70, 10):
+                labels.append(f"{a}대")
+                vals.append(sum(vals_all[a - 10:a]) / 10.0)
+                avg5.append(sum(avg_all[a - 10:a]) / 10.0)
+            cur_age = curr_year - by + 1
+            cur_i = min(max(cur_age // 10 - 1, 0), 5) if 10 <= cur_age < 70 else None
+            return _gibok_fact("나이대", "나이대별", labels, vals, avg5, cur_i, g, el)
+        if mode == "daewun":
+            y0, y1 = by, by
+            for _st, _en, _dw in compute_series(engine, ds, gans, jjis, by, daewun_list, by, by)[1]:
+                if _st <= curr_year <= _en:
+                    y0, y1 = max(_st, by), _en
+                    break
+            pad = 4
+            data = compute_series(engine, ds, gans, jjis, by, daewun_list, y0 - pad, y1 + pad)[0]
+            yrs = list(range(y0 - pad, y1 + pad + 1))
+            sm = {gr: _smooth([data[y][gr] for y in yrs]) for gr in GROUPS}
+            sl = slice(pad, len(yrs) - pad)
+            vals = sm[g][sl]
+            avg5 = [sum(sm[gr][i] for gr in GROUPS) / 5.0 for i in range(len(yrs))][sl]
+            labels = [f"{y}년({y - by + 1}세)" for y in yrs[sl]]
+            cur_i = (curr_year - y0) if y0 <= curr_year <= y1 else None
+            return _gibok_fact("해", "현재 대운 10년", labels, vals, avg5, cur_i, g, el)
+        if mode == "month":
+            base = compute_series(engine, ds, gans, jjis, by, daewun_list, curr_year, curr_year)[0][curr_year]
+            scale = 100.0 / (SCALE_CHARS / 5.0)
+            months = []
+            for m in range(1, 13):
+                try:
+                    _, mp, _ = engine.get_true_year_month_pillar(curr_year, m, 15, 12, 0)
+                    mg, mj = mp[0], mp[1]
+                except Exception:
+                    mg, mj = "甲", "子"
+                v = dict(base)
+                c = _coef(engine.get_unsung(ds, mj))
+                _add(v, _grp(engine, ds, mg), W_WOLUN * c * scale)
+                _add_ji(v, engine, ds, mj, W_WOLUN * c * scale)
+                months.append(v)
+            sm = {gr: _smooth([v[gr] for v in months], sigma=0.5, radius=1) for gr in GROUPS}
+            vals = sm[g]
+            avg5 = [sum(sm[gr][i] for gr in GROUPS) / 5.0 for i in range(12)]
+            labels = [f"{m}월" for m in range(1, 13)]
+            return _gibok_fact("달", f"{curr_year}년 월별", labels, vals, avg5, (curr_month or 1) - 1, g, el)
+        if mode == "week":
+            import datetime as _dt
+            scale = 100.0 / (SCALE_CHARS / 5.0)
+            tdt = _dt.datetime(target_date.year, target_date.month, target_date.day)
+            start = tdt - _dt.timedelta(days=(tdt.weekday() + 1) % 7)
+            cache, days = {}, []
+            wk_kr = ["일", "월", "화", "수", "목", "금", "토"]
+            for i in range(7):
+                d = start + _dt.timedelta(days=i)
+                if d.year not in cache:
+                    cache[d.year] = compute_series(engine, ds, gans, jjis, by, daewun_list, d.year, d.year)[0][d.year]
+                v = dict(cache[d.year])
+                try:
+                    _, mp, _ = engine.get_true_year_month_pillar(d.year, d.month, d.day, 12, 0)
+                    mg, mj = mp[0], mp[1]
+                    c = _coef(engine.get_unsung(ds, mj))
+                    _add(v, _grp(engine, ds, mg), W_WOLUN * c * scale)
+                    _add_ji(v, engine, ds, mj, W_WOLUN * c * scale)
+                except Exception:
+                    pass
+                wd = (weekly_days_data[i] if weekly_days_data and i < len(weekly_days_data) else {}) or {}
+                ig, ij = wd.get("gan"), wd.get("ji")
+                if ig and ij:
+                    c = _coef(engine.get_unsung(ds, ij))
+                    _add(v, _grp(engine, ds, ig), W_ILUN * c * scale)
+                    _add_ji(v, engine, ds, ij, W_ILUN * c * scale)
+                days.append((d, v))
+            sm = {gr: _smooth([x[1][gr] for x in days], sigma=0.5, radius=1) for gr in GROUPS}
+            vals = sm[g]
+            avg5 = [sum(sm[gr][i] for gr in GROUPS) / 5.0 for i in range(7)]
+            labels = [f"{d.month}월 {d.day}일({wk_kr[i]})" for i, (d, _) in enumerate(days)]
+            cur_i = next((i for i, (d, _) in enumerate(days) if d.date() == tdt.date()), None)
+            return _gibok_fact("날", "이번 주", labels, vals, avg5, cur_i, g, el)
+    except Exception:
+        return ""
+    return ""
+
 def _legend(els, COL, ys):
     """그림 위 범례 (용신 오행에는 ⭐, 칠 설명 한 줄)"""
     h = "".join(
@@ -214,7 +366,7 @@ def _legend(els, COL, ys):
         f"{'⭐' if els[g] in ys else ''}{EL_HANJA.get(els[g], '')} {GROUP_LABEL.get(g, g)}</span>"
         for g in GROUPS)
     if ys:
-        h += "<div style='font-size:11px; color:#666; margin-top:3px; white-space:nowrap; letter-spacing:-0.3px;'>⭐ 용신 · 가는 점선 = 용신의 평소 수준 · 초록 = 평소보다 센 시기 · 분홍 = 평소보다 약한 시기 (진할수록 뚜렷) · 보라 점선 = 다섯 기운 평균</div>"
+        h += "<div style='font-size:11px; color:#666; margin-top:3px; white-space:nowrap; letter-spacing:-0.3px;'>⭐ 도움이 되는 기운 · 가는 점선 = 그 기운의 평소 수준 · 초록 = 평소보다 강한 때 · 분홍 = 평소보다 약한 때 · 보라 점선 = 다섯 기운 평균</div>"
     return h
 
 def build_flow_html(engine, ds, gans, jjis, birth_year, daewun_list, curr_year,
@@ -740,7 +892,7 @@ def _finish(fn):
             return h
         for _o, _n in _NOTE_FIX:
             h = h.replace(_o, _n)
-        if "⭐ 용신 · 가는 점선" in h:   # 위쪽 설명 한 줄에 '보라 점선 = 다섯 기운 평균'이 이미 있으면 아래쪽 설명에서는 뺌(중복 방지)
+        if "⭐ 도움이 되는 기운 · 가는 점선" in h:   # 위쪽 설명 한 줄에 '보라 점선 = 다섯 기운 평균'이 이미 있으면 아래쪽 설명에서는 뺌(중복 방지)
             h = h.replace(" &nbsp; ※ 보라색 점선 = 다섯 기운의 평균", "")
         return "<div style='break-inside:avoid; page-break-inside:avoid;'>" + h + "</div>"
     _w.__name__ = fn.__name__
