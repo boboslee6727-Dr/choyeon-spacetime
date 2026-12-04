@@ -253,13 +253,19 @@ def _gibok_fact(unit, scope, labels, vals, avg5, cur_i, g, el):
     lo = labels[min(range(n), key=lambda i: gaps[i])]
     cur = ""
     if cur_i is not None and 0 <= cur_i < n:
-        vs = "여전히 다섯 기운의 평균보다 낮은 편" if vals[cur_i] < avg5[cur_i] - 5 else (
+        vs = "다섯 기운의 평균보다 낮은 편" if vals[cur_i] < avg5[cur_i] - 5 else (
             "다섯 기운의 평균보다 높은 편" if vals[cur_i] > avg5[cur_i] + 5 else "다섯 기운의 평균과 비슷한 편")
-        cur = f" 지금 {labels[cur_i]}은 이 기운의 평소보다 보면 {_TIER_TXT[_tier(gaps[cur_i])]}이고, 다섯 기운의 평균과 견주면 {vs}입니다."
+        _tr = _tier(gaps[cur_i])
+        if _tr > 0 and vs.startswith("다섯 기운의 평균보다 낮은"):
+            vs = "여전히 " + vs
+        cur = f" 지금 {labels[cur_i]}은 이 기운의 평소보다 보면 {_TIER_TXT[_tr]}이고, 다섯 기운의 평균과 견주면 {vs}입니다."
+    flat = ""
+    if max(gaps) - min(gaps) < 10:
+        flat = f" 이 구간에서 이 기운의 오르내림은 거의 없이 고른 흐름이니, 센 {unit}과 약한 {unit}을 억지로 만들어 말하지 말고 '큰 기복 없이 고른 흐름'이라고 풀이하십시오."
     return (f"[도움이 되는 기운의 흐름(그림과 같은 기준, {scope}): 이 분께 도움이 되는 기운은 '{name}'이고, "
             f"그림에서 이 기운의 평소 수준은 {base}입니다. "
             f"평소보다 뚜렷하게 강한 {unit}: {j(2)} / 조금 강한 {unit}: {j(1)} / 조금 약한 {unit}: {j(-1)} / 뚜렷하게 약한 {unit}: {j(-2)}. "
-            f"가장 강한 {unit}{_jo(unit)} {hi}, 가장 약한 {unit}{_jo(unit)} {lo}입니다.{cur}]")
+            f"가장 강한 {unit}{_jo(unit)} {hi}, 가장 약한 {unit}{_jo(unit)} {lo}입니다.{flat}{cur}]")
 
 
 def yong_flow_fact(engine, ds, gans, jjis, by, daewun_list, mode, curr_year, curr_month=None, target_date=None, weekly_days_data=None):
