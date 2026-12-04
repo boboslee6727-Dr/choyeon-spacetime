@@ -387,7 +387,7 @@ def calculate_package_price(selected_products):
     if not selected_products: return 0, 0, 0, 0, 0
     total_original = 0
     total_chuseok = 0
-   for item in selected_products:
+    for item in selected_products:
         if item.startswith("1-4."):  # 1-4 주간/일 운세는 무료 이벤트
             total_original += 11000
             continue
