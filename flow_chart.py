@@ -364,7 +364,7 @@ def yong_flow_fact(engine, ds, gans, jjis, by, daewun_list, mode, curr_year, cur
         return ""
     return ""
 
-def _legend(els, COL, ys):
+def _legend(els, COL, ys, extra=""):
     """그림 위 범례 (용신 오행에는 ⭐, 칠 설명 한 줄)"""
     h = "".join(
         f"<span style='margin:0 8px; white-space:nowrap; font-size:13px; font-weight:700; color:{COL[g] if els[g] != '토' else '#B07800'};'>"
@@ -372,7 +372,7 @@ def _legend(els, COL, ys):
         f"{'⭐' if els[g] in ys else ''}{EL_HANJA.get(els[g], '')} {GROUP_LABEL.get(g, g)}</span>"
         for g in GROUPS)
     if ys:
-        h += "<div style='font-size:11px; color:#666; margin-top:3px; white-space:nowrap; letter-spacing:-0.3px;'>⭐ 도움이 되는 기운 · 가는 점선 = 그 기운의 평소 수준 · 초록 = 평소보다 강한 때 · 분홍 = 평소보다 약한 때 · 보라 점선 = 다섯 기운 평균</div>"
+        h += f"<div style='font-size:{10 if extra else 11}px; color:#666; margin-top:3px; white-space:nowrap; letter-spacing:-0.3px;'>⭐ 도움이 되는 기운 · 가는 점선 = 그 기운의 평소 수준 · 초록 = 평소보다 강한 때 · 분홍 = 평소보다 약한 때 · 보라 점선 = 다섯 기운 평균{(' · ' + extra) if extra else ''}</div>"
     return h
 
 def build_flow_html(engine, ds, gans, jjis, birth_year, daewun_list, curr_year,
@@ -479,8 +479,8 @@ def build_flow_html(engine, ds, gans, jjis, birth_year, daewun_list, curr_year,
                 s.append(f"<text x='{mid:.1f}' y='{T + ph + 90}' font-size='9' fill='#999' text-anchor='middle'>{st_y}~{en_y}년</text>")
         s.append("</svg>")
 
-        legend = _legend(els, COL, _ys)
-        if contra:
+        legend = _legend(els, COL, _ys, "┅ 점선 = 방해가 되는 기운" if (contra and _ys) else "")
+        if contra and not _ys:
             legend += "<span style='margin:0 8px; white-space:nowrap; font-size:12px; color:#555;'>┅ 점선 = 방해가 되는 기운</span>"
 
         cur_vals = ""
