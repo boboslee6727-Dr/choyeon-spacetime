@@ -24,8 +24,8 @@ KAKAO_CHAT_URL = "http://pf.kakao.com/_xexizSX/chat"
 
 # 💡 [핵심] 신버전 AI와 연동하기 위한 PRODUCT_MAP 정의 (DB 무결성 보호 + 감명서 타이틀 '풀이/추천' 적용)
 PRODUCT_MAP = {
-    "1-1. 사주 및 운세 (정가 22,000원➡️특가 11,000원)": "사주팔자 및 운세 풀이",
-    "1-2. 올 해 운세 (정가 11,000원➡️특가 5,500원)": "올 해 운세 풀이",
+    "1-1. 사주 및 운세 (정가 44,000원➡️특가 22,000원)": "사주팔자 및 운세 풀이",
+    "1-2. 올 해 운세 (정가 22,000원➡️특가 11,000원)": "올 해 운세 풀이",
     "1-3. 이번 달 운세 (정가 11,000원➡️특가 5,500원)": "이번 달 운세 풀이",
     "1-4. 주간/일 운세 (정가 11,000원➡️특가 5,500원)": "주간 및 일일 운세 풀이",
     "2-1. 재물운 (정가 22,000원➡️특가 11,000원)": "재물운 특성화 풀이",
@@ -964,7 +964,7 @@ def render_admin_panel():
                 r_prod = row['u_product']
                 r_prod_list = [p.strip() for p in r_prod.split('+') if p.strip()]
                 r_prod_first = r_prod_list[0] if r_prod_list else r_prod.strip()
-                engine_prod = PRODUCT_MAP.get(r_prod_first, "1-1. 사주팔자 및 총 운세 풀이")
+                engine_prod = PRODUCT_MAP.get(r_prod_first) or next((v for k, v in PRODUCT_MAP.items() if k[:4] == r_prod_first[:4]), "1-1. 사주팔자 및 총 운세 풀이")
                 
                 with st.container():
                     st.markdown(f"**📌 [{r_name}]** | 📝 상품: {r_prod.split('+')[0][:15]}... | 🕒 신청일: {row['created_at']}")
