@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*- ver 90.5
+# -*- coding: utf-8 -*- ver 90.65
 """
 이름 풀이 및 짓기 화면 (naming_ui.py)  v1.5
 - app.py 에서는 아래 두 줄만 부르면 된다.
@@ -452,7 +452,7 @@ def build_naming_facts(an, yong=None):
     _y = yong or {}
     _need = [o for o in (_y.get('용신'), _y.get('겸용')) if o]
     _hit = [str(x)[0] for x in an['자원배합'] if str(x)[0] in _need]
-    _src = f"사주의 중심오행은 용신 {_y.get('용신') or '-'}, 겸용 {_y.get('겸용') or '-'}입니다. 이름 글자에 실제로 들어 있는 해당 오행: {', '.join(_hit) if _hit else '없음'}. 용신 {_y.get('용신') or '-'} 자체가 이름에 들어 있는지: {'예' if _y.get('용신') in _hit else '아니오'}. (풀이글에는 반드시 실제로 들어 있는 오행 이름으로 쓸 것)"
+    _src = f"사주의 중심오행은 용신 {_y.get('용신') or '-'}, 조후 보충(희신) {_y.get('겸용') or '-'}입니다. 이름 글자에 실제로 들어 있는 해당 오행: {', '.join(_hit) if _hit else '없음'}. 용신 {_y.get('용신') or '-'} 자체가 이름에 들어 있는지: {'예' if _y.get('용신') in _hit else '아니오'}. (풀이글에는 반드시 실제로 들어 있는 오행 이름으로 쓸 것)"
     L.append("중심오행 포함: " + ("예" if an['용신포함'] else "아니오") + " / " + _src)
     L.append("피할 오행 포함: " + ("예" if an['기신포함'] else "아니오"))
     L.append(f"음양: {an['음양']}")
