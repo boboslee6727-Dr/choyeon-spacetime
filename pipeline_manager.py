@@ -828,6 +828,10 @@ div.stButton > button:hover, div.stButton > button:active { background-color: #3
             st.error("🚨 필수 입력값을 확인해 주십시오.")
             return
 
+        if not (b_month.isdigit() and 1 <= int(b_month) <= 12 and b_day.isdigit() and 1 <= int(b_day) <= 31):
+            st.error("🚨 생년월일의 월(MM)과 일(DD)을 숫자로 입력해 주세요. (예: 월 06, 일 15)")
+            return
+
         try:
             kst_today = datetime.now(pytz.timezone('Asia/Seoul')).date()
             birth_y = int(b_year)
