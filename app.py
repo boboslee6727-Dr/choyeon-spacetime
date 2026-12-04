@@ -2775,6 +2775,7 @@ if st.session_state.get('app_running', False):
             clean_report_html = re.sub(r'내년(?=(?:인|은|의|에는|에도|에)?\s*[\'‘“"]?' + _ny_next + r')', '이듬해', clean_report_html)
             clean_report_html = re.sub(r'(' + _ny_yr + r'년[^<]{0,14}?[\'’]?)인 지금', r'\1인 새해', clean_report_html)
             clean_report_html = re.sub(r'현재\s*' + _ny_yr + r'\s*년운', _ny_yr + '년 운', clean_report_html)
+            clean_report_html = re.sub(r'지금\s+(?:들어선\s+)?(?=[\'‘]' + _ny_yr + r'년)', '새해 ', clean_report_html)
             clean_report_html = clean_report_html.replace('올해', '새해')
 
         # 손님 글에 '원국'이 노출되지 않게 '타고난 사주'로 바꿈 (4-x 타 감명서 비교 상품은 제외)
