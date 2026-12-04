@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*- ver 90.4
+# -*- coding: utf-8 -*- ver 90.65
 """
 flow_chart.py  —  [ 십성의 흐름 ] 그래프 (새 파일)
 - 대운(천간·지지 십성 × 일간 기준 12운성) + 세운(같은 방식)을 원국 위에 더해
@@ -149,7 +149,7 @@ def _yong_oh(engine, ds, gans, jjis):
             if o in cnt:
                 cnt[o] += 1
         el = engine.get_yongshin_elements(engine.get_yongshin_analysis(cnt, jjis[2], ds, jjis[1], gans=gans, jjis=jjis))
-        return [x for x in (el.get("용신"), el.get("겸용")) if x]
+        return [x for x in (el.get("용신"),) if x]   # 용신은 하나만(⭐ 하나). 조후 보충은 희신이라 별표를 달지 않음
     except Exception:
         return []
 
@@ -182,9 +182,9 @@ def _band(xs, vg, va, Y, strong=15):
     return [f"<path d='{v}' fill='{'#43A047' if up else '#E91E63'}' fill-opacity='{(0.38 if up else 0.28) if strong else (0.2 if up else 0.16)}'/>"
             for (up, strong), v in d.items()]
 
-YONG_LEVELS = ((50, "필요한 기운이 아주 풍성하게 들어오는 시기"), (20, "도움이 되는 기운이 잘 들어오는 시기"),
-               (-20, "고르고 안정된 흐름의 시기"), (-50, "도움이 되는 기운이 조금 적은 시기"),
-               (None, "필요한 기운이 많이 적어 보완이 필요한 시기"))
+YONG_LEVELS = ((50, "평소보다 필요한 기운이 아주 풍성하게 들어오는 시기"), (20, "평소보다 도움이 되는 기운이 잘 들어오는 시기"),
+               (-20, "평소와 비슷한 고른 흐름의 시기"), (-50, "평소보다 도움이 되는 기운이 조금 적은 시기"),
+               (None, "평소보다 필요한 기운이 많이 적어 보완이 필요한 시기"))
 
 def yong_stage_text(engine, ds, gans, jjis, by, daewun_list):
     """나이대(10~60대)별로 용신 기운이 평균 대비 얼마나 들어오는지를 순화한 말로 돌려줍니다 (풀이용 팩트, 계산이 안 되면 빈 글)"""
@@ -196,8 +196,10 @@ def yong_stage_text(engine, ds, gans, jjis, by, daewun_list):
             return ""
         data = compute_series(engine, ds, gans, jjis, by, daewun_list, by + 9, by + 68)[0]
         out = []
+        # 기준: 다섯 기운 전체 평균이 아니라 '용신 자신의 평소 수준'(10~69세 평균) — 그림의 가는 점선과 같은 기준
+        own = sum(sum(data[by + k][g] for g in grp) / len(grp) for k in range(9, 69)) / 60.0
         for a in range(10, 70, 10):
-            gaps = [sum(data[by + k][g] - sum(data[by + k].values()) / 5.0 for g in grp) / len(grp) for k in range(a - 1, a + 9)]
+            gaps = [sum(data[by + k][g] for g in grp) / len(grp) - own for k in range(a - 1, a + 9)]
             gap = sum(gaps) / len(gaps)
             out.append(f"{a}대 " + next(t for lim, t in YONG_LEVELS if lim is None or gap >= lim))
         return "; ".join(out)
@@ -212,7 +214,7 @@ def _legend(els, COL, ys):
         f"{'⭐' if els[g] in ys else ''}{EL_HANJA.get(els[g], '')} {GROUP_LABEL.get(g, g)}</span>"
         for g in GROUPS)
     if ys:
-        h += "<div style='font-size:11px; color:#666; margin-top:3px;'>⭐ 용신 · 가는 점선 = 용신의 평소 수준 · 초록 = 평소보다 센 시기 · 분홍 = 평소보다 약한 시기 (진할수록 뚜렷) · 보라 점선 = 다섯 기운 평균</div>"
+        h += "<div style='font-size:11px; color:#666; margin-top:3px; white-space:nowrap; letter-spacing:-0.3px;'>⭐ 용신 · 가는 점선 = 용신의 평소 수준 · 초록 = 평소보다 센 시기 · 분홍 = 평소보다 약한 시기 (진할수록 뚜렷) · 보라 점선 = 다섯 기운 평균</div>"
     return h
 
 def build_flow_html(engine, ds, gans, jjis, birth_year, daewun_list, curr_year,
@@ -738,6 +740,8 @@ def _finish(fn):
             return h
         for _o, _n in _NOTE_FIX:
             h = h.replace(_o, _n)
+        if "⭐ 용신 · 가는 점선" in h:   # 위쪽 설명 한 줄에 '보라 점선 = 다섯 기운 평균'이 이미 있으면 아래쪽 설명에서는 뺌(중복 방지)
+            h = h.replace(" &nbsp; ※ 보라색 점선 = 다섯 기운의 평균", "")
         return "<div style='break-inside:avoid; page-break-inside:avoid;'>" + h + "</div>"
     _w.__name__ = fn.__name__
     return _w
