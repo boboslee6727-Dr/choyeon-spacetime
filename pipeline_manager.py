@@ -21,6 +21,7 @@ DB_FILE = "choyeon_orders.db"
 ADMIN_PASSWORD = None  # 코드에는 절대 실제 비밀번호를 적지 않습니다
 BASE_URL = "https://choyeon-spacetime.streamlit.app"
 KAKAO_CHAT_URL = "http://pf.kakao.com/_xexizSX/chat"
+KAKAO_CHANNEL_ADD_URL = "http://pf.kakao.com/_xexizSX/friend"
 
 # 💡 [핵심] 신버전 AI와 연동하기 위한 PRODUCT_MAP 정의 (DB 무결성 보호 + 감명서 타이틀 '풀이/추천' 적용)
 PRODUCT_MAP = {
@@ -542,7 +543,7 @@ div.stButton > button:hover, div.stButton > button:active { background-color: #3
 
         ref_order_link = f"{BASE_URL}/?mode=order&ref={ord_info['order_id']}"
         from urllib.parse import quote
-        share_msg_plain = f"친구에게 '사주박사'를 소개하고 너도 한번 봐봐! 친구 소개로 같이 신청하면 우리 둘 다 쿠폰 득템 혜택받는다구! ㅎㅎ💥🎉\n\n👇 아래 링크에서 신청해봐!\n{ref_order_link}"
+        share_msg_plain = f"'사주박사' 알아? 카톡 채널 친구 추가하면 할인 쿠폰 준대! 너도 한번 봐봐 ㅎㅎ💥🎉\n\n👇 아래 링크에서 채널만 추가해봐!\n{KAKAO_CHANNEL_ADD_URL}"
         share_msg = quote(share_msg_plain, safe="")
         import json as _json
         _js_msg = _json.dumps(share_msg_plain)
@@ -553,7 +554,7 @@ div.stButton > button:hover, div.stButton > button:active { background-color: #3
 <span style='font-size: 17px; font-weight: bold; color: #E53935;'>🎁 [ Win-Win 친구 소개 이벤트 ]</span>
 </div>
 <div style='font-size: 14.5px; color: #31333F; line-height: 1.6; text-align: center; margin-bottom: 15px;'>
-친구에게 '사주박사'를 소개하고 <br> 너도 한번 봐봐! 친구 소개로 같이 신청하면 <br> 우리 둘 다 <b>할인 쿠폰</b> 득템 혜택받는다구! 💥🎉
+친구에게 '사주박사'를 소개해 주세요! <br> 친구가 카톡 채널을 추가하면 <br> <b>할인 쿠폰</b>을 받을 수 있어요! 💥🎉
 </div>
 <div id="kbtn" onclick="shareKakao()" style='display:block; cursor:pointer; background-color:#FEE500; color:#191919; text-align:center; padding:14px 20px; border-radius:10px; font-weight:bold; font-size:15px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); width: 100%; box-sizing:border-box;'>
 🟡 친구에게 카톡 보내기 (문구 자동 복사)
