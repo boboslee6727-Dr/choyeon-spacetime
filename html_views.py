@@ -1,5 +1,5 @@
 # ==============================================================================
-# html_views.py (ver 90.62 - engine.py와 동일한 기준으로 구조 재정리판)
+# html_views.py (ver 90.65 - engine.py와 동일한 기준으로 구조 재정리판)
 # ==============================================================================
 import re
 import streamlit as st
@@ -363,17 +363,13 @@ def get_master_bar(calc_d, m, f, e, mtl, w, guiin, n_gong, i_gong, samjae_color,
             return _H.get(r.group(1), r.group(1)) if r else "-"
         _inside = _mm.group(2) or ""
         _y1 = _H.get(_mm.group(1), _mm.group(1))
-        _sec = _re.search(r'겸용:(\S)', _inside)
-        _y2 = (_H.get(_sec.group(1), _sec.group(1)) if _sec else "")
-        if "조후 우선" in _inside:
-            _yong = f"{_y1}(조후)" + (f" · {_y2}(억부)" if _y2 else "")
-        elif _y2:
-            _yong = f"{_y1}(억부) · {_y2}(조후)"
-        else:
-            _yong = _y1
+        _yong = _y1   # 용신은 하나만 표시(조후 보충 기운은 희신 칸에 '(조후)'로 표시)
+        _hs = _pick('희신')
+        if _re.search(r'희신\([^)]*조후 보충[^)]*\)=', str(yongshin_text)):
+            _hs = f"{_hs}(조후)"
         _ys_row = f"""
     <div style='border:2px solid #3E2723; margin-top:6px; padding:6px 8px; font-weight:900; font-size:12px; border-radius:8px; text-align:center;'>
-        ⭐ 용신: {_yong} &nbsp;|&nbsp; 희신: {_pick('희신')} &nbsp;|&nbsp; 기신: {_pick('기신')} &nbsp;|&nbsp; 구신: {_pick('구신')} &nbsp;|&nbsp; 한신: {_pick('한신')}
+        ⭐ 용신: {_yong} &nbsp;|&nbsp; 희신: {_hs} &nbsp;|&nbsp; 기신: {_pick('기신')} &nbsp;|&nbsp; 구신: {_pick('구신')} &nbsp;|&nbsp; 한신: {_pick('한신')}
     </div>"""
     _gm_oh = {'子': '水', '寅': '木', '辰': '土', '午': '火', '申': '金'}.get(str(i_gong)[:1], '')
     _gm_oh = f" (오행 {_gm_oh})" if _gm_oh else ""
