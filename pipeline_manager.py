@@ -387,14 +387,17 @@ def calculate_package_price(selected_products):
     if not selected_products: return 0, 0, 0, 0, 0
     total_original = 0
     total_chuseok = 0
-    for item in selected_products:
+   for item in selected_products:
+        if item.startswith("1-4."):  # 1-4 주간/일 운세는 무료 이벤트
+            total_original += 11000
+            continue
         prices = re.findall(r'([\d,]+)원', item)
         if len(prices) >= 2:
             total_original += int(prices[0].replace(',', ''))
             total_chuseok += int(prices[1].replace(',', ''))
 
     # 🎁 패키지(2개 이상) 추가 할인: 개수 기준과 금액 기준 중 더 유리한 쪽 적용
-    n = len(selected_products)
+    n = len([p for p in selected_products if not p.startswith("1-4.")])  # 무료 상품은 패키지 개수에서 제외
     if n >= 4:
         count_based_pct = 20
     elif n == 3:
@@ -498,13 +501,14 @@ def render_customer_order_form():
 <div class='pay-title'>[ 🌸 신청 접수 완료 ! 🌸 ]</div>
 <b style='color:#1A237E; font-size:17px;'>{ord_info['name']}</b>님, 소중한 인연에 감사합니다! <br>
 <b>"{ord_info['product_desc']}"</b> 접수가 완료되었습니다.<br><br>
-아래 계좌로 <b>🥰복비</b>를 입금해 주시면 입금확인 후 곧바로 정성껏 사주풀이하여 바로 받아 보실 수 있어용~ 💕
+{"무료 이벤트 상품이라 <b>입금 없이</b> 접수되었어요. 곧바로 정성껏 사주풀이하여 보내 드릴게요~ 💕" if ord_info['final_price'] == 0 else "아래 계좌로 <b>🥰복비</b>를 입금해 주시면 입금확인 후 곧바로 정성껏 사주풀이하여 바로 받아 보실 수 있어용~ 💕"}
 </div>
 """, unsafe_allow_html=True)
 
         display_price_1line = price_display.replace("특가 할인", "특가")
 
-        st.markdown(f"""
+        if ord_info['final_price'] > 0:
+          st.markdown(f"""
 <div style='background-color: #F8F9FA; border: 1px solid #E0E0E0; border-radius: 12px; padding: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-top: 15px;'>
 <div style='font-size: 15.5px; line-height: 1.8; color: #31333F; letter-spacing: -0.5px;'>
 💳 <b>국민은행  231402-04-133221</b><br>
@@ -599,7 +603,8 @@ div.stButton > button:hover, div.stButton > button:active { background-color: #3
         cat_items = [item for item in U_PRODUCT_LIST if item.startswith(prefix)]
         with st.expander(f"📂 {cat_name}", expanded=(prefix == "1-")):
             for item in cat_items:
-                if st.checkbox(format_product_name(item), key=f"order_chk_{item}"):
+                _show = item.replace("특가 5,500원", "🎁 무료 이벤트") if item.startswith("1-4.") else item
+                if st.checkbox(format_product_name(_show), key=f"order_chk_{item}"):
                     selected_products.append(item)
             # 12월에는 1-2 풀이가 새해 운세로 나간다는 안내
             if prefix == "1-" and datetime.now(pytz.timezone('Asia/Seoul')).month == 12:
@@ -882,9 +887,10 @@ div.stButton > button:hover, div.stButton > button:active { background-color: #3
                     f"복비 {final_price:,}원을 아래 계좌로 입금해 주시면 확인 후 바로 풀이를 시작합니다.\n\n"
                     f"💳 국민은행 231402-04-133221 (예금주 이*호)\n\n"
                     f"입금자명이 신청자 이름과 다르면 카톡 채팅으로 알려 주세요.")
-        _pay_ok, _pay_res = send_solapi_custom_message(phone_full, name.strip(), _pay_msg)
-        if not _pay_ok:
-            st.toast(f"⚠️ 입금 안내 문자 발송 실패: {_pay_res}")
+        if final_price > 0:
+            _pay_ok, _pay_res = send_solapi_custom_message(phone_full, name.strip(), _pay_msg)
+            if not _pay_ok:
+                st.toast(f"⚠️ 입금 안내 문자 발송 실패: {_pay_res}")
 
         st.session_state["submitted_order"] = {
             "order_id": order_id,
