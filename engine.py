@@ -2684,7 +2684,7 @@ def _yongshin_analysis_core(counts, mb, ds, db=None, mg=None):
     winter, summer = {'亥', '子', '丑'}, {'巳', '午', '未'}
     johu_yongshin = '화' if mb in winter else ('수' if mb in summer else None)
 
-    secondary_yongshin = None  # 겸용 용신(상생 관계일 때만 채움)
+    johu_bojo = None  # 조후 보충 기운: 용신이 아니라 '희신' 자리에 넣는 계절 한난 기운 (2026-12-04: 겸용 용신 폐지)
 
     # 조후 우선: 겨울(亥·子·丑)이면 火, 여름(巳·午·未)이면 水가 조후 필요 오행입니다.
     # 단, 壬癸(수) 일간이 겨울에, 丙丁(화) 일간이 여름에 태어나고 그 오행이 1개 이하일 때만 조후용신을 먼저 세웁니다.
@@ -2693,16 +2693,18 @@ def _yongshin_analysis_core(counts, mb, ds, db=None, mg=None):
     ) and counts.get(johu_yongshin, 0) <= 1
 
     if johu_first:
-        final_yongshin = johu_yongshin
+        final_yongshin = eok_bu_yongshin
         if eok_bu_yongshin != johu_yongshin:
-            secondary_yongshin = eok_bu_yongshin
+            johu_bojo = johu_yongshin
         johu_cnt = counts.get(johu_yongshin, 0) - (1 if dm == johu_yongshin else 0)
         season_txt = '겨울' if johu_yongshin == '화' else '여름'
         role_txt = '얼어붙은 기운을 녹이는' if johu_yongshin == '화' else '타오르는 열기를 식히는'
-        confidence_note = f"{season_txt}({mb}월)에 태어났고 조후 필요 오행({johu_yongshin})이 일간 자신을 빼면 {johu_cnt}개뿐이라 {role_txt} 조후용신({johu_yongshin})을 먼저 세움"
-        if secondary_yongshin:
-            confidence_note += f", 억부상 {strength}이므로 보조(겸용) 용신({secondary_yongshin})을 함께 표기"
-        confidence_note += " (조후용신이 지나치게 늘어나면 오히려 균형을 해치므로 적당한 정도가 좋음)"
+        confidence_note = f"{season_txt}({mb}월)에 태어났고 조후 필요 오행({johu_yongshin})이 일간 자신을 빼면 {johu_cnt}개뿐이라 {role_txt} {johu_yongshin} 기운이 꼭 필요함"
+        if johu_bojo:
+            confidence_note += f". 용신은 억부상 {strength}이므로 {final_yongshin}{'을' if final_yongshin in ('목', '금') else '를'} 하나만 정하고, 조후에 필요한 {johu_bojo}는 희신(조후 보충)으로 함께 표기"
+        else:
+            confidence_note += f". 억부상 {strength}으로 보아도 같은 {final_yongshin}이 용신이라 조후와 억부가 일치함"
+        confidence_note += " (조후 기운이 지나치게 늘어나면 오히려 균형을 해치므로 적당한 정도가 좋음)"
 
     elif johu_yongshin and johu_yongshin == eok_bu_yongshin:
         final_yongshin = eok_bu_yongshin
@@ -2713,10 +2715,10 @@ def _yongshin_analysis_core(counts, mb, ds, db=None, mg=None):
 
         if is_friendly:
             final_yongshin = eok_bu_yongshin
-            secondary_yongshin = johu_yongshin
+            johu_bojo = johu_yongshin
             confidence_note = (
                 f"억부상 {eok_bu_yongshin}, 조후상 {johu_yongshin}이 모두 필요하고 두 기운이 상생 관계이므로, "
-                f"{eok_bu_yongshin}과 {johu_yongshin}을 함께 쓰는 겸용 용신으로 확정"
+                f"용신은 억부의 {eok_bu_yongshin} 하나로 정하고 {johu_yongshin}은 희신(조후 보충)으로 함께 표기"
             )
         else:
             final_yongshin = eok_bu_yongshin
@@ -2741,21 +2743,16 @@ def _yongshin_analysis_core(counts, mb, ds, db=None, mg=None):
     gishin = _oh_controlled_by(final_yongshin)
     gushin = _oh_prev(gishin)
 
-    if johu_first:
-        # 조후 우선일 때: 조후용신을 기신으로 삼지 않습니다.
-        # 희신 = 조후용신을 생하는 오행 / 기신 = 신약이면 조후용신을 해치거나 빼가는 오행, 신강이면 일간을 더 키우는 오행
-        used = {final_yongshin}
-        if secondary_yongshin:
-            used.add(secondary_yongshin)
-        huishin = _oh_prev(final_yongshin)
-        if huishin in used:
-            huishin = None
-        else:
-            used.add(huishin)
+    if johu_bojo:
+        # 조후 보충 기운이 있을 때: 그 기운(계절의 한난을 맞추는 기운)이 희신 자리, 기신으로는 삼지 않습니다.
+        # 기신 = 용신을 극하는 오행(조후 기운과 겹치면 건너뜀) → 신약이면 일간을 극하거나 빼가는 오행, 신강이면 일간을 더 키우는 오행
+        used = {final_yongshin, johu_bojo}
+        huishin = johu_bojo
+        g_cands = [_oh_controlled_by(final_yongshin)]
         if is_strong:
-            g_cands = [_oh_prev(dm), dm]
+            g_cands += [_oh_prev(dm), dm]
         else:
-            g_cands = [e for e in (_oh_controlled_by(final_yongshin), _oh_next(final_yongshin)) if e != dm]
+            g_cands += [e for e in (_oh_controlled_by(dm), _oh_next(dm)) if e != dm]
         g_cands += list(_OHAENG_CYCLE)
         gishin = next(e for e in g_cands if e not in used)
         used.add(gishin)
@@ -2764,9 +2761,8 @@ def _yongshin_analysis_core(counts, mb, ds, db=None, mg=None):
 
     label = (
         f"[용신={final_yongshin}"
-        + (f" ({'조후 우선, ' if johu_first else ''}겸용:{secondary_yongshin})" if secondary_yongshin
-           else (" (조후 우선)" if johu_first else ""))
-        + (f" / 희신(용신을 돕는 이로운 기운)={huishin}" if huishin else "")
+        + (f" / 희신(용신을 돕는 이로운 기운·조후 보충)={huishin}" if (huishin and johu_bojo)
+           else (f" / 희신(용신을 돕는 이로운 기운)={huishin}" if huishin else ""))
         + f" / 기신(용신을 해치는 해로운 기운, 반드시 피해야 함)={gishin}"
         + (f" / 구신={gushin}" if gushin else "")
         + (f" / 한신={hanshin}" if hanshin else "")
@@ -3057,6 +3053,47 @@ def _has_hidden_root(ds, jjis):
                 return True
     return False
 
+# 지지 속 숨은 기운(지장간) 힘 비율: 자평명리학 월률분야 사령 일수 (flow_chart.SAYOUNG와 같은 값)
+_JJG_DAYS = {
+    '子': [('壬', 10), ('癸', 20)], '丑': [('癸', 9), ('辛', 3), ('己', 18)],
+    '寅': [('戊', 7), ('丙', 7), ('甲', 16)], '卯': [('甲', 10), ('乙', 20)],
+    '辰': [('乙', 9), ('癸', 3), ('戊', 18)], '巳': [('戊', 7), ('庚', 7), ('丙', 16)],
+    '午': [('丙', 10), ('己', 10), ('丁', 10)], '未': [('丁', 9), ('乙', 3), ('己', 18)],
+    '申': [('戊', 7), ('壬', 7), ('庚', 16)], '酉': [('庚', 10), ('辛', 20)],
+    '戌': [('辛', 9), ('丁', 3), ('戊', 18)], '亥': [('戊', 7), ('甲', 7), ('壬', 16)],
+}
+
+def get_hidden_oheng_note(yong_text, counts, jjis):
+    """용신·희신 오행이 겉으로 드러난 여덟 글자에 하나도 없을 때, 지장간(지지 속 숨은 기운)에 있는지 알려 주는 참고 문장.
+    판정(용신 계산)은 바꾸지 않고 설명만 덧붙입니다. 해당 없으면 빈 문자열."""
+    try:
+        if not jjis or not counts:
+            return ""
+        el = get_yongshin_elements(yong_text)
+        out = []
+        for key in ("용신", "희신"):
+            o = el.get(key)
+            if not o or counts.get(o, 0) != 0:
+                continue
+            hid = []   # (지지, 숨은 천간, 그 지지 안에서의 비율%)
+            for j in jjis:
+                jh = _to_hanja_ji(j)
+                parts = _JJG_DAYS.get(jh)
+                if not parts:
+                    continue
+                tot = float(sum(d for _, d in parts))
+                for st, d in parts:
+                    if get_color(st) == o:
+                        hid.append((jh, st, round(100 * d / tot)))
+            if hid:
+                s = "·".join(f"{jh} 속 {st}({pc}%)" for jh, st, pc in hid)
+                out.append(f"{key}인 {o} 기운은 겉으로 드러난 여덟 글자에는 없지만 지장간(지지 속에 숨은 기운)에 약하게 숨어 있음: {s}")
+            else:
+                out.append(f"{key}인 {o} 기운은 겉으로 드러난 여덟 글자에도, 지장간(지지 속에 숨은 기운)에도 없어 매우 부족함")
+        return (" [참고(지장간 포함 확인): " + " / ".join(out) + "]") if out else ""
+    except Exception:
+        return ""
+
 def get_yongshin_analysis(counts, mb, ds, db=None, gans=None, jjis=None):
     """억부·조후 용신 판정(_yongshin_analysis_core) 뒤에 종격 가능성·진용/가용 참고 문장(해당할 때만)을 덧붙입니다.
     gans=[시간,일간,월간,년간], jjis=[시지,일지,월지,년지]를 주면 진용/가용도 점검하고, 주지 않으면 예전과 똑같이 동작합니다."""
@@ -3067,7 +3104,8 @@ def get_yongshin_analysis(counts, mb, ds, db=None, gans=None, jjis=None):
         note = ""   # 종아·종재·종살격은 일간에 뿌리가 없을 때만 성립: 지장간에 비겁·인성이 있으면 종격으로 보지 않음
     if note:
         # 종격·일행격 가능성이 붙은 사주는 내격(억부) 기준의 보조 문장(실재 여부·합충·적합도)이 서로 어긋나므로 붙이지 않음
-        return _special_apply(base, note, ds, mb)
+        _sp = _special_apply(base, note, ds, mb)
+        return _sp + get_hidden_oheng_note(_sp, counts, jjis)
     real = get_yongshin_realness_note(base, gans, jjis)
     if real:
         base = base + real
@@ -3075,7 +3113,8 @@ def get_yongshin_analysis(counts, mb, ds, db=None, gans=None, jjis=None):
     if hc:
         base = base + hc
     fit = get_yongshin_fit_note(base, counts, mb, ds, db, mg)
-    return base + fit if fit else base
+    _res = base + fit if fit else base
+    return _res + get_hidden_oheng_note(_res, counts, jjis)
 
 def get_goshin_gwasook_ji(day_ji, gender):
     """일지 기준 방합 그룹으로 고신살(남명)/과숙살(여명) 지지를 산출.
@@ -4812,10 +4851,13 @@ def get_yongshin_elements(yongshin_text):
                      ("기신", r"기신\([^)]*\)=([목화토금수])"),
                      ("구신", r"구신=([목화토금수])"),
                      ("한신", r"한신=([목화토금수])"),
-                     ("겸용", r"겸용:([목화토금수])")]:
+                     ("겸용", r"겸용:([목화토금수])"),
+                     ("조후희신", r"희신\([^)]*조후 보충[^)]*\)=([목화토금수])")]:
         m = re.search(pat, txt)
         if m:
             out[key] = m.group(1)
+    if out.get("조후희신") and not out.get("겸용"):
+        out["겸용"] = out["조후희신"]   # 작명 등 옛 부품이 '겸용' 자리로 읽어도 되도록 같은 값을 넣어 둠(용신이 아니라 조후 보충 희신)
     return out
 
 def get_unun_yongshin_status(yongshin_text, wolun_g, wolun_j, ilun_g, ilun_j):
