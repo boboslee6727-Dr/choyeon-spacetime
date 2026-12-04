@@ -2781,6 +2781,8 @@ if st.session_state.get('app_running', False):
             clean_report_html = re.sub(r'겹치는\s*복음의', '겹치는', clean_report_html)
             clean_report_html = re.sub(r'복음', '같은 글자 겹침', clean_report_html)
             clean_report_html = re.sub(r'(\d{4}년)\s*하반기(?:\s*무렵)?', r'\1 8월 이후', clean_report_html)
+            clean_report_html = re.sub(r'(?<![가-힣])상반기', '전반기', clean_report_html)
+            clean_report_html = re.sub(r'(?<![가-힣])하반기', '후반기', clean_report_html)
             clean_report_html = re.sub(r'(\d{4}년)\s*상반기(?:\s*무렵)?', r'\1 2월~8월 사이', clean_report_html)
             clean_report_html = re.sub(r'신약한', '약한', clean_report_html)
             clean_report_html = re.sub(r'신강한', '강한', clean_report_html)
