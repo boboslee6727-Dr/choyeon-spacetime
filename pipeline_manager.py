@@ -628,7 +628,7 @@ function shareKakao() {{
             # 12월에는 1-2 풀이가 새해 운세로 나간다는 안내
             if prefix == "1-" and datetime.now(pytz.timezone('Asia/Seoul')).month == 12:
                 _ny = datetime.now(pytz.timezone('Asia/Seoul')).year + 1
-                st.caption(f"📌 12월에 신청하시는 '올 해 운세'는 **{_ny}년 새해 운세**로 풀이해 드립니다.")
+                st.caption(f"📌 12월에 신청하시는 '올해 운세'는  \n**{_ny}년 새해 운세**로 풀이해 드립니다.")
 
     def sync_partner_gender_order():
         u_val = st.session_state.get('order_gender', '여성')
@@ -641,7 +641,7 @@ function shareKakao() {{
     is_couple_product = any(item.startswith("3-") for item in selected_products)
 
     st.info("👤 **2. 신청자 정보**")
-    name = st.text_input("이름 *(필수)", placeholder="이름을 입력하세요", key="order_name")
+    name = st.text_input("이름 :red[(필수)]", placeholder="이름을 입력하세요", key="order_name")
     def _format_phone_on_enter():
         raw = st.session_state.get("order_phone", "")
         digits = re.sub(r'\D', '', raw or '')
@@ -649,7 +649,7 @@ function shareKakao() {{
             st.session_state["order_phone"] = f"{digits[:3]}-{digits[3:7]}-{digits[7:]}"
 
     phone_input = st.text_input(
-        "휴대폰 번호 *(필수)", max_chars=13, placeholder="예) 010-1234-5678",
+        "휴대폰 번호 :red[(필수)]", max_chars=13, placeholder="예) 010-1234-5678",
         key="order_phone", on_change=_format_phone_on_enter
     )
     _digits = re.sub(r'\D', '', phone_input or '')
@@ -660,7 +660,7 @@ function shareKakao() {{
         else:
             st.caption("⚠️ 010으로 시작하는 숫자 11자리를 입력해 주세요. (예: 010-1234-5678)")
 
-    memo_info = st.text_input("이메일 (선택사항)", placeholder="예: cy1234@example.com", key="order_email")
+    memo_info = st.text_input("이메일 (선택)", placeholder="예: cy1234@example.com", key="order_email")
     st.caption("📧 감명서를 PDF 파일로도 받아보고 싶으신 분만 적어 주세요. 선택 사항이며, 감명서 발송 외에는 사용하지 않습니다.")
 
     c_g, c_m, c_c = st.columns(3)
@@ -670,9 +670,9 @@ function shareKakao() {{
     with c_c: u_cal = st.selectbox("양/음력", ["양력", "음력 평달", "음력 윤달"], key="order_u_cal")
 
     c_y, c_mo, c_d = st.columns(3)
-    with c_y: b_year = st.text_input("생년(YYYY) *", max_chars=4, placeholder=("1995" if gender == "남성" else "2000"), key="order_b_year")
-    with c_mo: b_month = st.text_input("월(MM) *", max_chars=2, placeholder="06", key="order_b_month")
-    with c_d: b_day = st.text_input("일(DD) *", max_chars=2, placeholder="15", key="order_b_day")
+    with c_y: b_year = st.text_input("생년:red[(필수)]", max_chars=4, placeholder=("1995" if gender == "남성" else "2000"), key="order_b_year")
+    with c_mo: b_month = st.text_input("월:red[(필수)]", max_chars=2, placeholder="06", key="order_b_month")
+    with c_d: b_day = st.text_input("일:red[(필수)]", max_chars=2, placeholder="15", key="order_b_day")
     b_time = st.selectbox("태어난 시간", TIME_OPTIONS, key="order_b_time")
 
     f_name, f_marital, f_cal, f_t = "", "", "", "시간 모름"
@@ -767,7 +767,7 @@ function shareKakao() {{
         <b style='color:#1A237E; font-size: 16px;'>💡 [ 사주박사 1:1 비밀상담소 ]</b>
         <p style='font-size: 14px; color: #424242; line-height: 1.7; margin-top: 8px; margin-bottom: 0;'>
         혼자 끙끙 앓지 말고, 답답한 고민들을<br> 솔직하게 털어놓아 보세요.<br>
-        명리학적 원인 분석과 함께 <br><b>'명쾌한 솔루션'</b>을 알려드릴께요!
+        명리학적 원인 분석과 함께 <br><b>'명쾌한 솔루션'</b>을 알려 드릴게요!
         </p>
     </div>
     """, unsafe_allow_html=True)
@@ -800,14 +800,14 @@ function shareKakao() {{
     if _matched_examples:
         _placeholder_text = "예) " + " / ".join(_matched_examples[:2])
     else:
-        _placeholder_text = "속상한 일이나 궁금한 점을 자유롭게 적어요~"
+        _placeholder_text = "속상한 일이나 궁금한 점을 자유롭게 적어 주세요."
 
     user_concern = st.text_area("✍️ 고민 상담 Q&A (선택사항)", height=100, max_chars=500, placeholder=_placeholder_text, key="order_user_concern")
 
     coupon_code = st.text_input("🎁 할인 쿠폰 번호 (카카오톡 발급)", placeholder="발급받으신 쿠폰 번호를 입력해 주세요", key="order_coupon_code")
 
     st.markdown("<div style='height:10px;'></div>", unsafe_allow_html=True)
-    agree = st.checkbox("개인정보 수집 및 사주풀이 서비스 제공에 동의합니다. *(필수)", key="order_agree")
+    agree = st.checkbox("개인정보 수집 및 사주풀이 서비스 제공에 동의합니다. :red[(필수)]", key="order_agree")
     agree_marketing = st.checkbox("이벤트, 할인 등 마케팅 정보 문자 수신에 동의합니다. (선택)", key="order_agree_marketing")
     submitted = st.button("🏮 사주풀이 신청하기 ", type="primary", use_container_width=True)
 
@@ -843,8 +843,13 @@ function shareKakao() {{
             st.error("🚨 휴대폰 번호를 010으로 시작하는 숫자 11자리로 입력해 주세요. (예: 01012345678)")
             return
 
-        if not name.strip() or not b_year.isdigit() or not selected_products or not agree:
-            st.error("🚨 필수 입력값을 확인해 주십시오.")
+        _missing = []
+        if not selected_products: _missing.append("상품 선택")
+        if not name.strip(): _missing.append("이름")
+        if not b_year.isdigit(): _missing.append("생년")
+        if not agree: _missing.append("개인정보 동의")
+        if _missing:
+            st.error("🚨 다음 항목을 확인해 주세요: " + ", ".join(_missing))
             return
 
         if not (b_month.isdigit() and 1 <= int(b_month) <= 12 and b_day.isdigit() and 1 <= int(b_day) <= 31):
