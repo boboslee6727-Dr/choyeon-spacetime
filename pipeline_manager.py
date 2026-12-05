@@ -460,7 +460,7 @@ def render_customer_order_form():
         st.session_state[f"order_chk_url_applied_{_product_from_url}"] = True
 
     EVENT_TITLE = "🎊 2027년 새해맞이 특가! 🎊"
-    EVENT_DESC_1 = "한 해를 따뜻하게 마무리하고 새해를 맞이하시라는 마음으로, <b style='letter-spacing:-0.3px;'>전 상품 50% 특별 할인</b>을 진행합니다."
+    EVENT_DESC_1 = "한 해를 따뜻하게 마무리하고<br>새해를 맞이하시라는 마음으로,<br><b style='letter-spacing:-0.3px;'>전 상품 50% 특별 할인</b>을 진행합니다."
     EVENT_DESC_2 = "(※ 2개 이상 선택 시 최대 20% 패키지 할인!)"
 
     st.markdown("""
@@ -587,7 +587,7 @@ function shareKakao() {{
         <span style='color:#424242; font-size:14px; line-height: 1.5; letter-spacing:-0.4px;'>
             {EVENT_DESC_1}
         </span><br>
-        <span style='color:#1A237E; font-size:13px; font-weight:bold;'>
+        <span style='color:#1A237E; font-size:12px; font-weight:bold; letter-spacing:-0.6px; white-space:nowrap;'>
             {EVENT_DESC_2}
         </span>
     </div>
