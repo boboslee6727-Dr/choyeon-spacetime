@@ -181,7 +181,7 @@ def build_free_report(name, gender, marital, b_year, b_month, b_day, is_lunar, i
     golden = html_views.get_golden_text(who, w_val, i_val, struct[0], struct[1], struct[2], mb=mb, gyuk_name=gyuk)
 
     # 휴대폰에서는 표가 넓어서 옆으로 밀어 볼 수 있게 감쌉니다
-    inner = f"{info_h}{table_html}{master}<div style='height:10px;'></div>{golden}"
+    inner = f"{info_h}{table_html}"
     page = "<div class='free-wrap'>" + html_views.get_final_report_box(inner) + "</div>"
     # 줄 앞 빈칸·빈 줄이 있으면 화면이 HTML을 '코드'로 오해해 그대로 보여 주므로, 한 줄로 붙입니다
     page = "".join(line.strip() for line in page.splitlines())
@@ -201,7 +201,7 @@ def _oh(c):
         return "-"
 
 
-CHIPS = ["사주팔자", "음양·오행", "격국", "일간과 십성"]
+CHIPS = ["태어난 시기와 성향", "사주팔자", "음양·오행", "격국", "일간과 십성"]
 
 _OH_MEAN = {"목": "성장·시작·인정을 받고 싶은 마음", "화": "열정·표현·밝고 따뜻한 에너지",
             "토": "안정·중심·포용하는 힘", "금": "결단·원칙·깔끔하게 정리하는 힘",
@@ -325,6 +325,7 @@ _PILLAR_ROLE = {"년주": "어린 시절·집안·조상의 자리", "월주": "
                 "일주": "나 자신과 배우자의 자리", "시주": "말년·자녀의 자리"}
 
 _TEASER = {
+    "태어난 시기와 성향": "💡 이 타고난 기운이 대운·세운과 만나 언제 힘을 얻고 언제 조심해야 하는지는 감명서에서 풀어 드려요.",
     "사주팔자": "💡 이 네 기둥이 시기별 흐름(대운·세운)과 만나 내 인생에 어떻게 나타나는지는 감명서에서 풀어 드려요.",
     "음양·오행": "💡 부족한 기운을 채우는 방법과 나에게 꼭 필요한 기운(용신)은 감명서에서 자세히 알려 드려요.",
     "격국": "💡 이 그릇이 내 재물·직업·연애에서 어떻게 쓰이는지는 감명서에서 풀어 드려요.",
@@ -368,6 +369,40 @@ def chip_saju(r):
     return "\n\n---\n\n".join(out)
 
 
+_SEASON = {"寅": ("봄", "1월"), "卯": ("봄", "2월"), "辰": ("봄", "3월"), "巳": ("여름", "4월"), "午": ("여름", "5월"),
+           "未": ("여름", "6월"), "申": ("가을", "7월"), "酉": ("가을", "8월"), "戌": ("가을", "9월"),
+           "亥": ("겨울", "10월"), "子": ("겨울", "11월"), "丑": ("겨울", "12월")}
+_SEASON_MEAN = {"봄": "싹이 트고 자라는 계절이라 시작·성장·배움의 기운이 따라붙어요.",
+                "여름": "뜨겁게 피어나는 계절이라 열정·표현·활동의 기운이 따라붙어요.",
+                "가을": "열매를 거두는 계절이라 결실·결단·정리의 기운이 따라붙어요.",
+                "겨울": "씨앗을 품고 쉬는 계절이라 사색·인내·저장의 기운이 따라붙어요."}
+_OH_SANG = {"목": "화", "화": "토", "토": "금", "금": "수", "수": "목"}   # 목→화→토→금→수→목
+
+
+def chip_season(r):
+    gans, jjis = r["gans"], r["jjis"]
+    ds, mb = gans[1], jjis[2]
+    season, mon = _SEASON.get(mb, ("", ""))
+    if not season:
+        return "태어난 시기를 알기 어려워요."
+    out = [f"**{season}에 태어났어요.** (절기로 따진 {mon}, 월지 {mb}({JI_KR.get(mb, mb)}))",
+           _SEASON_MEAN[season]]
+    me, mo = _oh(ds), _oh(mb)
+    if me != "-" and mo != "-":
+        if me == mo:
+            out.append("태어난 달의 기운이 **나와 같은 기운**이라, 타고난 힘이 든든한 편이에요.")
+        elif _OH_SANG.get(mo) == me:
+            out.append("태어난 달의 기운이 **나를 길러 주는 기운**이라, 도움을 받으며 자라는 편이에요.")
+        else:
+            out.append("태어난 달의 기운이 나와 달라서, **스스로 노력해 자리를 만드는** 힘이 길러지는 편이에요.")
+    i_val, st_ = r.get("i_val", ""), r.get("struct", [])
+    if i_val and "데이터 없음" not in i_val:
+        out.append(f"타고난 성향은 '{i_val}'과 같은 내면을 지녔어요.")
+    if len(st_) >= 3 and "미상" not in st_[1]:
+        out.append(f"한마디로 **{st_[1]}**, '{st_[2]}' 기질이에요.")
+    return "\n\n".join(out)
+
+
 def chip_gyuk(r):
     gyuk = r.get("gyuk", "")
     if not gyuk or gyuk == "알수없음격":
@@ -381,7 +416,9 @@ def chip_gyuk(r):
 
 def chip_text(name, r):
     gans, jjis = r["gans"], r["jjis"]
-    if name == "사주팔자":
+    if name == "태어난 시기와 성향":
+        body = chip_season(r)
+    elif name == "사주팔자":
         body = chip_saju(r)
     elif name == "음양·오행":
         body = chip_eumyang(gans, jjis) + "\n\n---\n\n" + chip_ohaeng(gans, jjis)
@@ -399,6 +436,10 @@ def render_free_taste():
     st.markdown(html_views.get_global_css(), unsafe_allow_html=True)
     st.markdown("""<style>
 .block-container{max-width:720px !important; margin:auto;}
+.st-key-free_row_gender [data-testid="stHorizontalBlock"], .st-key-free_row_date [data-testid="stHorizontalBlock"]{
+  flex-direction:row !important; flex-wrap:nowrap !important; gap:8px !important;}
+.st-key-free_row_gender [data-testid="stColumn"], .st-key-free_row_date [data-testid="stColumn"]{
+  flex:1 1 0 !important; min-width:0 !important; width:auto !important;}
 @media (max-width: 640px){
   .free-wrap .report-page{padding:0 !important; margin:0 !important; width:100% !important;}
   .free-wrap .vip-inset-frame{padding:6px 3px !important; border-width:1px !important; border-radius:10px !important;}
@@ -442,16 +483,17 @@ def render_free_taste():
         _me(f"{ans.get('gender', '')}이야")
     if step >= 3:
         _bot("언제 태어났어?")
-        _me(f"{ans.get('cal_label', '')} {ans.get('date_label', '')}")
+        _me(f"{ans.get('marital', '')}, {ans.get('cal_label', '')} {ans.get('date_label', '')}")
 
     if step == 1:
         _bot("여성이야? 남성이야?")
-        c1, c2 = st.columns(2)
         pick = None
-        if c1.button("👩 여성", use_container_width=True, key="free_g_f"):
-            pick = "여성"
-        if c2.button("👨 남성", use_container_width=True, key="free_g_m"):
-            pick = "남성"
+        with st.container(key="free_row_gender"):
+            c1, c2 = st.columns(2)
+            if c1.button("여성", use_container_width=True, key="free_g_f"):
+                pick = "여성"
+            if c2.button("남성", use_container_width=True, key="free_g_m"):
+                pick = "남성"
         if pick:
             ans["gender"] = pick
             st.session_state["free_step"] = 2
@@ -461,8 +503,10 @@ def render_free_taste():
         _bot("언제 태어났어?")
         gender = ans.get("gender", "여성")
         with st.form("free_birth_form", border=False):
+            u_marital = st.radio("결혼 여부", ["미혼", "기혼", "돌싱"], horizontal=True, key="free_marital")
             u_cal = st.radio("양력 / 음력", ["양력", "음력 평달", "음력 윤달"], horizontal=True, key="free_cal")
-            c_y, c_mo, c_d = st.columns(3)
+            with st.container(key="free_row_date"):
+                c_y, c_mo, c_d = st.columns(3)
             with c_y:
                 b_year = st.text_input("생년(YYYY)", max_chars=4, placeholder=("1995" if gender == "남성" else "2000"), key="free_y")
             with c_mo:
@@ -485,7 +529,7 @@ def render_free_taste():
                 if not good:
                     st.error("🚨 없는 날짜예요. 날짜(특히 음력 윤달 여부)를 다시 확인해 주세요.")
                 else:
-                    ans.update({"y": int(yy), "m": int(mm), "d": int(dd), "is_lunar": is_lunar, "is_leap": is_leap,
+                    ans.update({"marital": u_marital, "y": int(yy), "m": int(mm), "d": int(dd), "is_lunar": is_lunar, "is_leap": is_leap,
                                 "cal_label": u_cal, "date_label": f"{yy}년 {int(mm)}월 {int(dd)}일"})
                     st.session_state["free_step"] = 3
                     st.rerun()
@@ -499,7 +543,7 @@ def render_free_taste():
         if st.button("🔍 내 사주 보기", use_container_width=True, key="free_go"):
             out = None
             try:
-                out = build_free_report("", ans.get("gender", "여성"), "", ans["y"], ans["m"], ans["d"],
+                out = build_free_report("", ans.get("gender", "여성"), ans.get("marital", ""), ans["y"], ans["m"], ans["d"],
                                         ans["is_lunar"], ans["is_leap"], b_time)
             except Exception:
                 out = None
