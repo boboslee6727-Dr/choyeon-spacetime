@@ -448,9 +448,9 @@ def render_free_taste():
         _bot("여성이야? 남성이야?")
         c1, c2 = st.columns(2)
         pick = None
-        if c1.button("👩 여성이야", use_container_width=True, key="free_g_f"):
+        if c1.button("👩 여성", use_container_width=True, key="free_g_f"):
             pick = "여성"
-        if c2.button("👨 남성이야", use_container_width=True, key="free_g_m"):
+        if c2.button("👨 남성", use_container_width=True, key="free_g_m"):
             pick = "남성"
         if pick:
             ans["gender"] = pick
