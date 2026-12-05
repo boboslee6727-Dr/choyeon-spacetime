@@ -521,6 +521,7 @@ def render_free_taste():
     # 화면 꾸밈(전체 CSS) + 폭 좁게(휴대폰 보기 좋게)
     st.markdown(html_views.get_global_css(), unsafe_allow_html=True)
     st.markdown("""<style>
+@import url('https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap');
 .block-container{max-width:720px !important; margin:auto;}
 .st-key-free_row_gender [data-testid="stHorizontalBlock"], .st-key-free_row_date [data-testid="stHorizontalBlock"], .st-key-free_row_marital [data-testid="stHorizontalBlock"]{
   flex-direction:row !important; flex-wrap:nowrap !important; gap:8px !important;}
@@ -543,6 +544,8 @@ def render_free_taste():
   .free-wrap span[style*="nowrap"]{white-space:normal !important;}
   .free-wrap p{font-size:14px !important; line-height:1.7 !important;}
 }
+[class*="st-key-free_ans_"] [data-testid="stChatMessageContent"] p{font-family:'Gowun Batang','Noto Serif KR','Nanum Myeongjo',serif !important; text-indent:1em; text-align:left; word-break:keep-all; line-height:1.95; font-size:16px; margin:0 0 14px 0;}
+[class*="st-key-free_ans_"] [data-testid="stChatMessageContent"] strong{font-weight:700;}
 </style>""", unsafe_allow_html=True)
 
     st.markdown("### 🔍 내 사주팔자 무료보기")
@@ -726,7 +729,7 @@ def render_free_taste():
                     f"<div style='filter:blur(5px); -webkit-user-select:none; user-select:none; color:#444; line-height:1.7;'>{fake}</div>"
                     "<div style='position:absolute; top:0; left:0; right:0; bottom:0; display:flex; align-items:center; "
                     "justify-content:center; text-align:center; padding:0 12px; font-weight:700; font-size:14px; color:#1A237E;'>"
-                    f"🔒 {lock}</div></div>")
+                    f"{lock}</div></div>")
 
         done = st.session_state.setdefault("free_done", [])
         left = FREE_MAX - len(done)
@@ -742,25 +745,29 @@ def render_free_taste():
             with st.container(key=f"free_ans_{_n}"):
                 with st.chat_message("user"):
                     st.markdown(f"**{nm}**")
-                with st.chat_message("assistant", avatar="🔮"):
+                with st.chat_message("assistant", avatar=":material/auto_awesome:"):
                     if _n == new_idx and hasattr(st, "write_stream"):
                         st.write_stream(_typer(body))
                     else:
                         st.markdown(body)
                     if _s["q"]:
                         st.markdown(_tone(_s["q"], formal))
-                    st.markdown(_locked_html(_tone(_s["fake"], formal), _s["lock"]), unsafe_allow_html=True)
-                    if _base:
-                        st.markdown(f"👉 [{_s['label']} 신청하기]({_order_link(_s['code'])})")
+                    if _s.get("basic"):
+                        if _base:
+                            st.markdown(f"[{_s['label']} 알아보기]({_order_link(_s['code'])})")
+                    else:
+                        st.markdown(_locked_html(_tone(_s["fake"], formal), _s["lock"]), unsafe_allow_html=True)
+                        if _base:
+                            st.markdown(f"[{_s['label']} 신청하기]({_order_link(_s['code'])})")
 
         lock_pick = st.session_state.get("free_lock")
         if left <= 0 and lock_pick:
             _ls = _fs.story(lock_pick, r)
             with st.container(key="free_lockbox", border=True):
-                st.markdown(f"🔒 **무료 풀이 {FREE_MAX}개를 모두 보셨어요.**  \n"
+                st.markdown(f"**무료 풀이 {FREE_MAX}개를 모두 보셨어요.**  \n"
                             f"'{lock_pick}' 풀이는 감명서에서 자세히 풀어 드려요.")
                 if _ls and _base:
-                    st.markdown(f"👉 [{_ls['label']} 신청하기]({_order_link(_ls['code'])})")
+                    st.markdown(f"[{_ls['label']} 신청하기]({_order_link(_ls['code'])})")
 
         rnd = st.session_state.setdefault("free_round", 0)
         pick = None
