@@ -174,6 +174,7 @@ def build_free_report(name, gender, marital, b_year, b_month, b_day, is_lunar, i
     who = name if name else "고객"
     icon = "♂️" if gender == "남성" else "♀️"
     info_h = html_views.get_info_header(icon, who, gender, marital, age, sol_str, lun_str, time_disp)
+    info_h = info_h.replace(", ,", ",")   # 결혼 여부를 묻지 않으므로 빈 자리 정리
     table_html = html_views.generate_saju_table_data(gans, jjis, ds, gender, engine)
     master = html_views.get_master_bar(calc_d, counts['목'], counts['화'], counts['토'], counts['금'], counts['수'],
                                        guiin_str, n_gong, i_gong, samjae_color, cur_samjae, yongshin_text=yong_str)
@@ -346,46 +347,107 @@ def render_free_taste():
     st.markdown("### 🔍 내 사주팔자 무료보기")
     st.caption("생년월일시만 넣으면,  \n내 사주의 **네 기둥**을 바로 보여드려요.(무료)")
 
-    gender = st.radio("성별", ["여성", "남성"], horizontal=True, key="free_gender")
+    # ---------------- 대화형 입력 (3문항) ----------------
+    step = st.session_state.get("free_step", 1)
+    ans = st.session_state.setdefault("free_ans", {})
 
-    with st.form("free_taste_form"):
-        name = st.text_input("이름 또는 별명 (선택)", max_chars=10, placeholder="비워 두셔도 돼요", key="free_name")
-        c_m, c_c = st.columns(2)
-        with c_m:
-            marital = st.selectbox("결혼유무", ["미혼", "기혼", "돌싱"], key="free_marital")
-        with c_c:
-            u_cal = st.selectbox("양/음력", ["양력", "음력 평달", "음력 윤달"], key="free_cal")
-        c_y, c_mo, c_d = st.columns(3)
-        with c_y:
-            b_year = st.text_input("생년(YYYY)", max_chars=4, placeholder=("1995" if gender == "남성" else "2000"), key="free_y")
-        with c_mo:
-            b_month = st.text_input("월(MM)", max_chars=2, placeholder="06", key="free_mo")
-        with c_d:
-            b_day = st.text_input("일(DD)", max_chars=2, placeholder="15", key="free_d")
+    if step <= 3:
+        st.progress(step / 3, text=f"{step} / 3")
+
+    def _bot(text):
+        with st.chat_message("assistant", avatar="🔮"):
+            st.markdown(text)
+
+    def _me(text):
+        with st.chat_message("user"):
+            st.markdown(text)
+
+    def _restart():
+        for k in ("free_step", "free_ans", "free_result"):
+            st.session_state.pop(k, None)
+        st.rerun()
+
+    if step >= 2:
+        _bot("성별이 어떻게 돼? 여성이야? 남성이야?")
+        _me(f"{ans.get('gender', '')}이야")
+    if step >= 3:
+        _bot("당신의 여정이 시작된 날, 생년월일을 알려줘.")
+        _me(f"{ans.get('cal_label', '')} {ans.get('date_label', '')}")
+
+    if step == 1:
+        _bot("성별이 어떻게 돼? 여성이야? 남성이야?")
+        c1, c2 = st.columns(2)
+        pick = None
+        if c1.button("👩 여성이야", use_container_width=True, key="free_g_f"):
+            pick = "여성"
+        if c2.button("👨 남성이야", use_container_width=True, key="free_g_m"):
+            pick = "남성"
+        if pick:
+            ans["gender"] = pick
+            st.session_state["free_step"] = 2
+            st.rerun()
+
+    elif step == 2:
+        _bot("당신의 여정이 시작된 날, 생년월일을 알려줘.")
+        gender = ans.get("gender", "여성")
+        with st.form("free_birth_form", border=False):
+            u_cal = st.radio("양력 / 음력", ["양력", "음력 평달", "음력 윤달"], horizontal=True, key="free_cal")
+            c_y, c_mo, c_d = st.columns(3)
+            with c_y:
+                b_year = st.text_input("생년(YYYY)", max_chars=4, placeholder=("1995" if gender == "남성" else "2000"), key="free_y")
+            with c_mo:
+                b_month = st.text_input("월(MM)", max_chars=2, placeholder="06", key="free_mo")
+            with c_d:
+                b_day = st.text_input("일(DD)", max_chars=2, placeholder="15", key="free_d")
+            go2 = st.form_submit_button("다음 ▶", use_container_width=True)
+        if go2:
+            yy, mm, dd = b_year.strip(), b_month.strip(), b_day.strip()
+            ok = (yy.isdigit() and len(yy) == 4 and 1900 <= int(yy) <= 2100
+                  and mm.isdigit() and 1 <= int(mm) <= 12 and dd.isdigit() and 1 <= int(dd) <= 31)
+            if not ok:
+                st.error("🚨 생년월일을 숫자로 입력해 주세요. (예: 2000 / 06 / 15)")
+            else:
+                is_lunar, is_leap = ("음력" in u_cal), ("윤달" in u_cal)
+                try:
+                    good = calc_pillars(int(yy), int(mm), int(dd), is_lunar, is_leap, "시간 모름") is not None
+                except Exception:
+                    good = False
+                if not good:
+                    st.error("🚨 없는 날짜예요. 날짜(특히 음력 윤달 여부)를 다시 확인해 주세요.")
+                else:
+                    ans.update({"y": int(yy), "m": int(mm), "d": int(dd), "is_lunar": is_lunar, "is_leap": is_leap,
+                                "cal_label": u_cal, "date_label": f"{yy}년 {int(mm)}월 {int(dd)}일"})
+                    st.session_state["free_step"] = 3
+                    st.rerun()
+        if st.button("◀ 처음부터", key="free_back2"):
+            _restart()
+
+    elif step == 3:
+        _bot("태어난 시간을 알려줘. 모르면 '시간 모름'을 골라도 돼.")
         b_time = st.selectbox("태어난 시간", TIME_OPTIONS, key="free_time")
-        go = st.form_submit_button("🔍 내 사주 보기", use_container_width=True)
-
-    if go:
-        yy, mm, dd = b_year.strip(), b_month.strip(), b_day.strip()
-        ok = (yy.isdigit() and len(yy) == 4 and 1900 <= int(yy) <= 2100
-              and mm.isdigit() and 1 <= int(mm) <= 12 and dd.isdigit() and 1 <= int(dd) <= 31)
-        if not ok:
-            st.session_state.pop("free_result", None)
-            st.error("🚨 생년월일을 숫자로 입력해 주세요. (예: 2000 / 06 / 15)")
-        else:
-            is_lunar, is_leap = ("음력" in u_cal), ("윤달" in u_cal)
+        if st.button("🔍 내 사주 보기", use_container_width=True, key="free_go"):
             out = None
             try:
-                out = build_free_report(name.strip(), gender, marital, int(yy), int(mm), int(dd),
-                                        is_lunar, is_leap, b_time)
+                out = build_free_report("", ans.get("gender", "여성"), "", ans["y"], ans["m"], ans["d"],
+                                        ans["is_lunar"], ans["is_leap"], b_time)
             except Exception:
                 out = None
             if out is None:
-                st.session_state.pop("free_result", None)
-                st.error("🚨 없는 날짜예요. 날짜(특히 음력 윤달 여부)를 다시 확인해 주세요.")
+                st.error("🚨 계산 중 문제가 생겼어요. 처음부터 다시 해 주세요.")
             else:
                 out["no_time"] = "모름" in b_time
+                out["time_label"] = b_time
                 st.session_state["free_result"] = out
+                st.session_state["free_step"] = 4
+                st.rerun()
+        if st.button("◀ 처음부터", key="free_back3"):
+            _restart()
+
+    elif step == 4:
+        _bot("태어난 시간을 알려줘. 모르면 '시간 모름'을 골라도 돼.")
+        _me(st.session_state.get("free_result", {}).get("time_label", ""))
+        if st.button("🔄 다른 사주 보기", key="free_again"):
+            _restart()
 
     r = st.session_state.get("free_result")
     if r:
