@@ -734,7 +734,7 @@ def render_free_taste():
 
         done = st.session_state.setdefault("free_done", [])
         left = FREE_MAX - len(done)
-        st.markdown("#### 🔎 궁금한 풀이를 눌러 보세요")
+        st.markdown("<div style='font-size:18px; font-weight:700; white-space:nowrap; margin:6px 0 4px 0;'>🔎 궁금한 풀이를 눌러 보세요</div>", unsafe_allow_html=True)
         st.caption(f"무료 풀이 **{max(left, 0)}개** 남았어요. (모두 {FREE_MAX}개까지 열어 드려요)")
 
         new_idx = st.session_state.pop("free_new", None)
