@@ -483,7 +483,7 @@ def render_free_taste():
         _me(f"{ans.get('gender', '')}이야")
     if step >= 3:
         _bot("언제 태어났어?")
-        _me(f"{ans.get('marital', '')}, {ans.get('cal_label', '')} {ans.get('date_label', '')}")
+        _me(f"{(ans.get('marital', '') + ', ') if ans.get('marital') not in ('', '선택 없음', None) else ''}{ans.get('cal_label', '')} {ans.get('date_label', '')}")
 
     if step == 1:
         _bot("여성이야? 남성이야?")
@@ -503,7 +503,7 @@ def render_free_taste():
         _bot("언제 태어났어?")
         gender = ans.get("gender", "여성")
         with st.form("free_birth_form", border=False):
-            u_marital = st.radio("결혼 여부", ["미혼", "기혼", "돌싱"], horizontal=True, key="free_marital")
+            u_marital = st.radio("결혼 여부", ["미혼", "기혼", "돌싱", "선택 없음"], horizontal=True, key="free_marital")
             u_cal = st.radio("양력 / 음력", ["양력", "음력 평달", "음력 윤달"], horizontal=True, key="free_cal")
             with st.container(key="free_row_date"):
                 c_y, c_mo, c_d = st.columns(3)
@@ -543,7 +543,7 @@ def render_free_taste():
         if st.button("🔍 내 사주 보기", use_container_width=True, key="free_go"):
             out = None
             try:
-                out = build_free_report("", ans.get("gender", "여성"), ans.get("marital", ""), ans["y"], ans["m"], ans["d"],
+                out = build_free_report("", ans.get("gender", "여성"), ("" if ans.get("marital") == "선택 없음" else ans.get("marital", "")), ans["y"], ans["m"], ans["d"],
                                         ans["is_lunar"], ans["is_leap"], b_time)
             except Exception:
                 out = None
