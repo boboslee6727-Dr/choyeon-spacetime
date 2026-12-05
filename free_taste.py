@@ -480,7 +480,7 @@ def render_free_taste():
 
     if step >= 2:
         _bot("여성이야? 남성이야?")
-        _me(f"{ans.get('gender', '')}이야")
+        _me(f"{ans.get('gender', '')}")
     if step >= 3:
         _bot("언제 태어났어?")
         _me(f"{(ans.get('marital', '') + ', ') if ans.get('marital') not in ('', '선택 없음', None) else ''}{ans.get('cal_label', '')} {ans.get('date_label', '')}")
