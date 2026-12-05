@@ -532,7 +532,7 @@ else:
         gender = st.selectbox("신생아 성별" if _is43 else "성별", _ug_opts, index=_ug_opts.index(st.session_state.get("u_g_saved", "여성")), key="u_g", on_change=sync_partner_gender)
         st.session_state["u_g_saved"] = gender
         st.session_state["f_g_saved"] = "남성" if gender == "여성" else "여성"
-        u_marital = st.selectbox("혼인여부", ["미혼", "기혼", "돌싱"], key="u_m_stat", on_change=stop_ai,
+        u_marital = st.selectbox("혼인여부", ["선택 없음", "미혼", "기혼", "돌싱"], key="u_m_stat", on_change=stop_ai,
                                  format_func=lambda x: {"기혼": "기혼 (사실혼·별거 포함)", "돌싱": "돌싱 (이혼·사별)"}.get(x, x))
         u_cal = st.selectbox("달력", ["양력", "음력(평달)", "음력(윤달)"], key="u_c", on_change=stop_ai)
 
@@ -668,7 +668,7 @@ else:
             f_name = st.text_input("상대방 이름", value=st.session_state.get("f_n", ""), placeholder="홍길동", key="f_n", on_change=stop_ai)
             _fg_opts = ["남성", "여성"]
             f_gender = st.selectbox("상대방 성별", _fg_opts, index=_fg_opts.index(st.session_state.get("f_g_saved", "남성")), key="f_g", on_change=sync_user_gender)
-            f_marital = st.selectbox("상대방 혼인여부", ["미혼", "기혼", "돌싱"], key="f_m_stat", on_change=stop_ai,
+            f_marital = st.selectbox("상대방 혼인여부", ["선택 없음", "미혼", "기혼", "돌싱"], key="f_m_stat", on_change=stop_ai,
                                      format_func=lambda x: {"기혼": "기혼 (사실혼·별거 포함)", "돌싱": "돌싱 (이혼·사별)"}.get(x, x))
             f_cal = st.selectbox("상대방 달력", ["양력", "음력(평달)", "음력(윤달)"], key="f_c", on_change=stop_ai)
             
