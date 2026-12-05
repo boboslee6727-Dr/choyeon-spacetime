@@ -389,16 +389,13 @@ def calculate_package_price(selected_products):
     total_original = 0
     total_chuseok = 0
     for item in selected_products:
-        if item.startswith("1-4."):  # 1-4 주간/일 운세는 무료 이벤트
-            total_original += 11000
-            continue
         prices = re.findall(r'([\d,]+)원', item)
         if len(prices) >= 2:
             total_original += int(prices[0].replace(',', ''))
             total_chuseok += int(prices[1].replace(',', ''))
 
     # 🎁 패키지(2개 이상) 추가 할인: 개수 기준과 금액 기준 중 더 유리한 쪽 적용
-    n = len([p for p in selected_products if not p.startswith("1-4.")])  # 무료 상품은 패키지 개수에서 제외
+    n = len(selected_products)
     if n >= 4:
         count_based_pct = 20
     elif n == 3:
@@ -624,8 +621,7 @@ function shareKakao() {{
         cat_items = [item for item in U_PRODUCT_LIST if item.startswith(prefix)]
         with st.expander(f"📂 {cat_name}", expanded=(prefix == "1-")):
             for item in cat_items:
-                _show = item.replace("특가 5,500원", "🎁 무료 이벤트") if item.startswith("1-4.") else item
-                if st.checkbox(format_product_name(_show), key=f"order_chk_{item}"):
+                if st.checkbox(format_product_name(item), key=f"order_chk_{item}"):
                     selected_products.append(item)
             # 12월에는 1-2 풀이가 새해 운세로 나간다는 안내
             if prefix == "1-" and datetime.now(pytz.timezone('Asia/Seoul')).month == 12:
