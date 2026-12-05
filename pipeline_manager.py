@@ -1301,6 +1301,10 @@ def run_pipeline_router():
         if st.session_state.get('app_running', False):
             return 
         st.stop()
+    elif mode == "free":
+        import free_taste
+        free_taste.render_free_taste()
+        st.stop()
     elif mode == "view": 
         if code: render_view_page(code)
         else: st.warning("⚠️ 올바른 링크로 접속해 주세요.")
