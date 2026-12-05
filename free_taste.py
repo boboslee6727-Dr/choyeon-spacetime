@@ -193,18 +193,18 @@ def render_free_taste():
     st.markdown("## 🔍 내 사주팔자 살펴보기")
     st.caption("생년월일시만 넣으면, 내 사주의 **네 기둥**을 바로 보여 드려요. (무료)")
 
+    gender = st.radio("성별", ["여성", "남성"], horizontal=True, key="free_gender")
+
     with st.form("free_taste_form"):
         name = st.text_input("이름 또는 별명 (선택)", max_chars=10, placeholder="비워 두셔도 돼요", key="free_name")
-        c_g, c_m, c_c = st.columns(3)
-        with c_g:
-            gender = st.selectbox("성별", ["여성", "남성"], key="free_gender")
+        c_m, c_c = st.columns(2)
         with c_m:
             marital = st.selectbox("결혼유무", ["미혼", "기혼", "돌싱"], key="free_marital")
         with c_c:
             u_cal = st.selectbox("양/음력", ["양력", "음력 평달", "음력 윤달"], key="free_cal")
         c_y, c_mo, c_d = st.columns(3)
         with c_y:
-            b_year = st.text_input("생년(YYYY)", max_chars=4, placeholder="1980", key="free_y")
+            b_year = st.text_input("생년(YYYY)", max_chars=4, placeholder=("1995" if gender == "남성" else "2000"), key="free_y")
         with c_mo:
             b_month = st.text_input("월(MM)", max_chars=2, placeholder="06", key="free_mo")
         with c_d:
@@ -218,7 +218,7 @@ def render_free_taste():
               and mm.isdigit() and 1 <= int(mm) <= 12 and dd.isdigit() and 1 <= int(dd) <= 31)
         if not ok:
             st.session_state.pop("free_result", None)
-            st.error("🚨 생년월일을 숫자로 입력해 주세요. (예: 1980 / 06 / 15)")
+            st.error("🚨 생년월일을 숫자로 입력해 주세요. (예: 2000 / 06 / 15)")
         else:
             is_lunar, is_leap = ("음력" in u_cal), ("윤달" in u_cal)
             out = None
