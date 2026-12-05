@@ -459,8 +459,7 @@ def render_customer_order_form():
             st.session_state[f"order_chk_{_matched_products[0]}"] = True
         st.session_state[f"order_chk_url_applied_{_product_from_url}"] = True
 
-    EVENT_PERIOD = "[ 11/1 ~ 12/31 ]"
-    EVENT_TITLE = "🎊 2027년 새해맞이 인연 특가! 🎊"
+    EVENT_TITLE = "🎊 2027년 새해맞이 특가! 🎊"
     EVENT_DESC_1 = "한 해를 따뜻하게 마무리하고 새해를 맞이하시라는 마음으로,<br>기간 한정 <b style='letter-spacing:-0.3px;'>전 상품 50% 특별 할인</b>을 진행합니다."
     EVENT_DESC_2 = "(※ 2개 이상 선택 시 추가 최대 20% 패키지 할인!)"
 
@@ -580,7 +579,7 @@ function shareKakao() {{
 
     st.markdown(f"""
     <div class='promo-banner'>
-        <b style='color:#E65100; font-size:17px; letter-spacing:-0.5px;'>{EVENT_PERIOD} <br> {EVENT_TITLE}</b><br>
+        <b style='color:#E65100; font-size:17px; letter-spacing:-0.5px;'>{EVENT_TITLE}</b><br>
         <div style='height: 6px;'></div>
         <span style='color:#424242; font-size:14px; line-height: 1.5; letter-spacing:-0.4px;'>
             {EVENT_DESC_1}
@@ -668,7 +667,7 @@ function shareKakao() {{
     with c_c: u_cal = st.selectbox("양/음력", ["양력", "음력 평달", "음력 윤달"], key="order_u_cal")
 
     c_y, c_mo, c_d = st.columns(3)
-    with c_y: b_year = st.text_input("생년(YYYY) *", max_chars=4, placeholder="2000", key="order_b_year")
+    with c_y: b_year = st.text_input("생년(YYYY) *", max_chars=4, placeholder=("1995" if gender == "남성" else "2000"), key="order_b_year")
     with c_mo: b_month = st.text_input("월(MM) *", max_chars=2, placeholder="06", key="order_b_month")
     with c_d: b_day = st.text_input("일(DD) *", max_chars=2, placeholder="15", key="order_b_day")
     b_time = st.selectbox("태어난 시간", TIME_OPTIONS, key="order_b_time")
@@ -707,7 +706,7 @@ function shareKakao() {{
                                              format_func=lambda x: {"미혼": "미혼", "기혼": "기혼 (사실혼·별거 포함)", "돌싱": "돌싱 (이혼·사별)"}.get(x, x))
         with f_c_c: f_cal = st.selectbox("상대방 양/음력", ["양력", "음력 평달", "음력 윤달"], key="order_f_cal")
         f_c_y, f_c_mo, f_c_d = st.columns(3)
-        with f_c_y: f_y = st.text_input("상대방 생년(YYYY) *", max_chars=4, placeholder="1990", key="order_f_y")
+        with f_c_y: f_y = st.text_input("상대방 생년(YYYY) *", max_chars=4, placeholder=("1995" if f_gender == "남성" else "2000"), key="order_f_y")
         with f_c_mo: f_m = st.text_input("상대방 월(MM) *", max_chars=2, placeholder="06", key="order_f_m")
         with f_c_d: f_d = st.text_input("상대방 일(DD) *", max_chars=2, placeholder="15", key="order_f_d")
         f_t = st.selectbox("상대방 태어난 시간", TIME_OPTIONS, key="order_f_t")
