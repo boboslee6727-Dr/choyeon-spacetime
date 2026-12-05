@@ -662,7 +662,7 @@ function shareKakao() {{
 
     c_g, c_m, c_c = st.columns(3)
     with c_g: gender = st.selectbox("성별", ["여성", "남성"], key="order_gender", on_change=sync_partner_gender_order)
-    with c_m: marital = st.selectbox("결혼유무", ["선택 없음", "미혼", "기혼", "돌싱"], key="order_marital",
+    with c_m: marital = st.selectbox("결혼유무", ["미혼", "기혼", "돌싱", "선택 없음"], key="order_marital",
                                      format_func=lambda x: {"미혼": "미혼", "기혼": "기혼 (사실혼·별거 포함)", "돌싱": "돌싱 (이혼·사별)"}.get(x, x))
     with c_c: u_cal = st.selectbox("양/음력", ["양력", "음력 평달", "음력 윤달"], key="order_u_cal")
 
@@ -702,7 +702,7 @@ function shareKakao() {{
         f_c_g, f_c_m, f_c_c = st.columns(3)
         with f_c_g:
             f_gender = st.selectbox("상대방 성별", ["남성", "여성"], key="order_f_gender", on_change=sync_user_gender_order)
-        with f_c_m: f_marital = st.selectbox("상대방 결혼유무", ["선택 없음", "미혼", "기혼", "돌싱"], key="order_f_marital",
+        with f_c_m: f_marital = st.selectbox("상대방 결혼유무", ["미혼", "기혼", "돌싱", "선택 없음"], key="order_f_marital",
                                              format_func=lambda x: {"미혼": "미혼", "기혼": "기혼 (사실혼·별거 포함)", "돌싱": "돌싱 (이혼·사별)"}.get(x, x))
         with f_c_c: f_cal = st.selectbox("상대방 양/음력", ["양력", "음력 평달", "음력 윤달"], key="order_f_cal")
         f_c_y, f_c_mo, f_c_d = st.columns(3)
