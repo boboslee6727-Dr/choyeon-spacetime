@@ -181,16 +181,167 @@ def build_free_report(name, gender, marital, b_year, b_month, b_day, is_lunar, i
 
     # 휴대폰에서는 표가 넓어서 옆으로 밀어 볼 수 있게 감쌉니다
     inner = f"{info_h}{table_html}{master}<div style='height:10px;'></div>{golden}"
-    page = ("<div style='overflow-x:auto; -webkit-overflow-scrolling:touch;'>"
-            "<div style='min-width:640px;'>" + html_views.get_final_report_box(inner) + "</div></div>")
+    page = "<div class='free-wrap'>" + html_views.get_final_report_box(inner) + "</div>"
     # 줄 앞 빈칸·빈 줄이 있으면 화면이 HTML을 '코드'로 오해해 그대로 보여 주므로, 한 줄로 붙입니다
     page = "".join(line.strip() for line in page.splitlines())
-    return page, target_year
+    return {"html": page, "year": target_year, "gans": gans, "jjis": jjis, "yong": yong_str}
+
+# ------------------------------------------------------------------------------
+# 🔎 검색어 버튼별 쉬운 풀이 (엔진이 계산한 값을 쉬운 문장으로 바꿉니다)
+# ------------------------------------------------------------------------------
+def _oh(c):
+    """글자 하나의 오행(목화토금수). 모르면 '-'"""
+    if c in ("-", "?", " ", ""):
+        return "-"
+    try:
+        return engine.get_color(c)
+    except Exception:
+        return "-"
+
+
+CHIPS = ["음양 비율", "오행·균형", "십성 분포", "일간의 힘"]
+
+_OH_MEAN = {"목": "성장·시작·인정을 받고 싶은 마음", "화": "열정·표현·밝고 따뜻한 에너지",
+            "토": "안정·중심·포용하는 힘", "금": "결단·원칙·깔끔하게 정리하는 힘",
+            "수": "지혜·유연함·깊이 생각하는 힘"}
+_OH_HANJA = {"목": "木", "화": "火", "토": "土", "금": "金", "수": "水"}
+
+_SS_GROUP = {"비견": "비겁", "겁재": "비겁", "식신": "식상", "상관": "식상", "편재": "재성", "정재": "재성",
+             "편관": "관성", "정관": "관성", "편인": "인성", "정인": "인성"}
+_SS_MEAN = {"비겁": ("나와 같은 기운", "자존심·독립심·경쟁심·동료"),
+            "식상": ("내가 밖으로 표현하는 기운", "재능·표현력·아이디어"),
+            "재성": ("내가 다루는 기운", "현실감각·재물·실속"),
+            "관성": ("나를 다스리는 기운", "책임감·규칙·직장·명예"),
+            "인성": ("나를 돕는 기운", "공부·보호·깊은 생각·어른의 도움")}
+
+
+def chip_eumyang(gans, jjis):
+    ya, n = engine.get_eumyang_counts(gans, jjis)
+    eu = n - ya
+    r = ya / n if n else 0.5
+    if r >= 0.75:
+        msg = "양의 기운이 아주 강해요. 활동적이고 적극적이며 추진력이 있어요. 다만 쉬어 가는 여유와 신중함을 챙기면 더 좋아요."
+    elif r > 0.625:
+        msg = "양의 기운이 조금 더 많아요. 활발하고 표현이 시원한 편이에요."
+    elif r >= 0.375:
+        msg = "음과 양이 고르게 섞여 있어요. 상황에 따라 적극적일 때와 차분할 때를 오가는 균형 잡힌 모습이에요."
+    elif r > 0.25:
+        msg = "음의 기운이 조금 더 많아요. 차분하고 생각이 깊은 편이에요."
+    else:
+        msg = "음의 기운이 아주 강해요. 신중하고 섬세하며 속이 깊어요. 마음속에만 담아 두지 말고 표현하는 연습이 도움이 돼요."
+    note = "" if n >= 8 else f"\n\n(태어난 시간을 모르셔서 {n}글자만 세었어요.)"
+    return f"**양 {ya}개 · 음 {eu}개** (총 {n}글자)\n\n{msg}{note}"
+
+
+def chip_ohaeng(gans, jjis):
+    counts = {"목": 0, "화": 0, "토": 0, "금": 0, "수": 0}
+    for c in list(gans) + list(jjis):
+        oh = _oh(c)
+        if oh in counts:
+            counts[oh] += 1
+    line = " · ".join(f"{k}({_OH_HANJA[k]}) {v}" for k, v in counts.items())
+    top = max(counts.values())
+    tops = [k for k, v in counts.items() if v == top and v > 0]
+    miss = [k for k, v in counts.items() if v == 0]
+    parts = [f"**{line}**"]
+    if top >= 3 or len(tops) == 1:
+        parts.append("가장 두드러지는 기운은 " + ", ".join(f"**{t}**({_OH_MEAN[t]})" for t in tops) + "이에요.")
+    else:
+        parts.append("가장 많은 기운은 " + ", ".join(f"**{t}**({_OH_MEAN[t]})" for t in tops) + "으로, 크기가 비슷해요.")
+    if miss:
+        parts.append("겉으로 드러나지 않는 기운은 " + ", ".join(f"**{m}**({_OH_MEAN[m]})" for m in miss) +
+                     "이에요. 이 쪽은 일부러 챙기면 균형에 도움이 돼요.")
+    else:
+        parts.append("다섯 기운이 모두 있어서 비교적 고르게 갖춰져 있어요.")
+    parts.append("(겉으로 드러난 글자 기준이에요. 지지 속에 숨은 기운은 세지 않았어요.)")
+    return "\n\n".join(parts)
+
+
+def chip_sipsung(gans, jjis):
+    ds = gans[1]
+    others = [gans[0], gans[2], gans[3]] + list(jjis)
+    grp = {"비겁": 0, "식상": 0, "재성": 0, "관성": 0, "인성": 0}
+    for c in others:
+        if c in ("-", "?", " ", ""):
+            continue
+        g = _SS_GROUP.get(engine.get_ss(ds, c))
+        if g:
+            grp[g] += 1
+    line = " · ".join(f"{k} {v}" for k, v in grp.items())
+    top = max(grp.values())
+    tops = [k for k, v in grp.items() if v == top and v > 0]
+    miss = [k for k, v in grp.items() if v == 0]
+    parts = [f"**{line}**"]
+    if tops and (top >= 2 or len(tops) == 1):
+        for t in tops[:2]:
+            nm, mean = _SS_MEAN[t]
+            parts.append(f"**{t}**({nm})이 많아요. {mean}의 힘이 크게 작용해요.")
+    else:
+        parts.append("한쪽으로 크게 쏠리지 않고 고르게 퍼져 있어요.")
+    if miss:
+        parts.append("눈에 띄지 않는 쪽은 " + ", ".join(f"**{m}**({_SS_MEAN[m][1]})" for m in miss) +
+                     "이에요. 이 부분은 의식해서 키우면 좋아요.")
+    parts.append("(겉으로 드러난 글자 기준이에요.)")
+    return "\n\n".join(parts)
+
+
+def chip_ilgan(gans, yong_str):
+    ds = gans[1]
+    head = f"일간은 **{GAN_KR.get(ds, ds)}({ds}) · {_oh(ds)}**이에요. 일간은 사주의 주인공, 바로 **나 자신**을 뜻해요."
+    m = re.search(r'최종 점수는 ([\d.]+) vs ([\d.]+)로 (신강|신약|[^\s(]+)', str(yong_str))
+    if not m:
+        return head + "\n\n힘의 세기는 지금 계산하기 어려워요."
+    a, b, kind = m.group(1), m.group(2), m.group(3)
+    base = f"나를 돕는 힘 **{a}** : 내 힘을 쓰는 힘 **{b}**"
+    if kind == "신약":
+        msg = ("내 힘을 쓰는 쪽이 더 커서 **신약**이에요. 에너지를 아껴 쓰고, "
+               "도움이 되는 사람과 공부, 충분한 휴식으로 힘을 채우면 좋아요.")
+    elif kind == "신강":
+        msg = ("나를 돕는 힘이 더 커서 **신강**이에요. 자기 주관이 뚜렷하고 버티는 힘이 있어요. "
+               "그 힘을 일·표현·책임 같은 밖의 활동에 쓰면 빛나요.")
+    else:
+        msg = f"힘이 **{kind}**의 모습이에요. 한쪽으로 크게 기울지 않았어요."
+    try:
+        if abs(float(a) - float(b)) <= 1:
+            msg += " 두 힘의 차이가 크지 않아 균형에 가까운 편이에요."
+    except ValueError:
+        pass
+    return f"{head}\n\n{base}\n\n{msg}"
+
+
+def chip_text(name, r):
+    gans, jjis = r["gans"], r["jjis"]
+    if name == "음양 비율":
+        return chip_eumyang(gans, jjis)
+    if name == "오행·균형":
+        return chip_ohaeng(gans, jjis)
+    if name == "십성 분포":
+        return chip_sipsung(gans, jjis)
+    if name == "일간의 힘":
+        return chip_ilgan(gans, r["yong"])
+    return ""
+
+
 
 def render_free_taste():
     # 화면 꾸밈(전체 CSS) + 폭 좁게(휴대폰 보기 좋게)
     st.markdown(html_views.get_global_css(), unsafe_allow_html=True)
-    st.markdown("<style>.block-container{max-width:720px !important; margin:auto;}</style>", unsafe_allow_html=True)
+    st.markdown("""<style>
+.block-container{max-width:720px !important; margin:auto;}
+@media (max-width: 640px){
+  .free-wrap .report-page{padding:0 !important; margin:0 !important; width:100% !important;}
+  .free-wrap .vip-inset-frame{padding:6px 3px !important; border-width:1px !important; border-radius:10px !important;}
+  .free-wrap .result-table td{font-size:10px !important; line-height:1.15 !important; padding:1px 0 !important; word-break:keep-all; overflow-wrap:anywhere;}
+  .free-wrap .result-table td[style*="font-size: 18px"]{font-size:20px !important;}
+  .free-wrap .header-cell-main{font-size:10px !important;}
+  .free-wrap .top-header-cell td{font-size:12px !important;}
+  .free-wrap div[style*="space-between"]{flex-wrap:wrap !important; white-space:normal !important; gap:3px 10px !important; font-size:11px !important;}
+  .free-wrap div[style*="space-between"] > div{white-space:normal !important;}
+  .free-wrap div[style*="border-radius: 8px"][style*="text-align: center"]{font-size:11px !important; white-space:normal !important;}
+  .free-wrap span[style*="nowrap"]{white-space:normal !important;}
+  .free-wrap p{font-size:14px !important; line-height:1.7 !important;}
+}
+</style>""", unsafe_allow_html=True)
 
     st.markdown("### 🔍 내 사주팔자 무료보기")
     st.caption("생년월일시만 넣으면,  \n내 사주의 **네 기둥**을 바로 보여드려요.(무료)")
@@ -233,17 +384,28 @@ def render_free_taste():
                 st.session_state.pop("free_result", None)
                 st.error("🚨 없는 날짜예요. 날짜(특히 음력 윤달 여부)를 다시 확인해 주세요.")
             else:
-                st.session_state["free_result"] = {"html": out[0], "year": out[1], "no_time": "모름" in b_time}
+                out["no_time"] = "모름" in b_time
+                st.session_state["free_result"] = out
 
     r = st.session_state.get("free_result")
     if r:
         st.markdown("### 🌿 내 사주팔자")
         st.markdown(r["html"], unsafe_allow_html=True)
-        st.caption(f"※ 삼재는 {r['year']}년 기준이에요. 휴대폰에서는 표를 옆으로 밀어서 보세요.")
+        st.caption(f"※ 삼재는 {r['year']}년 기준이에요.")
         if r["no_time"]:
             st.caption("※ 태어난 시간을 모르시면 시주(맨 왼쪽 기둥)는 비워서 보여 드려요.")
 
-        st.caption("🔜 음양·오행·십성 풀이 버튼은 곧 열려요.")
+        # 🔎 검색어 박스: 누르면 바로 쉬운 풀이가 나와요
+        st.markdown("#### 🔎 궁금한 풀이를 눌러 보세요")
+        if hasattr(st, "pills"):
+            pick = st.pills("검색어", CHIPS, key="free_chip", label_visibility="collapsed")
+        else:
+            pick = st.radio("검색어", CHIPS, index=None, horizontal=True, key="free_chip", label_visibility="collapsed")
+        if pick:
+            with st.container(border=True):
+                st.markdown(f"**{pick}**")
+                st.markdown(chip_text(pick, r))
+        st.caption("신살·격국·천간지지 관계 풀이도 곧 열려요.")
 
         try:
             import pipeline_manager as _pm
@@ -252,10 +414,14 @@ def render_free_taste():
         except Exception:
             _add_url, _order_url = "", ""
         st.markdown("---")
-        st.markdown("계산으로 보는 **기본 풀이**예요. 박사가 직접 검수한 **풀이글·대운과 세운의 흐름·삶의 조언**은 유료 상품으로 정성껏 보내 드려요 💕")
+        st.markdown("AI가 본 **기본 풀이**예요. 사주박사가 직접 검수하여 정성껏 감명한 풀이서는 "
+                    "유료 상품으로, **평생 소장할 수 있게** 보내 드려요 💕")
         if _order_url:
             st.markdown(f"👉 [새해 운세 신청하러 가기]({_order_url})")
+        st.markdown("아래 카카오톡 채널을 추가하면 **5,500원 쿠폰**을 보내 드리고, "
+                    "친구를 추천하면 **친구도 5,500원 쿠폰**을 받아요.")
         if _add_url:
             st.markdown(f"💬 [카카오톡 채널 추가하기]({_add_url})")
 
-    st.caption("※ 입력하신 생년월일은 저장하지 않아요. 오락·참고용 풀이입니다.")
+    st.caption("입력하신 생년월일 등 개인정보와 대화내용은 다른 사람에게 공개되지 않고, 채널은 언제든 삭제할 수 있어요. "
+               "오락·참고용 풀이입니다.")
