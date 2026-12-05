@@ -3,9 +3,15 @@
 #   주소: (앱주소)/?mode=free   ← 카톡 환영 메시지에만 넣어 두는 주소
 #   - 입력한 생년월일은 저장하지 않습니다 (화면에 보여 주기만 함)
 #   - 계산은 유료 풀이와 똑같이 engine.py 를 그대로 사용합니다
+#   - 화면: 사주원국 표 + 마스터바(용신 바 포함) + 황금 텍스트 (유료 풀이 첫머리와 같은 부품)
 # ==============================================================================
 import re
+import os
+import json
+import datetime as dt_mod
+import pytz
 import streamlit as st
+from korean_lunar_calendar import KoreanLunarCalendar
 import engine
 import html_views
 
@@ -75,47 +81,108 @@ def calc_pillars(b_year, b_month, b_day, is_lunar, is_leap, time_str):
     return [hs, ds, ms, ys], [hb, db, mb, yb]
 
 
-def _oh(c):
-    if c in ("-", "?", " ", ""):
-        return "-"
+_DB_CACHE = {}
+
+
+def _load_db():
+    """choyeon_db.json (60월령·60일주 풀이 자료)을 읽어 둡니다."""
+    if _DB_CACHE:
+        return _DB_CACHE
     try:
-        return engine.get_color(c)
+        with open('choyeon_db.json', 'r', encoding='utf-8') as f:
+            txt = f.read()
+        try:
+            data = json.loads(txt)
+        except json.JSONDecodeError:
+            dec, pos, data = json.JSONDecoder(), 0, {}
+            while True:
+                while pos < len(txt) and txt[pos].isspace():
+                    pos += 1
+                if pos >= len(txt):
+                    break
+                obj, pos = dec.raw_decode(txt, pos)
+                if isinstance(obj, dict):
+                    data.update(obj)
+        _DB_CACHE.update(data)
     except Exception:
-        return "-"
+        pass
+    return _DB_CACHE
 
 
-def build_table_html(gans, jjis):
-    """사주 네 기둥 표 (시주·일주·월주·년주)"""
-    head_cell = ("<td style='border:1px solid #444; color:#FFFFFF !important; font-weight:900;'>"
-                 "<span style='color:#FFFFFF !important;'>{}</span></td>")
-    head = "<td style='border:1px solid #444; color:#FFFFFF !important; font-weight:900;'>" \
-           "<span style='color:#FFFFFF !important;'>구분</span></td>" + \
-           "".join(head_cell.format(t) for t in ["시주", "일주", "월주", "년주"])
+def build_free_report(name, gender, marital, b_year, b_month, b_day, is_lunar, is_leap, time_str):
+    """사주원국 표 + 마스터바(용신 바) + 황금 텍스트를 한 덩어리 HTML로 만듭니다. 실패하면 None."""
+    res = calc_pillars(b_year, b_month, b_day, is_lunar, is_leap, time_str)
+    if res is None:
+        return None
+    gans, jjis = res
+    hs, ds, ms, ys = gans
+    hb, db, mb, yb = jjis
 
-    def label(t):
-        return ("<td class='header-cell-main' style='border:1px solid #444; background:#E8EAF6; color:#1A237E; "
-                f"font-weight:900; font-size:14px !important;'><span style='color:inherit !important;'>{t}</span></td>")
+    # 양력/음력 날짜 글자
+    klc = KoreanLunarCalendar()
+    if is_lunar:
+        klc.setLunarDate(b_year, b_month, b_day, is_leap)
+        sol_y, sol_m, sol_d = klc.solarYear, klc.solarMonth, klc.solarDay
+        lun_y, lun_m, lun_d, leap_str = b_year, b_month, b_day, ("윤달" if is_leap else "평달")
+    else:
+        klc.setSolarDate(b_year, b_month, b_day)
+        sol_y, sol_m, sol_d = b_year, b_month, b_day
+        lun_y, lun_m, lun_d = klc.lunarYear, klc.lunarMonth, klc.lunarDay
+        leap_str = "윤달" if klc.isIntercalation else "평달"
+    sol_str = f"{sol_y}년 {sol_m:02d}월 {sol_d:02d}일"
+    lun_str = f"{lun_y}년 {lun_m:02d}월 {lun_d:02d}일 ({leap_str})"
+    time_disp = time_str if "모름" not in time_str else "시간 미상"
 
-    def plain(t, color="#000"):
-        return (f"<td style='border:1px solid #444; color:{color}; font-size:14px; font-weight:700;'>"
-                f"<span style='color:inherit !important;'>{t}</span></td>")
+    now = dt_mod.datetime.now(pytz.timezone('Asia/Seoul'))
+    age = now.year - sol_y + 1
+    target_year = now.year + 1 if now.month == 12 else now.year   # 12월에는 새해 기준 삼재
 
-    gan_row = "".join(html_views.td_func(g, engine) for g in gans)
-    ji_row = "".join(html_views.td_func(j, engine) for j in jjis)
-    read_row = "".join(plain(("-" if g == "-" else GAN_KR.get(g, g) + " " + JI_KR.get(j, j)))
-                       for g, j in zip(gans, jjis))
-    oh_row = "".join(plain(("-" if g == "-" else f"{_oh(g)} · {_oh(j)}"), "#37474F")
-                     for g, j in zip(gans, jjis))
+    # 오행 개수
+    counts = {'목': 0, '화': 0, '토': 0, '금': 0, '수': 0}
+    for c in gans + jjis:
+        oh = engine.get_color(c)
+        if oh in counts:
+            counts[oh] += 1
 
-    return f"""
-    <table class='result-table' style='width:100%; border-collapse:collapse; text-align:center;'>
-        <tr class='top-header-cell'>{head}</tr>
-        <tr>{label('천간')}{gan_row}</tr>
-        <tr>{label('지지')}{ji_row}</tr>
-        <tr>{label('읽기')}{read_row}</tr>
-        <tr>{label('오행')}{oh_row}</tr>
-    </table>
-    """
+    # 용신 (유료 풀이와 같은 계산)
+    yong_str = engine.get_yongshin_analysis(counts, mb, ds, db, gans=[hs, ds, ms, ys], jjis=[hb, db, mb, yb])
+
+    # 천을귀인 · 공망 · 삼재 · 대운수
+    guiin_map = {'甲': '丑, 未', '乙': '子, 申', '丙': '酉, 亥', '丁': '酉, 亥', '戊': '丑, 未',
+                 '己': '子, 申', '庚': '丑, 未', '辛': '寅, 午', '壬': '卯, 巳', '癸': '卯, 巳'}
+    guiin_str = guiin_map.get(ds, '없음')
+    n_gong = engine.calculate_gongmang(ys, yb) or "-"
+    i_gong = engine.calculate_gongmang(ds, db) or "-"
+    cur_ji = engine.JI[(target_year - 1984) % 60 % 12]
+    cur_samjae = engine.get_samjae(yb, cur_ji)
+    samjae_color = "#C62828" if cur_samjae != "해당 없음" else "#555"
+
+    base_dt = dt_mod.datetime(sol_y, sol_m, sol_d, 12, 0)
+    utc_dt = base_dt - dt_mod.timedelta(hours=9) + dt_mod.timedelta(minutes=engine.get_total_time_adjustment(base_dt))
+    ys_idx = engine.GAN.index(ys) if ys in engine.GAN else 0
+    order_dir = 1 if (ys_idx % 2 == 0) == (gender == '남성') else -1
+    calc_d = engine.get_daeun_su_accurate(utc_dt, order_dir)
+
+    # 황금 텍스트용 자료
+    db_json = _load_db()
+    w_key, i_key = f"{ms}{mb}".strip(), f"{ds}{db}".strip()
+    w_val = db_json.get("wolryeong", {}).get(w_key, f"[{w_key}] 시공간 데이터 없음")
+    i_val = db_json.get("ilju", {}).get(i_key, f"[{i_key}] 성품 데이터 없음")
+    struct = db_json.get("ilju_structure", {}).get(i_key, ["구조 미상", "유형 미상", "성향 미상"])
+    gyuk, _ = engine.get_gyukgook_detailed(ds, ys, ms, hs, mb, jjis=[hb, db, mb, yb], gans=[hs, ds, ms, ys])
+
+    who = name if name else "고객"
+    icon = "♂️" if gender == "남성" else "♀️"
+    info_h = html_views.get_info_header(icon, who, gender, marital, age, sol_str, lun_str, time_disp)
+    table_html = html_views.generate_saju_table_data(gans, jjis, ds, gender, engine)
+    master = html_views.get_master_bar(calc_d, counts['목'], counts['화'], counts['토'], counts['금'], counts['수'],
+                                       guiin_str, n_gong, i_gong, samjae_color, cur_samjae, yongshin_text=yong_str)
+    golden = html_views.get_golden_text(who, w_val, i_val, struct[0], struct[1], struct[2], mb=mb, gyuk_name=gyuk)
+
+    # 휴대폰에서는 표가 넓어서 옆으로 밀어 볼 수 있게 감쌉니다
+    inner = f"{info_h}{table_html}{master}<div style='height:10px;'></div>{golden}"
+    return ("<div style='overflow-x:auto; -webkit-overflow-scrolling:touch;'>"
+            "<div style='min-width:640px;'>" + html_views.get_final_report_box(inner) + "</div></div>"), target_year
 
 
 def render_free_taste():
@@ -154,31 +221,24 @@ def render_free_taste():
             st.error("🚨 생년월일을 숫자로 입력해 주세요. (예: 1980 / 06 / 15)")
         else:
             is_lunar, is_leap = ("음력" in u_cal), ("윤달" in u_cal)
-            res = None
+            out = None
             try:
-                res = calc_pillars(int(yy), int(mm), int(dd), is_lunar, is_leap, b_time)
+                out = build_free_report(name.strip(), gender, marital, int(yy), int(mm), int(dd),
+                                        is_lunar, is_leap, b_time)
             except Exception:
-                res = None
-            if res is None:
+                out = None
+            if out is None:
                 st.session_state.pop("free_result", None)
                 st.error("🚨 없는 날짜예요. 날짜(특히 음력 윤달 여부)를 다시 확인해 주세요.")
             else:
-                st.session_state["free_result"] = {
-                    "name": name.strip(), "gender": gender, "marital": marital,
-                    "cal": u_cal, "date": f"{yy}년 {int(mm)}월 {int(dd)}일", "time": b_time,
-                    "gans": res[0], "jjis": res[1],
-                }
+                st.session_state["free_result"] = {"html": out[0], "year": out[1], "no_time": "모름" in b_time}
 
     r = st.session_state.get("free_result")
     if r:
-        who = f"{r['name']}님의" if r["name"] else "나의"
-        st.markdown(f"### 🌿 {who} 사주 네 기둥")
-        st.caption(f"{r['cal']} {r['date']} · {'시간 모름' if '모름' in r['time'] else r['time']}")
-        st.markdown(build_table_html(r["gans"], r["jjis"]), unsafe_allow_html=True)
-
-        ds = r["gans"][1]
-        st.info(f"나를 나타내는 중심 글자(일간)는 **{GAN_KR.get(ds, ds)}({ds}) · {_oh(ds)}** 이에요.")
-        if r["gans"][0] == "-":
+        st.markdown("### 🌿 내 사주팔자")
+        st.markdown(r["html"], unsafe_allow_html=True)
+        st.caption(f"※ 삼재는 {r['year']}년 기준이에요. 휴대폰에서는 표를 옆으로 밀어서 보세요.")
+        if r["no_time"]:
             st.caption("※ 태어난 시간을 모르시면 시주(맨 왼쪽 기둥)는 비워서 보여 드려요.")
 
         st.caption("🔜 음양·오행·십성 풀이 버튼은 곧 열려요.")
@@ -190,7 +250,7 @@ def render_free_taste():
         except Exception:
             _add_url, _order_url = "", ""
         st.markdown("---")
-        st.markdown("계산으로 보는 **기본 풀이**예요. 사람이 검수한 **깊은 풀이(운세·조언)**는 유료 상품으로 정성껏 보내 드려요 💕")
+        st.markdown("계산으로 보는 **기본 풀이**예요. 박사가 직접 검수한 **풀이글·대운과 세운의 흐름·삶의 조언**은 유료 상품으로 정성껏 보내 드려요 💕")
         if _order_url:
             st.markdown(f"👉 [새해 운세 신청하러 가기]({_order_url})")
         if _add_url:
