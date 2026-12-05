@@ -503,7 +503,7 @@ def render_free_taste():
         _bot("언제 태어났어?")
         gender = ans.get("gender", "여성")
         with st.form("free_birth_form", border=False):
-            u_marital = st.radio("결혼 여부", ["미혼", "기혼", "돌싱", "선택 없음"], horizontal=True, key="free_marital")
+            u_marital = st.radio("결혼 여부", ["선택 없음", "미혼", "기혼", "돌싱"], horizontal=True, key="free_marital")
             u_cal = st.radio("양력 / 음력", ["양력", "음력 평달", "음력 윤달"], horizontal=True, key="free_cal")
             with st.container(key="free_row_date"):
                 c_y, c_mo, c_d = st.columns(3)
