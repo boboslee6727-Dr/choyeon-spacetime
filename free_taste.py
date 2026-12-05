@@ -436,10 +436,11 @@ def render_free_taste():
     st.markdown(html_views.get_global_css(), unsafe_allow_html=True)
     st.markdown("""<style>
 .block-container{max-width:720px !important; margin:auto;}
-.st-key-free_row_gender [data-testid="stHorizontalBlock"], .st-key-free_row_date [data-testid="stHorizontalBlock"]{
+.st-key-free_row_gender [data-testid="stHorizontalBlock"], .st-key-free_row_date [data-testid="stHorizontalBlock"], .st-key-free_row_marital [data-testid="stHorizontalBlock"]{
   flex-direction:row !important; flex-wrap:nowrap !important; gap:8px !important;}
-.st-key-free_row_gender [data-testid="stColumn"], .st-key-free_row_date [data-testid="stColumn"]{
+.st-key-free_row_gender [data-testid="stColumn"], .st-key-free_row_date [data-testid="stColumn"], .st-key-free_row_marital [data-testid="stColumn"]{
   flex:1 1 0 !important; min-width:0 !important; width:auto !important;}
+.st-key-free_row_marital button{padding:0.25rem 0.1rem !important; font-size:14px !important; white-space:nowrap !important;}
 @media (max-width: 640px){
   .free-wrap .report-page{padding:0 !important; margin:0 !important; width:100% !important;}
   .free-wrap .vip-inset-frame{padding:6px 3px !important; border-width:1px !important; border-radius:10px !important;}
@@ -458,32 +459,44 @@ def render_free_taste():
     st.markdown("### 🔍 내 사주팔자 무료보기")
     st.caption("생년월일시만 넣으면,  \n내 사주의 **네 기둥**을 바로 보여드려요.(무료)")
 
-    # ---------------- 대화형 입력 (3문항) ----------------
+    # ---------------- 대화형 입력 (4문항 + 확인) ----------------
+    # 1 성별 → 2 생년월일 → 3 태어난 시간 → 4 혼인 여부 → 5 확인 → 6 결과
     step = st.session_state.get("free_step", 1)
     ans = st.session_state.setdefault("free_ans", {})
-
-    if step <= 3:
-        st.progress(step / 3, text=f"{step} / 3")
 
     def _bot(text):
         with st.chat_message("assistant", avatar="🔮"):
             st.markdown(text)
 
-    def _me(text):
-        with st.chat_message("user"):
-            st.markdown(text)
-
     def _restart():
-        for k in ("free_step", "free_ans", "free_result"):
+        for k in ("free_step", "free_ans", "free_result", "free_time", "free_y", "free_mo", "free_d",
+                  "free_cal", "free_chip"):
             st.session_state.pop(k, None)
         st.rerun()
 
-    if step >= 2:
-        _bot("여성이야? 남성이야?")
-        _me(f"{ans.get('gender', '')}")
-    if step >= 3:
-        _bot("언제 태어났어?")
-        _me(f"{(ans.get('marital', '') + ', ') if ans.get('marital') not in ('', '선택 없음', None) else ''}{ans.get('cal_label', '')} {ans.get('date_label', '')}")
+    def _summary_line():
+        parts = []
+        if ans.get("gender"):
+            parts.append(ans["gender"])
+        if ans.get("date_label"):
+            parts.append(f"{ans.get('cal_label', '')} {ans['date_label']}")
+        if ans.get("time"):
+            parts.append(ans["time"])
+        if ans.get("marital"):
+            parts.append(ans["marital"])
+        return " · ".join(parts)
+
+    def _time_picked():
+        v = st.session_state.get("free_time")
+        if v:
+            ans["time"] = v
+            st.session_state["free_step"] = 4
+
+    if step <= 4:
+        st.progress(step / 4, text=f"{step} / 4")
+        _sl = _summary_line()
+        if _sl:
+            st.caption(f"✔ {_sl}")
 
     if step == 1:
         _bot("여성이야? 남성이야?")
@@ -503,7 +516,6 @@ def render_free_taste():
         _bot("언제 태어났어?")
         gender = ans.get("gender", "여성")
         with st.form("free_birth_form", border=False):
-            u_marital = st.radio("결혼 여부", ["선택 없음", "미혼", "기혼", "돌싱"], horizontal=True, key="free_marital")
             u_cal = st.radio("양력 / 음력", ["양력", "음력 평달", "음력 윤달"], horizontal=True, key="free_cal")
             with st.container(key="free_row_date"):
                 c_y, c_mo, c_d = st.columns(3)
@@ -529,7 +541,7 @@ def render_free_taste():
                 if not good:
                     st.error("🚨 없는 날짜예요. 날짜(특히 음력 윤달 여부)를 다시 확인해 주세요.")
                 else:
-                    ans.update({"marital": u_marital, "y": int(yy), "m": int(mm), "d": int(dd), "is_lunar": is_lunar, "is_leap": is_leap,
+                    ans.update({"y": int(yy), "m": int(mm), "d": int(dd), "is_lunar": is_lunar, "is_leap": is_leap,
                                 "cal_label": u_cal, "date_label": f"{yy}년 {int(mm)}월 {int(dd)}일"})
                     st.session_state["free_step"] = 3
                     st.rerun()
@@ -539,12 +551,41 @@ def render_free_taste():
     elif step == 3:
         _bot("태어난 시간을 알아?")
         st.caption("잘 모르면 '시간 모름'을 골라도 돼. 다만 시간을 모르면 시주를 알 수 없어서 풀이가 덜 정확해져.")
-        b_time = st.selectbox("태어난 시간", TIME_OPTIONS, key="free_time")
+        st.selectbox("태어난 시간", TIME_OPTIONS, index=None, placeholder="시간을 골라 주세요",
+                     key="free_time", on_change=_time_picked)
+        if st.button("◀ 처음부터", key="free_back3"):
+            _restart()
+
+    elif step == 4:
+        _bot("결혼은 했어?")
+        st.caption("알려 주시면 배우자·인연 풀이가 더 정확해져요. '선택 없음'이면 일반적인 표현으로 풀어요.")
+        mpick = None
+        with st.container(key="free_row_marital"):
+            mcols = st.columns(4)
+            for _i, _m in enumerate(["미혼", "기혼", "돌싱", "선택 없음"]):
+                if mcols[_i].button(_m, use_container_width=True, key=f"free_m_{_i}"):
+                    mpick = _m
+        if mpick:
+            ans["marital"] = mpick
+            st.session_state["free_step"] = 5
+            st.rerun()
+        if st.button("◀ 처음부터", key="free_back4"):
+            _restart()
+
+    elif step == 5:
+        st.markdown("#### ✅ 입력한 내용을 확인해 주세요")
+        with st.container(border=True):
+            st.markdown(f"**성별** : {ans.get('gender', '')}  \n"
+                        f"**생년월일** : {ans.get('cal_label', '')} {ans.get('date_label', '')}  \n"
+                        f"**태어난 시간** : {ans.get('time', '')}  \n"
+                        f"**결혼 여부** : {ans.get('marital', '')}")
         if st.button("🔍 내 사주 보기", use_container_width=True, key="free_go"):
             out = None
+            b_time = ans.get("time", "시간 모름")
             try:
-                out = build_free_report("", ans.get("gender", "여성"), ("" if ans.get("marital") == "선택 없음" else ans.get("marital", "")), ans["y"], ans["m"], ans["d"],
-                                        ans["is_lunar"], ans["is_leap"], b_time)
+                out = build_free_report("", ans.get("gender", "여성"),
+                                        ("" if ans.get("marital") == "선택 없음" else ans.get("marital", "")),
+                                        ans["y"], ans["m"], ans["d"], ans["is_lunar"], ans["is_leap"], b_time)
             except Exception:
                 out = None
             if out is None:
@@ -553,14 +594,13 @@ def render_free_taste():
                 out["no_time"] = "모름" in b_time
                 out["time_label"] = b_time
                 st.session_state["free_result"] = out
-                st.session_state["free_step"] = 4
+                st.session_state["free_step"] = 6
                 st.rerun()
-        if st.button("◀ 처음부터", key="free_back3"):
+        if st.button("◀ 처음부터 다시", key="free_back5"):
             _restart()
 
-    elif step == 4:
-        _bot("태어난 시간을 알아?")
-        _me(st.session_state.get("free_result", {}).get("time_label", ""))
+    elif step == 6:
+        st.caption(f"✔ {_summary_line()}")
         if st.button("🔄 다른 사주 보기", key="free_again"):
             _restart()
 
