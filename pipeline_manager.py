@@ -602,7 +602,7 @@ function shareKakao() {{
     </style>
     """, unsafe_allow_html=True)
 
-    st.success("🛍️ **1. 상품 선택** (여러 개를 함께 고르시면 할인이 적용됩니다 🎁)")
+    st.success("🛍️ **1. 상품 선택**  \n(여러 상품을 선택하면 할인 적용됨)")
     MAIN_CATEGORIES = {
         "1. 사주팔자와 운세 풀이 (개인)": "1-",
         "2. 테마별 특성화 풀이": "2-",
