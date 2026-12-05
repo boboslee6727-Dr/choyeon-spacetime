@@ -181,17 +181,19 @@ def build_free_report(name, gender, marital, b_year, b_month, b_day, is_lunar, i
 
     # 휴대폰에서는 표가 넓어서 옆으로 밀어 볼 수 있게 감쌉니다
     inner = f"{info_h}{table_html}{master}<div style='height:10px;'></div>{golden}"
-    return ("<div style='overflow-x:auto; -webkit-overflow-scrolling:touch;'>"
-            "<div style='min-width:640px;'>" + html_views.get_final_report_box(inner) + "</div></div>"), target_year
-
+    page = ("<div style='overflow-x:auto; -webkit-overflow-scrolling:touch;'>"
+            "<div style='min-width:640px;'>" + html_views.get_final_report_box(inner) + "</div></div>")
+    # 줄 앞 빈칸·빈 줄이 있으면 화면이 HTML을 '코드'로 오해해 그대로 보여 주므로, 한 줄로 붙입니다
+    page = "".join(line.strip() for line in page.splitlines())
+    return page, target_year
 
 def render_free_taste():
     # 화면 꾸밈(전체 CSS) + 폭 좁게(휴대폰 보기 좋게)
     st.markdown(html_views.get_global_css(), unsafe_allow_html=True)
     st.markdown("<style>.block-container{max-width:720px !important; margin:auto;}</style>", unsafe_allow_html=True)
 
-    st.markdown("## 🔍 내 사주팔자 살펴보기")
-    st.caption("생년월일시만 넣으면, 내 사주의 **네 기둥**을 바로 보여 드려요. (무료)")
+    st.markdown("### 🔍 내 사주팔자 무료보기")
+    st.caption("생년월일시만 넣으면,  \n내 사주의 **네 기둥**을 바로 보여드려요.(무료)")
 
     gender = st.radio("성별", ["여성", "남성"], horizontal=True, key="free_gender")
 
