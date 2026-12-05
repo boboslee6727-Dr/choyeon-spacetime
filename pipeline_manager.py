@@ -473,6 +473,9 @@ def render_customer_order_form():
         .bank-info-box { font-family: 'Nanum Myeongjo', serif; background: #F4F6F9; padding: 14px; border-radius: 8px; border-left: 4px solid #1A237E; font-size: 16px; line-height: 1.9; margin: 12px 0; }
         .share-card { background: #FFFDF5; border: 1.5px solid #FFE082; border-radius: 12px; padding: 20px; font-family: 'Gowun Dodum', sans-serif; font-size: 16px; line-height: 1.8; color: #2D3748; }
         .promo-banner { background: #FFF3E0; border: 2px solid #FF9800; border-radius: 12px; padding: 15px; margin-bottom: 20px; text-align: center; font-family: 'Gowun Dodum', sans-serif; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+        .promo-banner, .promo-banner * { word-break: keep-all !important; overflow-wrap: normal !important; text-wrap: balance; }
+        [data-testid="stAlert"] p, [data-testid="stAlert"] { word-break: keep-all !important; overflow-wrap: normal !important; }
+        .guide-box, .share-card, .guide-box *, .share-card * { word-break: keep-all !important; overflow-wrap: normal !important; }
     </style>
     """, unsafe_allow_html=True)
     
