@@ -544,8 +544,9 @@ def render_free_taste():
   .free-wrap span[style*="nowrap"]{white-space:normal !important;}
   .free-wrap p{font-size:14px !important; line-height:1.7 !important;}
 }
-[class*="st-key-free_ans_"] [data-testid="stChatMessageContent"] p{font-family:'Gowun Batang','Noto Serif KR','Nanum Myeongjo',serif !important; text-indent:1em; text-align:left; word-break:keep-all; line-height:1.95; font-size:16px; margin:0 0 14px 0;}
-[class*="st-key-free_ans_"] [data-testid="stChatMessageContent"] strong{font-weight:700;}
+[class*="st-key-free_say_"] [data-testid="stMarkdownContainer"] p{font-family:'Gowun Batang','Noto Serif KR','Nanum Myeongjo',serif !important; text-indent:1em; text-align:justify; text-justify:inter-character; word-break:break-all; line-height:1.95; font-size:16px; margin:0 0 14px 0;}
+[class*="st-key-free_say_"] [data-testid="stMarkdownContainer"] strong{font-weight:700;}
+[class*="st-key-free_say_"] [data-testid="stMarkdownContainer"] a{text-indent:0;}
 </style>""", unsafe_allow_html=True)
 
     st.markdown("### 🔍 내 사주팔자 무료보기")
@@ -745,7 +746,7 @@ def render_free_taste():
             with st.container(key=f"free_ans_{_n}"):
                 with st.chat_message("user"):
                     st.markdown(f"**{nm}**")
-                with st.chat_message("assistant", avatar=":material/auto_awesome:"):
+                with st.container(key=f"free_say_{_n}"):
                     if _n == new_idx and hasattr(st, "write_stream"):
                         st.write_stream(_typer(body))
                     else:
