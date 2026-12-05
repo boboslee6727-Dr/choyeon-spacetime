@@ -593,7 +593,6 @@ function shareKakao() {{
     </div>
     """, unsafe_allow_html=True)
 
-    # 👇 여기에 ①번 코드(상품 선택 블록) 삽입
     st.markdown("""
     <style>
     div[data-testid="stSelectbox"] label p { font-size: 17px !important; font-weight: 900 !important; color: #1A237E !important; }
@@ -701,7 +700,7 @@ function shareKakao() {{
 
     if is_couple_product:
         st.error("👩‍❤️‍👨 **3. 상대방 정보 (궁합 및 택일용 필수)**")
-        f_name = st.text_input("상대방 이름 *(필수)", placeholder="이름을 입력하세요", key="order_f_name")
+        f_name = st.text_input("상대방 이름 :red[(필수)]", placeholder="이름을 입력하세요", key="order_f_name")
         f_c_g, f_c_m, f_c_c = st.columns(3)
         with f_c_g:
             f_gender = st.selectbox("상대방 성별", ["남성", "여성"], key="order_f_gender", on_change=sync_user_gender_order)
@@ -709,9 +708,9 @@ function shareKakao() {{
                                              format_func=lambda x: {"미혼": "미혼", "기혼": "기혼 (사실혼·별거 포함)", "돌싱": "돌싱 (이혼·사별)"}.get(x, x))
         with f_c_c: f_cal = st.selectbox("상대방 양/음력", ["양력", "음력 평달", "음력 윤달"], key="order_f_cal")
         f_c_y, f_c_mo, f_c_d = st.columns(3)
-        with f_c_y: f_y = st.text_input("상대방 생년(YYYY) *", max_chars=4, placeholder=("1995" if f_gender == "남성" else "2000"), key="order_f_y")
-        with f_c_mo: f_m = st.text_input("상대방 월(MM) *", max_chars=2, placeholder="06", key="order_f_m")
-        with f_c_d: f_d = st.text_input("상대방 일(DD) *", max_chars=2, placeholder="15", key="order_f_d")
+        with f_c_y: f_y = st.text_input("상대방 생년:red[(필수)]", max_chars=4, placeholder=("1995" if f_gender == "남성" else "2000"), key="order_f_y")
+        with f_c_mo: f_m = st.text_input("상대방 월:red[(필수)]", max_chars=2, placeholder="06", key="order_f_m")
+        with f_c_d: f_d = st.text_input("상대방 일:red[(필수)]", max_chars=2, placeholder="15", key="order_f_d")
         f_t = st.selectbox("상대방 태어난 시간", TIME_OPTIONS, key="order_f_t")
 
     # ── 4번 상품(이름 풀이·바꾸기·짓기)일 때만: 성씨·이름 한자 받기
@@ -802,7 +801,7 @@ function shareKakao() {{
     else:
         _placeholder_text = "속상한 일이나 궁금한 점을 자유롭게 적어 주세요."
 
-    user_concern = st.text_area("✍️ 고민 상담 Q&A (선택사항)", height=100, max_chars=500, placeholder=_placeholder_text, key="order_user_concern")
+    user_concern = st.text_area("✍️ 고민 상담 Q&A (선택)", height=100, max_chars=500, placeholder=_placeholder_text, key="order_user_concern")
 
     coupon_code = st.text_input("🎁 할인 쿠폰 번호 (카카오톡 발급)", placeholder="발급받으신 쿠폰 번호를 입력해 주세요", key="order_coupon_code")
 
