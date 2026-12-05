@@ -461,7 +461,7 @@ def render_customer_order_form():
 
     EVENT_TITLE = "🎊 2027년 새해맞이 특가! 🎊"
     EVENT_DESC_1 = "한 해를 따뜻하게 마무리하고 새해를 맞이하시라는 마음으로,<br>기간 한정 <b style='letter-spacing:-0.3px;'>전 상품 50% 특별 할인</b>을 진행합니다."
-    EVENT_DESC_2 = "(※ 2개 이상 선택 시 추가 최대 20% 패키지 할인!)"
+    EVENT_DESC_2 = "(※ 2개 이상 선택 시 최대 20% 패키지 할인!)"
 
     st.markdown("""
     <style>
