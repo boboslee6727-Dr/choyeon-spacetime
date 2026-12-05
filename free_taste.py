@@ -185,7 +185,8 @@ def build_free_report(name, gender, marital, b_year, b_month, b_day, is_lunar, i
     page = "<div class='free-wrap'>" + html_views.get_final_report_box(inner) + "</div>"
     # 줄 앞 빈칸·빈 줄이 있으면 화면이 HTML을 '코드'로 오해해 그대로 보여 주므로, 한 줄로 붙입니다
     page = "".join(line.strip() for line in page.splitlines())
-    return {"html": page, "year": target_year, "gans": gans, "jjis": jjis, "yong": yong_str}
+    return {"html": page, "year": target_year, "gans": gans, "jjis": jjis, "yong": yong_str,
+            "gyuk": gyuk, "w_val": w_val, "i_val": i_val, "struct": struct}
 
 # ------------------------------------------------------------------------------
 # 🔎 검색어 버튼별 쉬운 풀이 (엔진이 계산한 값을 쉬운 문장으로 바꿉니다)
@@ -200,7 +201,7 @@ def _oh(c):
         return "-"
 
 
-CHIPS = ["음양 비율", "오행·균형", "십성 분포", "일간의 힘"]
+CHIPS = ["사주팔자", "음양·오행", "격국", "일간과 십성"]
 
 _OH_MEAN = {"목": "성장·시작·인정을 받고 싶은 마음", "화": "열정·표현·밝고 따뜻한 에너지",
             "토": "안정·중심·포용하는 힘", "금": "결단·원칙·깔끔하게 정리하는 힘",
@@ -310,18 +311,87 @@ def chip_ilgan(gans, yong_str):
     return f"{head}\n\n{base}\n\n{msg}"
 
 
+_SS_ONE = {"비견": "동료·자립심", "겁재": "경쟁심·승부욕", "식신": "여유·재능·먹거리", "상관": "표현력·재치",
+           "편재": "활동적인 재물·사업 감각", "정재": "안정된 수입·성실함", "편관": "도전·추진력·책임",
+           "정관": "명예·규칙·안정된 직장", "편인": "독특한 감각·직관", "정인": "학문·보호·도움"}
+
+_GYUK_EASY = {'비견격': '스스로 서는 힘이 강한', '겁재격': '경쟁 속에서 힘을 키우는', '식신격': '꾸준히 베풀고 표현하는',
+              '상관격': '재주와 표현이 앞서는', '편재격': '재물의 흐름을 크게 다루는', '정재격': '알뜰하게 재물을 지키는',
+              '편관격': '직장과 책임의 무게를 짊어지는', '정관격': '규율과 명예를 바르게 지키는',
+              '편인격': '남다른 배움과 감각을 지닌', '정인격': '배움과 도움을 받는', '건록격': '스스로 일어서 자리를 지키는',
+              '양인격': '강한 기개와 추진력을 지닌', '월겁격': '동료와 힘을 겨루며 서는'}
+
+_PILLAR_ROLE = {"년주": "어린 시절·집안·조상의 자리", "월주": "청년기·사회·부모의 자리(월령)",
+                "일주": "나 자신과 배우자의 자리", "시주": "말년·자녀의 자리"}
+
+_TEASER = {
+    "사주팔자": "💡 이 네 기둥이 시기별 흐름(대운·세운)과 만나 내 인생에 어떻게 나타나는지는 감명서에서 풀어 드려요.",
+    "음양·오행": "💡 부족한 기운을 채우는 방법과 나에게 꼭 필요한 기운(용신)은 감명서에서 자세히 알려 드려요.",
+    "격국": "💡 이 그릇이 내 재물·직업·연애에서 어떻게 쓰이는지는 감명서에서 풀어 드려요.",
+    "일간과 십성": "💡 십성이 내 재물·직업·연애·건강에 어떻게 나타나는지는 감명서에서 풀어 드려요.",
+}
+
+
+def _ss_phrase(ds, c):
+    ss = engine.get_ss(ds, c)
+    return f"{ss}({_SS_ONE.get(ss, '')})" if ss in _SS_ONE else ss
+
+
+def chip_saju(r):
+    gans, jjis = r["gans"], r["jjis"]
+    ds = gans[1]
+    # 표시 순서: 년주 → 월주 → 일주 → 시주  (gans/jjis 는 [시, 일, 월, 년] 순서)
+    order = [("년주", 3), ("월주", 2), ("일주", 1), ("시주", 0)]
+    out = []
+    for nm, i in order:
+        g, j = gans[i], jjis[i]
+        role = _PILLAR_ROLE[nm]
+        if g == "-" or j == "-":
+            out.append(f"**{nm}** — {role}\n\n태어난 시간을 몰라서 시주는 풀 수 없어요. 시간을 알면 말년과 자녀 자리까지 더 정확하게 볼 수 있어요.")
+            continue
+        head = f"**{nm} {g}{j}({GAN_KR.get(g, g)}{JI_KR.get(j, j)})** — {role}"
+        if nm == "일주":
+            body = f"천간은 나 자신(일간)이고, 지지는 {_ss_phrase(ds, j)}의 기운이 자리 잡고 있어요."
+            i_val, st_ = r.get("i_val", ""), r.get("struct", [])
+            extra = f"\n\n'{i_val}'과 같은 내면적 성품을 지녔어요." if i_val and "데이터 없음" not in i_val else ""
+            if len(st_) >= 3 and "미상" not in st_[1]:
+                extra += f" 한마디로 **{st_[1]}**, '{st_[2]}' 기질이에요."
+            body += extra
+        elif nm == "월주":
+            body = f"천간에 {_ss_phrase(ds, g)}, 지지에 {_ss_phrase(ds, j)}의 기운이 있어요."
+            w_val = r.get("w_val", "")
+            if w_val and "데이터 없음" not in w_val:
+                body += f"\n\n'{w_val}'의 시공간에서 태어났어요."
+        else:
+            body = f"천간에 {_ss_phrase(ds, g)}, 지지에 {_ss_phrase(ds, j)}의 기운이 있어요."
+        out.append(head + "\n\n" + body)
+    return "\n\n---\n\n".join(out)
+
+
+def chip_gyuk(r):
+    gyuk = r.get("gyuk", "")
+    if not gyuk or gyuk == "알수없음격":
+        return "격국을 정하기 어려운 사주예요."
+    easy = _GYUK_EASY.get(gyuk)
+    head = f"**{gyuk}**이에요. 격국은 타고난 **그릇**, 곧 내가 세상에서 쓰이는 방식을 뜻해요."
+    if easy:
+        return f"{head}\n\n{easy} 기질의 그릇을 갖고 태어났어요."
+    return f"{head}\n\n'{gyuk}'의 그릇을 갖고 태어났어요."
+
+
 def chip_text(name, r):
     gans, jjis = r["gans"], r["jjis"]
-    if name == "음양 비율":
-        return chip_eumyang(gans, jjis)
-    if name == "오행·균형":
-        return chip_ohaeng(gans, jjis)
-    if name == "십성 분포":
-        return chip_sipsung(gans, jjis)
-    if name == "일간의 힘":
-        return chip_ilgan(gans, r["yong"])
-    return ""
-
+    if name == "사주팔자":
+        body = chip_saju(r)
+    elif name == "음양·오행":
+        body = chip_eumyang(gans, jjis) + "\n\n---\n\n" + chip_ohaeng(gans, jjis)
+    elif name == "격국":
+        body = chip_gyuk(r)
+    elif name == "일간과 십성":
+        body = chip_ilgan(gans, r["yong"]) + "\n\n---\n\n" + chip_sipsung(gans, jjis)
+    else:
+        return ""
+    return body + "\n\n" + _TEASER.get(name, "")
 
 
 def render_free_taste():
@@ -368,14 +438,14 @@ def render_free_taste():
         st.rerun()
 
     if step >= 2:
-        _bot("성별이 어떻게 돼? 여성이야? 남성이야?")
+        _bot("여성이야? 남성이야?")
         _me(f"{ans.get('gender', '')}이야")
     if step >= 3:
-        _bot("당신의 여정이 시작된 날, 생년월일을 알려줘.")
+        _bot("언제 태어났어?")
         _me(f"{ans.get('cal_label', '')} {ans.get('date_label', '')}")
 
     if step == 1:
-        _bot("성별이 어떻게 돼? 여성이야? 남성이야?")
+        _bot("여성이야? 남성이야?")
         c1, c2 = st.columns(2)
         pick = None
         if c1.button("👩 여성이야", use_container_width=True, key="free_g_f"):
@@ -388,7 +458,7 @@ def render_free_taste():
             st.rerun()
 
     elif step == 2:
-        _bot("당신의 여정이 시작된 날, 생년월일을 알려줘.")
+        _bot("언제 태어났어?")
         gender = ans.get("gender", "여성")
         with st.form("free_birth_form", border=False):
             u_cal = st.radio("양력 / 음력", ["양력", "음력 평달", "음력 윤달"], horizontal=True, key="free_cal")
@@ -423,7 +493,8 @@ def render_free_taste():
             _restart()
 
     elif step == 3:
-        _bot("태어난 시간을 알려줘. 모르면 '시간 모름'을 골라도 돼.")
+        _bot("태어난 시간을 알아?")
+        st.caption("잘 모르면 '시간 모름'을 골라도 돼. 다만 시간을 모르면 시주를 알 수 없어서 풀이가 덜 정확해져.")
         b_time = st.selectbox("태어난 시간", TIME_OPTIONS, key="free_time")
         if st.button("🔍 내 사주 보기", use_container_width=True, key="free_go"):
             out = None
@@ -444,7 +515,7 @@ def render_free_taste():
             _restart()
 
     elif step == 4:
-        _bot("태어난 시간을 알려줘. 모르면 '시간 모름'을 골라도 돼.")
+        _bot("태어난 시간을 알아?")
         _me(st.session_state.get("free_result", {}).get("time_label", ""))
         if st.button("🔄 다른 사주 보기", key="free_again"):
             _restart()
@@ -455,7 +526,7 @@ def render_free_taste():
         st.markdown(r["html"], unsafe_allow_html=True)
         st.caption(f"※ 삼재는 {r['year']}년 기준이에요.")
         if r["no_time"]:
-            st.caption("※ 태어난 시간을 모르시면 시주(맨 왼쪽 기둥)는 비워서 보여 드려요.")
+            st.caption("※ 태어난 시간을 모르면 시주(맨 왼쪽 기둥)를 알 수 없어서 풀이가 덜 정확해요.")
 
         # 🔎 검색어 박스: 누르면 바로 쉬운 풀이가 나와요
         st.markdown("#### 🔎 궁금한 풀이를 눌러 보세요")
@@ -467,7 +538,7 @@ def render_free_taste():
             with st.container(border=True):
                 st.markdown(f"**{pick}**")
                 st.markdown(chip_text(pick, r))
-        st.caption("신살·격국·천간지지 관계 풀이도 곧 열려요.")
+        st.caption("십성·십이운성, 십이신살, 일반신살, 천간지지 관계, 용신, 재물·연애·직업 풀이도 곧 열려요.")
 
         try:
             import pipeline_manager as _pm
@@ -486,4 +557,4 @@ def render_free_taste():
             st.markdown(f"💬 [카카오톡 채널 추가하기]({_add_url})")
 
     st.caption("입력하신 생년월일 등 개인정보와 대화내용은 다른 사람에게 공개되지 않고, 채널은 언제든 삭제할 수 있어요. "
-               "정해진 운명이 아니라 나를 이해하는 길잡이예요.")
+               "풀이는 삶의 방향을 살피는 참고 자료예요.")
