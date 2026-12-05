@@ -1110,7 +1110,7 @@ def get_child_star_facts(ds, gans, jjis, gender="남", marital=""):
         mate_hid = any(get_ss(ds, c) in mate for i in range(4) for c in JIJANGGAN.get(js[i], []) if c != "-")
         child_vis = len(gan_hit) + len(ji_hit)
         mate_vis = len(mate_gan) + len(mate_ji)
-        if marital == "미혼":
+        if marital in ("미혼", "선택 없음"):
             pass      # 아직 결혼 전이므로 부부 균형 문장은 만들지 않음
         elif allpos and not mate_gan and not mate_ji and not mate_hid:
             out.append(f"{mate_nm}이 원국에 보이지 않고 {star}만 있어, 마음이 자녀 쪽으로 쏠리기 쉬우니 배우자에게도 일부러 시간과 관심을 나누어 두는 것이 가정의 균형을 지키는 열쇠(이혼·별거는 언급하지 말 것)")
@@ -1125,7 +1125,7 @@ def get_child_star_facts(ds, gans, jjis, gender="남", marital=""):
         mate_hid_all = [c for i in range(4) for c in JIJANGGAN.get(js[i], []) if c != "-" and get_ss(ds, c) in mate]
         ch_gan = [gs[i] for i, _ in gan_hit]
         mt_gan = [gs[i] for i in mate_gan]
-        if marital != "미혼" and (any(frozenset((a, b)) in _HAP for a in mt_gan for b in child_hid_all) or
+        if marital not in ("미혼", "선택 없음") and (any(frozenset((a, b)) in _HAP for a in mt_gan for b in child_hid_all) or
                                   any(frozenset((a, b)) in _HAP for a in ch_gan for b in mate_hid_all)):
             out.append(f"{star}과 {mate_nm}이 서로 합하는 모습이라, 자녀 일이 부부 사이를 이어 주기도 하고 부부의 이야기가 자녀 일로 번지기도 하는 구조(좋고 나쁨을 단정하지 말 것)")
 
@@ -3578,6 +3578,7 @@ def get_yukchin_rule(gender, marital):
             f"4. 🚨 [상태별 호칭 맞춤형 타겟팅]: 내담자의 현재 혼인 상태({marital})를 반드시 반영하십시오.\n"
             f"   - 기혼: '현재 아내/배우자'로 칭할 것.\n"
             f"   - 미혼: '미래의 인연'으로 칭할 것.\n"
+            f"   - 선택 없음(밝히지 않음): 혼인 여부를 짐작하지 말고 '배우자 인연'처럼 중립적으로 칭할 것.\n"
             f"   - 🚨돌싱(이혼/사별): '과거의 인연(전처)'에 대한 성찰이나 '새로운 인연(재혼운)'으로 변환하여 카운슬링할 것.\n"
         )
     else:
