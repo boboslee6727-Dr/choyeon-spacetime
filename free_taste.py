@@ -553,7 +553,7 @@ def render_free_taste():
     st.caption("생년월일시만 넣으면,  \n내 사주의 **네 기둥**을 바로 보여드려요.(무료)")
 
     # ---------------- 대화형 입력 (4문항 + 확인) ----------------
-    # 1 성별 → 2 생년월일 → 3 태어난 시간 → 4 혼인 여부 → 5 확인 → 6 결과
+    # 1 성별 → 2 생년월일+태어난 시(화면 2/3) → 4 혼인 여부(화면 3/3) → 5 확인 → 6 결과
     step = st.session_state.get("free_step", 1)
     ans = st.session_state.setdefault("free_ans", {})
 
@@ -587,13 +587,14 @@ def render_free_taste():
             st.session_state["free_step"] = 4
 
     if step <= 4:
-        st.progress(step / 4, text=f"{step} / 4")
+        _disp = {1: 1, 2: 2, 4: 3}.get(step, 3)
+        st.progress(_disp / 3, text=f"{_disp} / 3")
         _sl = _summary_line()
         if _sl:
             st.caption(f"✔ {_sl}")
 
     if step == 1:
-        _bot("여성이야? 남성이야?")
+        _bot("성별을 선택해 주세요.")
         pick = None
         with st.container(key="free_row_gender"):
             c1, c2 = st.columns(2)
@@ -607,52 +608,48 @@ def render_free_taste():
             st.rerun()
 
     elif step == 2:
-        _bot("언제 태어났어?")
+        _bot("생년월일과 태어난 시를 선택해 주세요.")
+        st.caption("태어난 시를 모르면 '시간 모름'을 골라도 됩니다. 다만 시주를 알 수 없어 풀이가 덜 정확해집니다.")
         gender = ans.get("gender", "여성")
         with st.form("free_birth_form", border=False):
             u_cal = st.radio("양력 / 음력", ["양력", "음력 평달", "음력 윤달"], horizontal=True, key="free_cal")
             with st.container(key="free_row_date"):
                 c_y, c_mo, c_d = st.columns(3)
             with c_y:
-                b_year = st.text_input("생년(YYYY)", max_chars=4, placeholder=("1995" if gender == "남성" else "2000"), key="free_y")
+                b_year = st.selectbox("태어난 해", list(range(2026, 1919, -1)), index=None,
+                                      placeholder="년", key="free_y")
             with c_mo:
-                b_month = st.text_input("월(MM)", max_chars=2, placeholder="06", key="free_mo")
+                b_month = st.selectbox("월", list(range(1, 13)), index=None, placeholder="월", key="free_mo")
             with c_d:
-                b_day = st.text_input("일(DD)", max_chars=2, placeholder="15", key="free_d")
+                b_day = st.selectbox("일", list(range(1, 32)), index=None, placeholder="일", key="free_d")
+            b_time = st.selectbox("태어난 시간", TIME_OPTIONS, index=None,
+                                  placeholder="시간을 골라 주세요", key="free_time")
             go2 = st.form_submit_button("다음 ▶", use_container_width=True)
         if go2:
-            yy, mm, dd = b_year.strip(), b_month.strip(), b_day.strip()
-            ok = (yy.isdigit() and len(yy) == 4 and 1900 <= int(yy) <= 2100
-                  and mm.isdigit() and 1 <= int(mm) <= 12 and dd.isdigit() and 1 <= int(dd) <= 31)
-            if not ok:
-                st.error("🚨 생년월일을 숫자로 입력해 주세요. (예: 2000 / 06 / 15)")
+            if b_year is None or b_month is None or b_day is None:
+                st.error("🚨 년·월·일을 모두 골라 주세요.")
+            elif not b_time:
+                st.error("🚨 태어난 시간을 골라 주세요. (모르면 '시간 모름')")
             else:
+                yy, mm, dd = int(b_year), int(b_month), int(b_day)
                 is_lunar, is_leap = ("음력" in u_cal), ("윤달" in u_cal)
                 try:
-                    good = calc_pillars(int(yy), int(mm), int(dd), is_lunar, is_leap, "시간 모름") is not None
+                    good = calc_pillars(yy, mm, dd, is_lunar, is_leap, "시간 모름") is not None
                 except Exception:
                     good = False
                 if not good:
                     st.error("🚨 없는 날짜예요. 날짜(특히 음력 윤달 여부)를 다시 확인해 주세요.")
                 else:
-                    ans.update({"y": int(yy), "m": int(mm), "d": int(dd), "is_lunar": is_lunar, "is_leap": is_leap,
-                                "cal_label": u_cal, "date_label": f"{yy}년 {int(mm)}월 {int(dd)}일"})
-                    st.session_state["free_step"] = 3
+                    ans.update({"y": yy, "m": mm, "d": dd, "is_lunar": is_lunar, "is_leap": is_leap,
+                                "cal_label": u_cal, "date_label": f"{yy}년 {mm}월 {dd}일", "time": b_time})
+                    st.session_state["free_step"] = 4
                     st.rerun()
         if st.button("◀ 처음부터", key="free_back2"):
             _restart()
 
-    elif step == 3:
-        _bot("태어난 시간을 알아?")
-        st.caption("잘 모르면 '시간 모름'을 골라도 돼. 다만 시간을 모르면 시주를 알 수 없어서 풀이가 덜 정확해져.")
-        st.selectbox("태어난 시간", TIME_OPTIONS, index=None, placeholder="시간을 골라 주세요",
-                     key="free_time", on_change=_time_picked)
-        if st.button("◀ 처음부터", key="free_back3"):
-            _restart()
-
     elif step == 4:
-        _bot("결혼은 했어?")
-        st.caption("알려 주시면 배우자·인연 풀이가 더 정확해져요. '선택 없음'이면 일반적인 표현으로 풀어요.")
+        _bot("혼인 여부를 선택해 주세요.")
+        st.caption("알려 주시면 배우자·인연 풀이가 더 정확해집니다. '선택 없음'이면 일반적인 표현으로 풀어 드립니다.")
         mpick = None
         with st.container(key="free_row_marital"):
             mcols = st.columns(4)
