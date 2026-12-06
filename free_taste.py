@@ -21,6 +21,18 @@ TIME_OPTIONS = [
     "15:30 ~ 17:29 (申)시", "17:30 ~ 19:29 (酉)시", "19:30 ~ 21:29 (戌)시", "21:30 ~ 23:29 (亥)시", "23:30 ~ 00:29 (夜子)시"
 ]
 
+_JI_READ = {"朝子": "조자", "夜子": "야자", "丑": "축", "寅": "인", "卯": "묘", "辰": "진", "巳": "사",
+            "午": "오", "未": "미", "申": "신", "酉": "유", "戌": "술", "亥": "해"}
+
+
+def _time_show(t):
+    """목록에 보이는 글자만 '오(午)시' 식으로 바꿈 (안쪽 값은 그대로)"""
+    m = re.search(r"\((朝子|夜子|.)\)시", t)
+    if not m:
+        return t
+    return t.replace(m.group(0), f"{_JI_READ.get(m.group(1), '')}({m.group(1)})시")
+
+
 GAN_KR = dict(zip("甲乙丙丁戊己庚辛壬癸", "갑을병정무기경신임계"))
 JI_KR = dict(zip("子丑寅卯辰巳午未申酉戌亥", "자축인묘진사오미신유술해"))
 
@@ -645,7 +657,7 @@ def render_free_taste():
         with c_d:
             st.selectbox("일", list(range(1, 32)), index=None, placeholder="일",
                          key="free_d", on_change=_birth_next)
-        st.selectbox("태어난 시간", TIME_OPTIONS, index=None,
+        st.selectbox("태어난 시간", TIME_OPTIONS, index=None, format_func=_time_show,
                      placeholder="시간을 골라 주세요", key="free_time", on_change=_birth_next)
         if st.session_state.get("free_err2"):
             st.error(st.session_state["free_err2"])
