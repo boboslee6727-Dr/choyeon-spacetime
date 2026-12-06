@@ -640,6 +640,23 @@ function shareKakao() {{
     is_couple_product = any(item.startswith("3-") for item in selected_products)
 
     st.info("👤 **2. 신청자 정보**")
+    # 무료 사주보기에서 넘어온 입력값을 미리 채움 (처음 한 번만, 손님이 고칠 수 있음)
+    if not st.session_state.get("order_prefilled"):
+        st.session_state["order_prefilled"] = True
+        _pf = {"order_name": "n", "order_gender": "g", "order_marital": "mr", "order_u_cal": "cal",
+               "order_b_year": "y", "order_b_month": "m", "order_b_day": "d", "order_b_time": "t"}
+        _allowed = {"order_gender": ["여성", "남성"],
+                    "order_marital": ["미혼", "기혼", "돌싱", "선택 없음"],
+                    "order_u_cal": ["양력", "음력 평달", "음력 윤달"],
+                    "order_b_time": TIME_OPTIONS}
+        for _k, _p in _pf.items():
+            _v = get_safe_query_param(_p)
+            if not _v:
+                continue
+            if _k in _allowed and _v not in _allowed[_k]:
+                continue
+            if _k not in st.session_state:
+                st.session_state[_k] = _v
     name = st.text_input("이름 :red[(필수)]", placeholder="이름을 입력하세요", key="order_name")
     def _format_phone_on_enter():
         raw = st.session_state.get("order_phone", "")
@@ -803,7 +820,7 @@ function shareKakao() {{
 
     user_concern = st.text_area("✍️ 고민 상담 Q&A (선택)", height=100, max_chars=500, placeholder=_placeholder_text, key="order_user_concern")
 
-    coupon_code = st.text_input("🎁 할인 쿠폰 번호 (카카오톡 발급)", placeholder="발급받으신 쿠폰 번호를 입력해 주세요", key="order_coupon_code")
+    coupon_code = st.text_input("🎁 할인 쿠폰 번호 (선택, 카카오톡 발급)", placeholder="발급받으신 쿠폰 번호를 입력해 주세요", key="order_coupon_code")
 
     st.markdown("<div style='height:10px;'></div>", unsafe_allow_html=True)
     agree = st.checkbox("개인정보 수집 및 사주풀이 서비스 제공에 동의합니다. :red[(필수)]", key="order_agree")
