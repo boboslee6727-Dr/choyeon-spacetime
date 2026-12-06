@@ -527,6 +527,9 @@ def render_free_taste():
   flex-direction:row !important; flex-wrap:nowrap !important; gap:8px !important;}
 .st-key-free_row_gender [data-testid="stColumn"], .st-key-free_row_date [data-testid="stColumn"], .st-key-free_row_marital [data-testid="stColumn"]{
   flex:1 1 0 !important; min-width:0 !important; width:auto !important;}
+.st-key-free_row_date [data-testid="stColumn"]:nth-child(1){flex:3 1 0 !important;}
+.st-key-free_row_date [data-testid="stColumn"]:nth-child(n+2){flex:2 1 0 !important;}
+.st-key-free_row_date [data-baseweb="select"] > div{padding-left:6px !important; padding-right:2px !important;}
 [class*="st-key-free_chips_row"] [data-testid="stElementContainer"], [class*="st-key-free_chips_row"] [data-testid="stButtonGroup"]{width:100% !important; max-width:100% !important;}
 [class*="st-key-free_chips_row"] [role="radiogroup"]{flex-wrap:nowrap !important; overflow-x:auto !important; padding-bottom:6px; -webkit-overflow-scrolling:touch;}
 [class*="st-key-free_chips_row"] [role="radiogroup"] button{flex:0 0 auto !important; white-space:nowrap !important;}
@@ -609,41 +612,43 @@ def render_free_taste():
 
     elif step == 2:
         _bot("생년월일과 태어난 시를 선택해 주세요.")
-        st.caption("태어난 시를 모르면 '시간 모름'을 골라도 됩니다. 다만 시주를 알 수 없어 풀이가 덜 정확해집니다.")
-        gender = ans.get("gender", "여성")
-        with st.form("free_birth_form", border=False):
-            u_cal = st.radio("양력 / 음력", ["양력", "음력 평달", "음력 윤달"], horizontal=True, key="free_cal")
-            with st.container(key="free_row_date"):
-                c_y, c_mo, c_d = st.columns(3)
-            with c_y:
-                b_year = st.selectbox("태어난 해", list(range(2026, 1919, -1)), index=None,
-                                      placeholder="년", key="free_y")
-            with c_mo:
-                b_month = st.selectbox("월", list(range(1, 13)), index=None, placeholder="월", key="free_mo")
-            with c_d:
-                b_day = st.selectbox("일", list(range(1, 32)), index=None, placeholder="일", key="free_d")
-            b_time = st.selectbox("태어난 시간", TIME_OPTIONS, index=None,
-                                  placeholder="시간을 골라 주세요", key="free_time")
-            go2 = st.form_submit_button("다음 ▶", use_container_width=True)
-        if go2:
-            if b_year is None or b_month is None or b_day is None:
-                st.error("🚨 년·월·일을 모두 골라 주세요.")
-            elif not b_time:
-                st.error("🚨 태어난 시간을 골라 주세요. (모르면 '시간 모름')")
-            else:
-                yy, mm, dd = int(b_year), int(b_month), int(b_day)
-                is_lunar, is_leap = ("음력" in u_cal), ("윤달" in u_cal)
-                try:
-                    good = calc_pillars(yy, mm, dd, is_lunar, is_leap, "시간 모름") is not None
-                except Exception:
-                    good = False
-                if not good:
-                    st.error("🚨 없는 날짜예요. 날짜(특히 음력 윤달 여부)를 다시 확인해 주세요.")
-                else:
-                    ans.update({"y": yy, "m": mm, "d": dd, "is_lunar": is_lunar, "is_leap": is_leap,
-                                "cal_label": u_cal, "date_label": f"{yy}년 {mm}월 {dd}일", "time": b_time})
-                    st.session_state["free_step"] = 4
-                    st.rerun()
+        st.caption("년·월·일과 태어난 시를 고르면 자동으로 다음으로 넘어갑니다.  \n태어난 시를 모르면 '시간 모름'을 골라 주세요. 다만 시주를 알 수 없어 풀이가 덜 정확해집니다.")
+        def _birth_next():
+            ss = st.session_state
+            yy, mm, dd, tt = ss.get("free_y"), ss.get("free_mo"), ss.get("free_d"), ss.get("free_time")
+            ss.pop("free_err2", None)
+            if yy is None or mm is None or dd is None or not tt:
+                return  # 네 칸이 모두 채워질 때까지 기다림
+            cal = ss.get("free_cal", "양력")
+            is_lunar, is_leap = ("음력" in cal), ("윤달" in cal)
+            try:
+                good = calc_pillars(int(yy), int(mm), int(dd), is_lunar, is_leap, "시간 모름") is not None
+            except Exception:
+                good = False
+            if not good:
+                ss["free_err2"] = "🚨 없는 날짜예요. 날짜(특히 음력 윤달 여부)를 다시 확인해 주세요."
+                return
+            ans.update({"y": int(yy), "m": int(mm), "d": int(dd), "is_lunar": is_lunar, "is_leap": is_leap,
+                        "cal_label": cal, "date_label": f"{int(yy)}년 {int(mm)}월 {int(dd)}일", "time": tt})
+            ss["free_step"] = 4
+
+        st.radio("양력 / 음력", ["양력", "음력 평달", "음력 윤달"], horizontal=True, key="free_cal",
+                 on_change=_birth_next)
+        with st.container(key="free_row_date"):
+            c_y, c_mo, c_d = st.columns([3, 2, 2])
+        with c_y:
+            st.selectbox("태어난 해", list(range(2026, 1919, -1)), index=None,
+                         placeholder="년", key="free_y", on_change=_birth_next)
+        with c_mo:
+            st.selectbox("월", list(range(1, 13)), index=None, placeholder="월",
+                         key="free_mo", on_change=_birth_next)
+        with c_d:
+            st.selectbox("일", list(range(1, 32)), index=None, placeholder="일",
+                         key="free_d", on_change=_birth_next)
+        st.selectbox("태어난 시간", TIME_OPTIONS, index=None,
+                     placeholder="시간을 골라 주세요", key="free_time", on_change=_birth_next)
+        if st.session_state.get("free_err2"):
+            st.error(st.session_state["free_err2"])
         if st.button("◀ 처음부터", key="free_back2"):
             _restart()
 
