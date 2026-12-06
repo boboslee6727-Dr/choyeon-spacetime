@@ -181,6 +181,9 @@ def build_free_report(name, gender, marital, b_year, b_month, b_day, is_lunar, i
     w_val = db_json.get("wolryeong", {}).get(w_key, f"[{w_key}] 시공간 데이터 없음")
     i_val = db_json.get("ilju", {}).get(i_key, f"[{i_key}] 성품 데이터 없음")
     struct = db_json.get("ilju_structure", {}).get(i_key, ["구조 미상", "유형 미상", "성향 미상"])
+    wdetail = db_json.get("wolryeong_detail", {}).get(w_key, {})
+    injong = db_json.get("ilju_full_master", {}).get(i_key, {}).get("injong_beob", "")
+    spouse = db_json.get("ideal_spouse", {}).get(i_key, {})
     gyuk, _ = engine.get_gyukgook_detailed(ds, ys, ms, hs, mb, jjis=[hb, db, mb, yb], gans=[hs, ds, ms, ys])
 
     who = name if name else "손"   # 뒤에 '님'이 붙어 "손님"이 됩니다
@@ -207,7 +210,8 @@ def build_free_report(name, gender, marital, b_year, b_month, b_day, is_lunar, i
     # 줄 앞 빈칸·빈 줄이 있으면 화면이 HTML을 '코드'로 오해해 그대로 보여 주므로, 한 줄로 붙입니다
     page = "".join(line.strip() for line in page.splitlines())
     return {"html": page, "year": target_year, "gans": gans, "jjis": jjis, "yong": yong_str,
-            "samjae": cur_samjae, "gyuk": gyuk, "w_val": w_val, "i_val": i_val, "struct": struct, "age": age, "gender": gender}
+            "samjae": cur_samjae, "gyuk": gyuk, "w_val": w_val, "i_val": i_val, "struct": struct, "age": age, "gender": gender,
+            "wdetail": wdetail, "injong": injong, "spouse": spouse}
 
 # ------------------------------------------------------------------------------
 # 🔎 검색어 버튼별 쉬운 풀이 (엔진이 계산한 값을 쉬운 문장으로 바꿉니다)
