@@ -532,6 +532,13 @@ def chip_text(name, r):
         return ""
     return _tone(body + "\n\n" + _TEASER.get(name, ""), r.get("age", 0) >= 40)
 
+# 🔤 부드러운 글꼴(고운바탕 → 명조 계열)을 화면 전체(제목·버튼·입력칸·선택 목록)에 적용
+_SOFT_FONT_CSS = """<style>
+@import url('https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap');
+.stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp h5, .stApp h6, .stApp button, .stApp button p, .stApp button div, .stApp input, .stApp textarea, .stApp [data-testid="stSelectbox"] div, .stApp [data-testid="stRadio"] label p, .stApp [data-testid="stLinkButton"] a, .stApp [data-testid="stLinkButton"] p, [data-baseweb="popover"] li, [data-baseweb="popover"] [role="option"], [data-baseweb="popover"] [role="option"] div, [role="listbox"] li, [role="listbox"] div{font-family:'Gowun Batang','Noto Serif KR','Nanum Myeongjo',serif !important;}
+.stApp [data-testid="stMarkdownContainer"] p, .stApp [data-testid="stMarkdownContainer"] li, .stApp [data-testid="stCaptionContainer"] p{font-family:'Gowun Batang','Noto Serif KR','Nanum Myeongjo',serif !important;}
+.stApp [data-testid="stAlert"] *, .stApp [data-testid="stVerticalBlockBorderWrapper"] [data-testid="stMarkdownContainer"] p, .stApp [data-testid="stVerticalBlockBorderWrapper"] [data-testid="stMarkdownContainer"] li, .stApp .free-wrap, .stApp .free-wrap *{font-family:'Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif !important;}
+</style>"""
 
 def render_free_taste():
     # 🔐 비밀 주소 확인: Secrets에 FREE_KEY가 있으면, 주소 끝에 k=같은 글자가 있어야 입력 화면이 열립니다.
@@ -547,6 +554,8 @@ def render_free_taste():
         if str(_got).strip() == _need:
             st.session_state["free_pass"] = True
         else:
+            else:
+            st.markdown(_SOFT_FONT_CSS, unsafe_allow_html=True)
             st.markdown("### 🔍 내 사주팔자 무료보기")
             st.markdown("무료 사주보기는 **카카오톡 채널 '사주박사' 친구**가 되시면  \n보내 드리는 전용 주소로 열 수 있어요.")
             st.link_button("💬 카카오톡 채널 친구 추가하기", "https://pf.kakao.com/_xexizSX", use_container_width=True)
@@ -586,9 +595,10 @@ def render_free_taste():
 [class*="st-key-free_say_"] [data-testid="stMarkdownContainer"] a{text-indent:0;}
 [data-testid="stChatMessage"] p, [data-testid="stCaptionContainer"] p, [data-testid="stWidgetLabel"] p, [data-testid="stProgress"] p{font-family:'Gowun Batang','Noto Serif KR','Nanum Myeongjo',serif !important;}
 </style>""", unsafe_allow_html=True)
+    st.markdown(_SOFT_FONT_CSS, unsafe_allow_html=True)
 
     st.markdown("### 🔍 내 사주팔자 무료보기")
-    st.caption("생년월일시만 넣으면,  \n내 사주의 **네 기둥**을 바로 보여드려요.(무료)")
+    st.caption("생년월일시만 넣으면, \n내 사주의 **네 기둥**을 바로 보여드려요.(무료)")
 
     # ---------------- 대화형 입력 (4문항 + 확인) ----------------
     # 1 성별 → 2 생년월일+태어난 시(화면 2/3) → 4 혼인 여부(화면 3/3) → 5 확인 → 6 결과
