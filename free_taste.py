@@ -1,5 +1,5 @@
 # ==============================================================================
-# 🔍 내 사주팔자 살펴보기 ver 90.65 (무료 맛보기) - 1단계: 입력 + 사주 네 기둥 표
+# 🔍 내 사주팔자 살펴보기 (무료 맛보기) - 1단계: 입력 + 사주 네 기둥 표
 #   주소: (앱주소)/?mode=free   ← 카톡 환영 메시지에만 넣어 두는 주소
 #   - 입력한 생년월일은 저장하지 않습니다 (화면에 보여 주기만 함)
 #   - 계산은 유료 풀이와 똑같이 engine.py 를 그대로 사용합니다
@@ -207,7 +207,7 @@ def build_free_report(name, gender, marital, b_year, b_month, b_day, is_lunar, i
     # 줄 앞 빈칸·빈 줄이 있으면 화면이 HTML을 '코드'로 오해해 그대로 보여 주므로, 한 줄로 붙입니다
     page = "".join(line.strip() for line in page.splitlines())
     return {"html": page, "year": target_year, "gans": gans, "jjis": jjis, "yong": yong_str,
-            "gyuk": gyuk, "w_val": w_val, "i_val": i_val, "struct": struct, "age": age, "gender": gender}
+            "samjae": cur_samjae, "gyuk": gyuk, "w_val": w_val, "i_val": i_val, "struct": struct, "age": age, "gender": gender}
 
 # ------------------------------------------------------------------------------
 # 🔎 검색어 버튼별 쉬운 풀이 (엔진이 계산한 값을 쉬운 문장으로 바꿉니다)
@@ -562,6 +562,7 @@ def render_free_taste():
 [class*="st-key-free_say_"] [data-testid="stMarkdownContainer"] p{font-family:'Gowun Batang','Noto Serif KR','Nanum Myeongjo',serif !important; text-indent:1em; text-align:justify; text-justify:inter-character; word-break:break-all; line-height:1.95; font-size:16px; margin:0 0 14px 0;}
 [class*="st-key-free_say_"] [data-testid="stMarkdownContainer"] strong{font-weight:700;}
 [class*="st-key-free_say_"] [data-testid="stMarkdownContainer"] a{text-indent:0;}
+[data-testid="stChatMessage"] p, [data-testid="stCaptionContainer"] p, [data-testid="stWidgetLabel"] p, [data-testid="stProgress"] p{font-family:'Gowun Batang','Noto Serif KR','Nanum Myeongjo',serif !important;}
 </style>""", unsafe_allow_html=True)
 
     st.markdown("### 🔍 내 사주팔자 무료보기")
@@ -609,10 +610,10 @@ def render_free_taste():
             st.caption(f"✔ {_sl}")
 
     if step == 1:
-        _bot("이름이나 별명을 알려 주세요. (선택)")
-        st.text_input("이름 또는 별명 (선택)", max_chars=10, placeholder="비워 두셔도 됩니다",
+        _bot("이름이나 예명(별명)을 알려 주세요. (선택)")
+        st.text_input("이름 또는 예명(별명) (선택)", max_chars=10, placeholder="이름이나 예명(별명)",
                       key="free_name", label_visibility="collapsed")
-        st.caption("별명도 좋아요. 저장하지 않고 풀이에만 쓰여요. 비워 두면 '손님'이라고 불러 드려요.")
+        st.caption("예명(별명)도 좋아요. 저장하지 않고 풀이에만 써요. 적지 않으면 '손님'이라고 불러 드려요.")
         _bot("성별을 선택해 주세요.")
         pick = None
         with st.container(key="free_row_gender"):
@@ -721,7 +722,8 @@ def render_free_taste():
     if r:
         st.markdown("### 🌿 내 사주팔자")
         st.markdown(r["html"], unsafe_allow_html=True)
-        st.caption(f"※ 삼재는 {r['year']}년 기준이에요.")
+        if r.get("samjae", "해당 없음") != "해당 없음":
+            st.caption(f"※ 삼재는 {r['year']}년 기준이에요.")
         if r["no_time"]:
             st.caption("※ 태어난 시간을 모르면 시주(맨 왼쪽 기둥)를 알 수 없어서 풀이가 덜 정확해요.")
 
@@ -781,12 +783,13 @@ def render_free_taste():
                         st.write_stream(_typer(body))
                     else:
                         st.markdown(body)
-                    if _s["q"]:
-                        st.markdown(_tone(_s["q"], formal))
                     if _s.get("basic"):
                         if _base:
-                            st.markdown(f"[{_s['label']} 알아보기]({_order_link(_s['code'])})")
+                            st.markdown(f"*지금 풀이한 내용이 맞다고 느껴지시거나 더 자세한 풀이를 원하시면, "
+                                        f"다양한 풀이를 해 드릴 수 있으니 아래 [{_s['label']} 알아보기]({_order_link(_s['code'])})에서 알아보세요.*")
                     else:
+                        if _s["q"]:
+                            st.markdown(_tone(_s["q"], formal))
                         st.markdown(_locked_html(_tone(_s["fake"], formal), _s["lock"]), unsafe_allow_html=True)
                         if _base:
                             st.markdown(f"[{_s['label']} 신청하기]({_order_link(_s['code'])})")
