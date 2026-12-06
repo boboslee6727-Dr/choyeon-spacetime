@@ -554,7 +554,6 @@ def render_free_taste():
         if str(_got).strip() == _need:
             st.session_state["free_pass"] = True
         else:
-            else:
             st.markdown(_SOFT_FONT_CSS, unsafe_allow_html=True)
             st.markdown("### 🔍 내 사주팔자 무료보기")
             st.markdown("무료 사주보기는 **카카오톡 채널 '사주박사' 친구**가 되시면  \n보내 드리는 전용 주소로 열 수 있어요.")
