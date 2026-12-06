@@ -671,8 +671,9 @@ def render_free_taste():
                      placeholder="시간을 골라 주세요", key="free_time", on_change=_birth_next)
         if st.session_state.get("free_err2"):
             st.error(st.session_state["free_err2"])
-        if st.button("◀ 처음부터", key="free_back2"):
-            _restart()
+        if st.button("◀ 전 단계", key="free_back2"):
+            st.session_state["free_step"] = 1
+            st.rerun()
 
     elif step == 4:
         _bot("혼인 여부를 선택해 주세요.")
@@ -687,8 +688,9 @@ def render_free_taste():
             ans["marital"] = mpick
             st.session_state["free_step"] = 5
             st.rerun()
-        if st.button("◀ 처음부터", key="free_back4"):
-            _restart()
+        if st.button("◀ 전 단계", key="free_back4"):
+            st.session_state["free_step"] = 2
+            st.rerun()
 
     elif step == 5:
         st.markdown("##### ✅ 입력한 내용을 확인해 주세요")
@@ -707,15 +709,16 @@ def render_free_taste():
             except Exception:
                 out = None
             if out is None:
-                st.error("🚨 계산 중 문제가 생겼어요. 처음부터 다시 해 주세요.")
+                st.error("🚨 계산 중 문제가 생겼어요. 전 단계로 돌아가 다시 해 주세요.")
             else:
                 out["no_time"] = "모름" in b_time
                 out["time_label"] = b_time
                 st.session_state["free_result"] = out
                 st.session_state["free_step"] = 6
                 st.rerun()
-        if st.button("◀ 처음부터 다시", key="free_back5"):
-            _restart()
+        if st.button("◀ 전 단계", key="free_back5"):
+            st.session_state["free_step"] = 4
+            st.rerun()
 
     elif step == 6:
         st.caption(f"✔ {_summary_line()}")
