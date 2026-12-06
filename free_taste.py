@@ -1,5 +1,5 @@
 # ==============================================================================
-# 🔍 내 사주팔자 살펴보기 (무료 맛보기) - 1단계: 입력 + 사주 네 기둥 표
+# 🔍 내 사주팔자 살펴보기 ver 90.65 (무료 맛보기) - 1단계: 입력 + 사주 네 기둥 표
 #   주소: (앱주소)/?mode=free   ← 카톡 환영 메시지에만 넣어 두는 주소
 #   - 입력한 생년월일은 저장하지 않습니다 (화면에 보여 주기만 함)
 #   - 계산은 유료 풀이와 똑같이 engine.py 를 그대로 사용합니다
@@ -183,7 +183,7 @@ def build_free_report(name, gender, marital, b_year, b_month, b_day, is_lunar, i
     struct = db_json.get("ilju_structure", {}).get(i_key, ["구조 미상", "유형 미상", "성향 미상"])
     gyuk, _ = engine.get_gyukgook_detailed(ds, ys, ms, hs, mb, jjis=[hb, db, mb, yb], gans=[hs, ds, ms, ys])
 
-    who = name if name else "고객"
+    who = name if name else "손"   # 뒤에 '님'이 붙어 "손님"이 됩니다
     icon = "♂️" if gender == "남성" else "♀️"
     # 신청자 정보: 이름줄 + 양력줄 + 음력줄 (휴대폰에서 줄이 어색하게 꺾이지 않도록 따로 만듭니다)
     _tm = re.match(r"(\d\d:\d\d ~ \d\d:\d\d) \(([^)]+)\)시", time_str or "")
@@ -421,11 +421,11 @@ _PILLAR_ROLE = {"년주": "어린 시절·집안·조상의 자리", "월주": "
                 "일주": "나 자신과 배우자의 자리", "시주": "말년·자녀의 자리"}
 
 _TEASER = {
-    "태어난 시기와 성향": "💡 이 타고난 기운이 대운·세운과 만나 언제 힘을 얻고 언제 조심해야 하는지는 감명서에서 풀어 드려요.",
-    "사주팔자": "💡 이 네 기둥이 시기별 흐름(대운·세운)과 만나 내 인생에 어떻게 나타나는지는 감명서에서 풀어 드려요.",
-    "음양·오행": "💡 부족한 기운을 채우는 방법과 나에게 꼭 필요한 기운(용신)은 감명서에서 자세히 알려 드려요.",
-    "격국": "💡 이 그릇이 내 재물·직업·연애에서 어떻게 쓰이는지는 감명서에서 풀어 드려요.",
-    "일간과 십성": "💡 십성이 내 재물·직업·연애·건강에 어떻게 나타나는지는 감명서에서 풀어 드려요.",
+    "태어난 시기와 성향": "💡 이 타고난 기운이 대운·세운과 만나 언제 힘을 얻고 언제 조심해야 하는지는 정식 풀이에서 풀어 드려요.",
+    "사주팔자": "💡 이 네 기둥이 시기별 흐름(대운·세운)과 만나 내 인생에 어떻게 나타나는지는 정식 풀이에서 풀어 드려요.",
+    "음양·오행": "💡 부족한 기운을 채우는 방법과 나에게 꼭 필요한 기운(용신)은 정식 풀이에서 자세히 알려 드려요.",
+    "격국": "💡 이 그릇이 내 재물·직업·연애에서 어떻게 쓰이는지는 정식 풀이에서 풀어 드려요.",
+    "일간과 십성": "💡 십성이 내 재물·직업·연애·건강에 어떻게 나타나는지는 정식 풀이에서 풀어 드려요.",
 }
 
 
@@ -579,7 +579,7 @@ def render_free_taste():
     def _restart():
         for k in list(st.session_state.keys()):
             if k in ("free_step", "free_ans", "free_result", "free_time", "free_y", "free_mo", "free_d",
-                     "free_cal", "free_done", "free_scroll", "free_new", "free_lock", "free_round") or k.startswith("free_chip"):
+                     "free_cal", "free_name", "free_done", "free_scroll", "free_new", "free_lock", "free_round") or k.startswith("free_chip"):
                 st.session_state.pop(k, None)
         st.rerun()
 
@@ -609,6 +609,10 @@ def render_free_taste():
             st.caption(f"✔ {_sl}")
 
     if step == 1:
+        _bot("이름이나 별명을 알려 주세요. (선택)")
+        st.text_input("이름 또는 별명 (선택)", max_chars=10, placeholder="비워 두셔도 됩니다",
+                      key="free_name", label_visibility="collapsed")
+        st.caption("별명도 좋아요. 저장하지 않고 풀이에만 쓰여요. 비워 두면 '손님'이라고 불러 드려요.")
         _bot("성별을 선택해 주세요.")
         pick = None
         with st.container(key="free_row_gender"):
@@ -619,6 +623,7 @@ def render_free_taste():
                 pick = "남성"
         if pick:
             ans["gender"] = pick
+            ans["name"] = (st.session_state.get("free_name") or "").strip()
             st.session_state["free_step"] = 2
             st.rerun()
 
@@ -691,7 +696,7 @@ def render_free_taste():
             out = None
             b_time = ans.get("time", "시간 모름")
             try:
-                out = build_free_report("", ans.get("gender", "여성"),
+                out = build_free_report(ans.get("name", ""), ans.get("gender", "여성"),
                                         ("" if ans.get("marital") == "선택 없음" else ans.get("marital", "")),
                                         ans["y"], ans["m"], ans["d"], ans["is_lunar"], ans["is_leap"], b_time)
             except Exception:
@@ -732,7 +737,18 @@ def render_free_taste():
             _base = ""
 
         def _order_link(code):
-            return f"{_base}/?mode=order&product={code}"
+            # 앞에서 입력한 내용을 신청서가 미리 채우도록 링크에 함께 실어 보냅니다 (이름·성별·생년월일·시·혼인)
+            from urllib.parse import urlencode, quote
+            _q = {"mode": "order", "product": code}
+            try:
+                _q.update({"n": ans.get("name", ""), "g": ans.get("gender", ""),
+                           "mr": ans.get("marital", ""), "cal": ans.get("cal_label", ""),
+                           "y": ans.get("y", ""), "m": ans.get("m", ""), "d": ans.get("d", ""),
+                           "t": ans.get("time", "")})
+            except Exception:
+                pass
+            _q = {k: v for k, v in _q.items() if v not in ("", None)}
+            return f"{_base}/?" + urlencode(_q, quote_via=quote)
 
         def _typer(text, step=3, delay=0.016):
             for i in range(0, len(text), step):
@@ -759,7 +775,7 @@ def render_free_taste():
             body = "\n\n".join(_tone(p_, formal) for p_ in _s["paras"])
             with st.container(key=f"free_ans_{_n}"):
                 with st.chat_message("user"):
-                    st.markdown(f"**{nm}**")
+                    st.markdown(f"**{_fs.chip_title(nm)}**")
                 with st.container(key=f"free_say_{_n}"):
                     if _n == new_idx and hasattr(st, "write_stream"):
                         st.write_stream(_typer(body))
@@ -780,7 +796,7 @@ def render_free_taste():
             _ls = _fs.story(lock_pick, r)
             with st.container(key="free_lockbox", border=True):
                 st.markdown(f"**무료 풀이 {FREE_MAX}개를 모두 보셨어요.**  \n"
-                            f"'{lock_pick}' 풀이는 감명서에서 자세히 풀어 드려요.")
+                            f"'{_fs.chip_label(lock_pick)}' 풀이는 정식 풀이에서 자세히 풀어 드려요.")
                 if _ls and _base:
                     st.markdown(f"[{_ls['label']} 신청하기]({_order_link(_ls['code'])})")
 
@@ -791,7 +807,7 @@ def render_free_taste():
             if not opts:
                 continue
             st.caption(gtitle)
-            show = [("🔒 " + o) if left <= 0 else o for o in opts]
+            show = [("🔒 " + _fs.chip_label(o)) if left <= 0 else _fs.chip_label(o) for o in opts]
             with st.container(key=f"free_chips_row_{gi}"):
                 _ck = f"free_chip_{gi}_{rnd}"
                 if hasattr(st, "pills"):
@@ -799,7 +815,8 @@ def render_free_taste():
                 else:
                     _p = st.radio(gtitle, show, index=None, horizontal=True, key=_ck, label_visibility="collapsed")
             if _p:
-                pick = _p.replace("🔒 ", "")
+                _pl = _p.replace("🔒 ", "")
+                pick = _fs.CHIP_FROM_LABEL.get(_pl, _pl)
         if pick:
             if left <= 0:
                 st.session_state["free_lock"] = pick
@@ -825,11 +842,11 @@ def render_free_taste():
         try:
             import pipeline_manager as _pm
             _add_url = _pm.KAKAO_CHANNEL_ADD_URL
-            _order_url = f"{_pm.BASE_URL}/?mode=order&product=1-2"
+            _order_url = _order_link("1-2") if _base else f"{_pm.BASE_URL}/?mode=order&product=1-2"
         except Exception:
             _add_url, _order_url = "", ""
         st.markdown("---")
-        st.markdown("AI가 본 **기본 풀이**예요. 사주박사가 직접 검수하여 정성껏 감명한 풀이서는 "
+        st.markdown("AI가 본 **기본 풀이**예요. 사주박사가 직접 검수하여 정성껏 풀어 드리는 정식 풀이는 "
                     "유료 상품으로, **평생 소장할 수 있게** 보내 드려요 💕")
         if _order_url:
             st.markdown(f"👉 [새해 운세 신청하러 가기]({_order_url})")
