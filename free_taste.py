@@ -1,6 +1,6 @@
 # ==============================================================================
 # 🔍 내 사주팔자 살펴보기 (무료 맛보기) - 1단계: 입력 + 사주 네 기둥 표
-#   주소: (앱주소)/?mode=free   ← 카톡 환영 메시지에만 넣어 두는 주소
+#   주소: (앱주소)/?mode=free&k=비밀글자   ← 카톡 환영 메시지에만 넣어 두는 주소 (비밀글자는 Secrets의 FREE_KEY)
 #   - 입력한 생년월일은 저장하지 않습니다 (화면에 보여 주기만 함)
 #   - 계산은 유료 풀이와 똑같이 engine.py 를 그대로 사용합니다
 #   - 화면: 사주원국 표 + 마스터바(용신 바 포함) + 황금 텍스트 (유료 풀이 첫머리와 같은 부품)
@@ -534,6 +534,24 @@ def chip_text(name, r):
 
 
 def render_free_taste():
+    # 🔐 비밀 주소 확인: Secrets에 FREE_KEY가 있으면, 주소 끝에 k=같은 글자가 있어야 입력 화면이 열립니다.
+    #    (FREE_KEY를 아직 안 넣었으면 지금처럼 누구나 열림 → 안전하게 순서대로 적용 가능)
+    try:
+        _need = str(st.secrets.get("FREE_KEY", "") or "").strip()
+    except Exception:
+        _need = ""
+    if _need and not st.session_state.get("free_pass"):
+        _got = st.query_params.get("k", "")
+        if isinstance(_got, list):
+            _got = _got[0] if _got else ""
+        if str(_got).strip() == _need:
+            st.session_state["free_pass"] = True
+        else:
+            st.markdown("### 🔍 내 사주팔자 무료보기")
+            st.markdown("무료 사주보기는 **카카오톡 채널 '사주박사' 친구**가 되시면  \n보내 드리는 전용 주소로 열 수 있어요.")
+            st.link_button("💬 카카오톡 채널 친구 추가하기", "https://pf.kakao.com/_xexizSX", use_container_width=True)
+            st.caption("친구 추가 후 환영 메시지의 [무료사주보기]를 눌러 주세요.")
+            return
     # 화면 꾸밈(전체 CSS) + 폭 좁게(휴대폰 보기 좋게)
     st.markdown(html_views.get_global_css(), unsafe_allow_html=True)
     st.markdown("""<style>
