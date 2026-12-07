@@ -555,6 +555,7 @@ def render_free_taste():
             st.session_state["free_pass"] = True
         else:
             st.markdown(_SOFT_FONT_CSS, unsafe_allow_html=True)
+            st.markdown("<style>.stApp [data-testid='stLinkButton'] a{background:#FEE500 !important; border:1px solid #F5D800 !important; color:#191919 !important;} .stApp [data-testid='stLinkButton'] a:hover{background:#FADA0A !important; border-color:#E8C900 !important;} .stApp [data-testid='stLinkButton'] a p{color:#191919 !important; font-weight:700 !important;}</style>", unsafe_allow_html=True)
             st.markdown("<div style=\"font-family:'Gowun Batang','Noto Serif KR',serif; font-size:21px; font-weight:700; margin:4px 0 10px 0;\">🔍 내 사주팔자 무료보기</div>", unsafe_allow_html=True)
             st.markdown("<div style=\"font-family:'Gowun Batang','Noto Serif KR',serif; font-size:15px; line-height:1.8; margin-bottom:10px;\">무료 사주보기는<br><b>카카오톡 채널 '사주박사'</b><br>친구가 되시면 열 수 있어요.</div>", unsafe_allow_html=True)
             st.link_button("💬 카카오톡 채널 친구 추가하기", "https://pf.kakao.com/_xexizSX", use_container_width=True)
