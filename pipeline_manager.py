@@ -553,7 +553,7 @@ div.stButton > button:hover, div.stButton > button:active { background-color: #3
 <span style='font-size: 17px; font-weight: bold; color: #E53935;'>🎁 [ Win-Win 친구 소개 이벤트 ]</span>
 </div>
 <div style='font-size: 14.5px; color: #31333F; line-height: 1.6; text-align: center; margin-bottom: 15px;'>
-친구에게 '사주박사'를 소개해 주세요! <br> 친구가 카톡 채널을 추가하면 <br> <b>할인 쿠폰</b>을 받을 수 있어요! 💥🎉
+친구에게 [사주박사]를 소개해 주세요! <br> 친구가 카톡 채널을 추가하고 신청서에 <br> 소개해 주신 분 성함을 적으면 <br> <b>두 분 모두 5,500원 쿠폰</b>을 드려요! 💥🎉
 </div>
 <div id="kbtn" onclick="shareKakao()" style='display:block; cursor:pointer; background-color:#FEE500; color:#191919; text-align:center; padding:14px 20px; border-radius:10px; font-weight:bold; font-size:15px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); width: 100%; box-sizing:border-box;'>
 🟡 친구에게 카톡 보내기 (문구 자동 복사)
