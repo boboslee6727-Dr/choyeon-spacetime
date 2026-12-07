@@ -822,6 +822,8 @@ function shareKakao() {{
 
     coupon_code = st.text_input("🎁 할인 쿠폰 번호 (선택, 카카오톡 발급)", placeholder="발급받으신 쿠폰 번호를 입력해 주세요", key="order_coupon_code")
 
+    referrer_name = st.text_input("🎁 소개해 주신 분 (선택, 성함 또는 카톡 이름)", placeholder="친구 소개로 오셨다면 소개해 주신 분 이름을 적어 주세요", key="order_referrer")
+
     st.markdown("<div style='height:10px;'></div>", unsafe_allow_html=True)
     agree = st.checkbox("개인정보 수집 및 사주풀이 서비스 제공에 동의합니다. :red[(필수)]", key="order_agree")
     agree_marketing = st.checkbox("이벤트, 할인 등 마케팅 정보 문자 수신에 동의합니다. (선택)", key="order_agree_marketing")
@@ -846,6 +848,8 @@ function shareKakao() {{
                 meta_data['partner_birth'] = p_partner_birth.isoformat()
         if coupon_code and coupon_code.strip():
             meta_data['coupon_code'] = coupon_code.strip()
+        if referrer_name and referrer_name.strip():
+            meta_data['referrer'] = referrer_name.strip()
         if is_naming:
             if not naming_ok:
                 st.error("🚨 이름 정보(성씨·이름 한자)를 모두 골라 주세요.")
