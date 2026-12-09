@@ -455,7 +455,7 @@ def render_customer_order_form():
         try:
             st.warning("받은 주소 값: " + str(dict(st.query_params)))
         except Exception:
-            passzn
+            pass
 
     # 🎯 특정 상품 바로가기: URL의 ?product=1-4 등을 감지해서 대제목/소제목을 미리 선택해둠
     _product_from_url = get_safe_query_param("product")
