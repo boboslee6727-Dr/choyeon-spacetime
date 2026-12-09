@@ -826,7 +826,8 @@ function shareKakao() {{
 
     user_concern = st.text_area("✍️ 고민 상담 Q&A (선택)", height=100, max_chars=500, placeholder=_placeholder_text, key="order_user_concern")
 
-    coupon_code = st.text_input("🎁 할인 쿠폰 번호 (선택, 카카오톡 발급)", placeholder="발급받으신 쿠폰 번호를 입력해 주세요", key="order_coupon_code")
+    st.caption("🎁 카카오 쿠폰 화면에서 [쿠폰번호 복사하기]를 누른 뒤, 아래 칸에 붙여 넣어 주세요.")
+    coupon_code = st.text_input("🎁 할인 쿠폰 번호 (선택, 카카오톡 발급)", placeholder="복사한 쿠폰 번호를 붙여 넣어 주세요", key="order_coupon_code")
 
     referrer_name = st.text_input("🎁 소개해 주신 분 (선택, 성함 또는 카톡 이름)", placeholder="친구 소개로 오셨다면 소개해 주신 분 이름을 적어 주세요", key="order_referrer")
 
