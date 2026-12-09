@@ -450,6 +450,12 @@ def render_customer_order_form():
     _serial_from_url = get_safe_query_param("serial")
     if _serial_from_url and "order_coupon_code" not in st.session_state:
         st.session_state["order_coupon_code"] = _serial_from_url
+    # 🔧 임시 점검: 주소에 dbg=1 이 있으면 받은 값의 이름을 화면에 보여 줌 (시험 끝나면 삭제)
+    if get_safe_query_param("dbg") == "1":
+        try:
+            st.warning("받은 주소 값: " + str(dict(st.query_params)))
+        except Exception:
+            passzn
 
     # 🎯 특정 상품 바로가기: URL의 ?product=1-4 등을 감지해서 대제목/소제목을 미리 선택해둠
     _product_from_url = get_safe_query_param("product")
