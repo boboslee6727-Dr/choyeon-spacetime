@@ -2422,7 +2422,7 @@ if st.session_state.get('app_running', False):
             {info_h}
             {table_html}
             {master_bar_html}
-            {flow_html_dw}
+            {flow_html}
             <div style='break-before: page; page-break-before: always;'></div>
             """
             body_content = f"{_top_12}{formatted_ai}{closing_part}"
