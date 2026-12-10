@@ -1,5 +1,5 @@
 # ==============================================================================
-# app.py (ver 90.65 Master - Claude 전용 버젼 - 솔라피 가동)
+# app.py (ver 90.67 Master - Claude 전용 버젼 - 솔라피 가동)
 # ==============================================================================
 import streamlit as st
 import streamlit.components.v1 as components
@@ -30,7 +30,7 @@ get_oh_class = engine.get_oh_class
 # ==============================================================================
 # 1. 초기 설정 및 공통 함수
 # ==============================================================================
-APP_VERSION = "ver 90.65 Master"
+APP_VERSION = "ver 90.67 Master"
 st.set_page_config(page_title=f"초연시공 Claud{APP_VERSION}", layout="wide")
 
 # 화면 하단 "Hosted with Streamlit" 표시와 프로필 사진 숨기기 시도
@@ -2270,7 +2270,7 @@ if st.session_state.get('app_running', False):
         
         def get_prompt_var_name(u_prod):
             if "1-1" in u_prod: return "프롬프트_1_1_기본"
-            if "1-2" in u_prod: return "프롬프트_1_2_연도운"
+            if "1-2" in u_prod: return "프롬프트_1_2_연도운_신"
             if "1-3" in u_prod: return "프롬프트_1_3_월운"
             if "1-4" in u_prod: return "프롬프트_1_4_일운"
             if "2-1" in u_prod: return "프롬프트_2_1_재물운"
@@ -2413,7 +2413,7 @@ if st.session_state.get('app_running', False):
             _sw_cnt = [0]
             def _sw_first_only(m):
                 _sw_cnt[0] += 1
-                return (sewun_table_code + flow_html_dw) if _sw_cnt[0] == 1 else ""
+                return flow_html_dw if _sw_cnt[0] == 1 else ""
             formatted_ai = re.sub(_sw_pat, _sw_first_only, current_ai, flags=re.IGNORECASE)
             formatted_ai = sub_marker(formatted_ai, 'WOLUN_TABLE_HERE', wolun_table_code)
             
