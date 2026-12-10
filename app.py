@@ -2187,8 +2187,8 @@ if st.session_state.get('app_running', False):
             "ilun_kw_first": w_facts.get("ilun_kw_first", "변화 감지"),
             "ilun_kw_second": w_facts.get("ilun_kw_second", "변화 감지"),
             "unun_yongshin_status_str": engine.get_unun_yongshin_status(yongshin_fact_str, _cur_wol_pillar[0], _cur_wol_pillar[1], _sel_pillar_d[0], _sel_pillar_d[1]) if hasattr(engine, "get_unun_yongshin_status") else "",
-            "first_half_period": (re.sub(r'\d{4}년 ', '', seun_first_half) if u_product.startswith("1-2") else seun_first_half) if any(u_product.startswith(_p) for _p in ("1-1", "1-2", "2-4")) else re.sub(r'\d{4}년 ', '', wolun_first_half),
-            "second_half_period": (re.sub(r'^\d{4}년 ', '', seun_second_half) if u_product.startswith("1-2") else seun_second_half) if any(u_product.startswith(_p) for _p in ("1-1", "1-2", "2-4")) else re.sub(r'\d{4}년 ', '', wolun_second_half),
+            "first_half_period": (re.sub(r'\([^)]*\)', '', re.sub(r'\d{4}년 ', '', seun_first_half)) if u_product.startswith("1-2") else seun_first_half) if any(u_product.startswith(_p) for _p in ("1-1", "1-2", "2-4")) else re.sub(r'\d{4}년 ', '', wolun_first_half),
+            "second_half_period": (re.sub(r'\([^)]*\)', '', re.sub(r'\d{4}년 ', '', seun_second_half)) if u_product.startswith("1-2") else seun_second_half) if any(u_product.startswith(_p) for _p in ("1-1", "1-2", "2-4")) else re.sub(r'\d{4}년 ', '', wolun_second_half),
             "today_str": today_str,
             "samhyung_fact_str": engine.check_samhyung_facts([yb, mb, db, hb], dw_j_cur, sewun_j=engine.JI[(curr_year-1984)%60%12], wolun_j=_cur_wol_pillar[1], ilun_j=_sel_pillar_d[1]),
             "samhyung_potential_facts": engine.check_samhyung_facts([yb, mb, db, hb], dw_j_cur),
@@ -2416,6 +2416,7 @@ if st.session_state.get('app_running', False):
                 return ""
             formatted_ai = re.sub(_sw_pat, _sw_first_only, current_ai, flags=re.IGNORECASE)
             formatted_ai = sub_marker(formatted_ai, 'WOLUN_TABLE_HERE', wolun_table_code)
+            formatted_ai = sub_marker(formatted_ai, 'DAEWUN_TABLE_HERE', '')
             
             _top_12 = f"""
             {main_title_html}
