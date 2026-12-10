@@ -2413,11 +2413,19 @@ if st.session_state.get('app_running', False):
             _sw_cnt = [0]
             def _sw_first_only(m):
                 _sw_cnt[0] += 1
-                return flow_html_dw if _sw_cnt[0] == 1 else ""
+                return ""
             formatted_ai = re.sub(_sw_pat, _sw_first_only, current_ai, flags=re.IGNORECASE)
             formatted_ai = sub_marker(formatted_ai, 'WOLUN_TABLE_HERE', wolun_table_code)
             
-            body_content = f"{base_top_block.replace(un_html, '', 1) if un_html else base_top_block}{formatted_ai}{closing_part}"
+            _top_12 = f"""
+            {main_title_html}
+            {info_h}
+            {table_html}
+            {master_bar_html}
+            {flow_html_dw}
+            <div style='break-before: page; page-break-before: always;'></div>
+            """
+            body_content = f"{_top_12}{formatted_ai}{closing_part}"
             final_render_html = html_views.get_final_report_box(body_content) if hasattr(html_views, 'get_final_report_box') else f"<div class='vip-frame-box'>{body_content}</div>"
 
         elif u_product.startswith("1-3"):
