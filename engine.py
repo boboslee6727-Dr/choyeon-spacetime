@@ -3882,7 +3882,12 @@ def _is_daewun_first_half(age, dw_start_age):
 def _is_sewun_first_half(target_dt):
     y = target_dt.year
     naive_dt = target_dt.replace(tzinfo=None) if target_dt.tzinfo else target_dt
-    return dt_mod.datetime(y, 2, 4) <= naive_dt < dt_mod.datetime(y, 8, 7)
+    try:
+        ipchun = _true_term_day(y, 2)   # 그해 실제 입춘 날짜
+        ipchu = _true_term_day(y, 8)    # 그해 실제 입추 날짜
+    except Exception:
+        ipchun, ipchu = 4, 7
+    return dt_mod.datetime(y, 2, ipchun) <= naive_dt < dt_mod.datetime(y, 8, ipchu)
 
 def _is_wolun_first_half(target_dt):
     """그 날짜가 속한 월주의 절입일부터 15일 안이면 전반기(천간), 아니면 후반기(지지)"""
@@ -5161,6 +5166,11 @@ def get_time_block_relation_facts(jjis, wolun_j=None, ilun_j=None, now=None):
 def get_year_wolun_che_flow_str(year, ds, db, today=None):
     """올해 1~12월 월운의 체용(폭포수) 키워드를 월별로 계산"""
     ilju_lower_group = get_group_ss(get_ss(ds, db))
+    try:
+        _ipchun = _true_term_day(year, 2)   # 그해 실제 입춘 날짜
+        _ipchu = _true_term_day(year, 8)    # 그해 실제 입추 날짜
+    except Exception:
+        _ipchun, _ipchu = 4, 7
     lines = []
     for tm in range(1, 13):
         try:
@@ -5169,16 +5179,29 @@ def get_year_wolun_che_flow_str(year, ds, db, today=None):
             w_gan, w_ji = _to_hanja(m_p[0]), _to_hanja(m_p[1])
             che_1 = get_group_ss(get_ss(ds, w_gan))
             che_2 = get_group_ss(get_ss(ds, w_ji))
+            # 이 달의 실제 양력 날짜 구간(절입일 기준): 전반기=절입일부터 15일, 후반기=그 뒤 다음 절입일 전날까지
+            _start = dt_mod.date(year, tm, term_day)
+            if tm < 12:
+                _next = dt_mod.date(year, tm + 1, _get_term_day(year, tm + 1)[0])
+            else:
+                _next = dt_mod.date(year + 1, 1, _get_term_day(year + 1, 1)[0])
+            _e1 = _start + dt_mod.timedelta(days=14)
+            _s2 = _start + dt_mod.timedelta(days=15)
+            _e2 = _next - dt_mod.timedelta(days=1)
+            _rng = {
+                "전반기": f"{_start.month}월 {_start.day}일~{_e1.month}월 {_e1.day}일",
+                "후반기": f"{_s2.month}월 {_s2.day}일~{_e2.month}월 {_e2.day}일",
+            }
             parts = []
             for label, che, offs in (("전반기", che_1, 3), ("후반기", che_2, 17)):
                 dt0 = dt_mod.datetime(year, tm, min(term_day + offs, 28))
-                sy = year if dt0 >= dt_mod.datetime(year, 2, 4) else year - 1
+                sy = year if dt0 >= dt_mod.datetime(year, 2, _ipchun) else year - 1
                 sbase = (sy - 1984) % 60
                 sg, sj = _to_hanja(GAN[sbase % 10]), _to_hanja(JI[sbase % 12])
-                s_first = (sy == year) and (dt_mod.datetime(sy, 2, 4) <= dt0 < dt_mod.datetime(sy, 8, 7))
+                s_first = (sy == year) and (dt_mod.datetime(sy, 2, _ipchun) <= dt0 < dt_mod.datetime(sy, 8, _ipchu))
                 s_che = get_group_ss(get_ss(ds, sg if s_first else sj))
                 yong = get_execution_yong(che, ilju_lower_group)
-                parts.append(f"{label}[체({che})→{get_matrix_keyword(s_che, yong)}]")
+                parts.append(f"{label}({_rng[label]})[체({che})→{get_matrix_keyword(s_che, yong)}]")
             tag = f"{tm}월 {w_gan}{w_ji}월: " + " / ".join(parts)
             if tm == 1:
                 tag += " (전년도 세운 말기)"
@@ -5187,7 +5210,7 @@ def get_year_wolun_che_flow_str(year, ds, db, today=None):
             lines.append(tag)
         except Exception:
             continue
-    return f"[{year}년 월운 체용 흐름] " + " // ".join(lines) if lines else "월운 체용 정보 없음"
+    return (f"[{year}년 월운 체용 흐름 - 각 달은 양력 1일이 아니라 절입일부터 시작합니다. 달의 전반기는 절입일부터 15일, 후반기는 그 뒤 다음 절입일 전날까지이며, 양력 월초 며칠은 전달의 후반기에 속합니다] " + " // ".join(lines)) if lines else "월운 체용 정보 없음"
 
 
 def get_yeonin_wolun_flow_str(year0, ds, db, gender, today=None, span=10, max_years=3):
