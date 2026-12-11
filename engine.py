@@ -1,5 +1,5 @@
 # ==============================================================================
-# engine.py (ver 90.65 - 상품별 정리판)
+# engine.py (ver 90.68 - 상품별 정리판)
 # ==============================================================================
 import os
 import streamlit as st
@@ -5161,6 +5161,58 @@ def get_time_block_relation_facts(jjis, wolun_j=None, ilun_j=None, now=None):
                 parts.append(tag + f"{_CLK[b]}: 이 시간대의 글자({b})가 더해져 원국 및 그달·그날의 글자와 함께 축술미 삼형 완성 — " + ("·".join(_tg) if _tg else "원국") + " 쌓아 둔 기운이 움직이는 시간(입고·개고는 그날의 날짜별 설명을 따름)")
         lines.append(f"[{title}] " + (" / ".join(parts) if parts else "원국과 특이한 충·합·형 없음"))
     return "\n".join(lines)
+
+def get_month_week_flow_str(year, month, ds, db, today=None):
+    """한 달(절입일~다음 절입일 전날)을 달력의 주(일~토) 단위로 나누고, 주 안에서 월 전반기/후반기(절입 후 15일)의
+    경계와 절입일에서 다시 나누어, 구간마다 일운 키워드(폭포수: 체=그 날이 속한 월 반기의 월운 체, 용=그 날의 일운)를 센다."""
+    ilju_lower_group = get_group_ss(get_ss(ds, db))
+    term_day, _ = _get_term_day(year, month)
+    start = dt_mod.date(year, month, term_day)
+    if month < 12:
+        nxt = dt_mod.date(year, month + 1, _get_term_day(year, month + 1)[0])
+    else:
+        nxt = dt_mod.date(year + 1, 1, _get_term_day(year + 1, 1)[0])
+    end = nxt - dt_mod.timedelta(days=1)
+    wd_kr = ['월', '화', '수', '목', '금', '토', '일']
+    days = []
+    d = start
+    while d <= end:
+        half = 0 if (d - start).days < 15 else 1                      # 0=월 전반기(천간), 1=월 후반기(지지)
+        _, m_p, _ = get_true_year_month_pillar(d.year, d.month, d.day, 12, 0)
+        w_gan, w_ji = _to_hanja(m_p[0]), _to_hanja(m_p[1])
+        che = get_group_ss(get_ss(ds, w_gan if half == 0 else w_ji))
+        _, _, d_p = get_ganji_from_date(d.year, d.month, d.day)
+        i_gan, i_ji = _to_hanja(d_p[0]), _to_hanja(d_p[1])
+        kws = []
+        for g in (get_group_ss(get_ss(ds, i_gan)), get_group_ss(get_ss(ds, i_ji))):
+            kw = get_matrix_keyword(che, get_execution_yong(g, ilju_lower_group))
+            kws += [x.strip() for x in kw.split(",") if x.strip()]
+        days.append({"date": d, "half": half, "kws": kws})
+        d += dt_mod.timedelta(days=1)
+    blocks, cur = [], []
+    for x in days:
+        if cur:
+            p = cur[-1]
+            new_week = (x["date"].weekday() == 6)                      # 일요일이면 새 주
+            if new_week or x["half"] != p["half"]:
+                blocks.append(cur); cur = []
+        cur.append(x)
+    if cur: blocks.append(cur)
+    lines = []
+    for b in blocks:
+        a, z = b[0]["date"], b[-1]["date"]
+        cnt = {}
+        for x in b:
+            for k in x["kws"]:
+                cnt[k] = cnt.get(k, 0) + 1
+        top = sorted(cnt.items(), key=lambda t: (-t[1], t[0]))[:5]
+        rng = f"{a.month}/{a.day}~{z.month}/{z.day}" if a != z else f"{a.month}/{a.day}"
+        tag = "월 전반기" if b[0]["half"] == 0 else "월 후반기"
+        past = " [이미 지난 구간]" if (today is not None and z < today) else ""
+        lines.append(f"{tag}({rng}, {wd_kr[a.weekday()]}~{wd_kr[z.weekday()]}, {len(b)}일)[일운 키워드: " + ", ".join(f"{k}({n})" for k, n in top) + f"]{past}")
+    return (f"[{year}년 {month}월 주별 흐름 - 달은 절입일부터 시작하고 월 전반기는 절입일부터 15일입니다. 주는 일요일에 시작하며, 월 전반기·후반기 경계와 절입일에서 나뉩니다. "
+            "괄호 숫자는 그 구간에서 키워드가 나온 횟수입니다] " + " // ".join(lines))
+
 
 def get_year_wolun_che_flow_str(year, ds, db, today=None):
     """올해 1~12월 월운의 체용(폭포수) 키워드를 월별로 계산"""
