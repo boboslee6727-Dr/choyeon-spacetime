@@ -1,5 +1,5 @@
 # ==============================================================================
-# app.py (ver 90.67 Master - Claude 전용 버젼 - 솔라피 가동)
+# app.py (ver 90.68 Master - Claude 전용 버젼 - 솔라피 가동)
 # ==============================================================================
 import streamlit as st
 import streamlit.components.v1 as components
@@ -30,7 +30,7 @@ get_oh_class = engine.get_oh_class
 # ==============================================================================
 # 1. 초기 설정 및 공통 함수
 # ==============================================================================
-APP_VERSION = "ver 90.67 Master"
+APP_VERSION = "ver 90.68 Master"
 st.set_page_config(page_title=f"초연시공 Claud{APP_VERSION}", layout="wide")
 
 # 화면 하단 "Hosted with Streamlit" 표시와 프로필 사진 숨기기 시도
@@ -2149,6 +2149,7 @@ if st.session_state.get('app_running', False):
             "sewun_relation_fact_str": engine.get_unun_relation_facts([hb, db, mb, yb], engine.JI[(curr_year-1984)%60%12], "세운", gans=[hs, ds, ms, ys], u_g=engine.GAN[(curr_year-1984)%60%10], yong=_yong_el),
             "sewun_relation_10y_str": sewun_relation_10y_str,
             "year_month_facts_str": engine.get_year_month_facts(target_year_val, ds, db, ys, yb, [hb, db, mb, yb], guiin_str, dw_j_cur, yong=engine.get_yongshin_elements(yongshin_fact_str), today=_now_kst.date(), gans=gans),
+            "month_week_flow_str": (engine.get_month_week_flow_str(selected_target_date.year, curr_m, ds, db, today=_now_kst.date()) if ("1-3" in u_product and hasattr(engine, "get_month_week_flow_str")) else ""),
             "year_wolun_che_flow_str": engine.get_year_wolun_che_flow_str(target_year_val, ds, db, today=_now_kst.date()) if hasattr(engine, "get_year_wolun_che_flow_str") else "",
             "yeonin_wolun_str": engine.get_yeonin_wolun_flow_str(_now_kst.year, ds, db, st.session_state.get("u_g", "여성"), today=_now_kst.date()) if hasattr(engine, "get_yeonin_wolun_flow_str") else "",
             "cheongan_hap_fact_str": engine.get_cheongan_hap_fact(ys, ms, ds, hs, jjis=[yb, mb, db, hb], gender=gender) if hasattr(engine, "get_cheongan_hap_fact") else "",
