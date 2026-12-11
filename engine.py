@@ -5214,6 +5214,34 @@ def get_month_week_flow_str(year, month, ds, db, today=None):
             "괄호 숫자는 그 구간에서 키워드가 나온 횟수입니다] " + " // ".join(lines))
 
 
+def get_week_day_kw_str(target_date, ds, db, today=None):
+    """선택한 날이 든 한 주(일~토)의 날마다 일운 키워드(폭포수: 체=그 날이 속한 월 반기의 월운 체, 용=그 날의 일운)를 만든다.
+    하루의 천간(전반기)과 지지(후반기) 키워드를 따로 적고, 그 날이 월 전반기/후반기 어디에 드는지도 적는다."""
+    ilju_lower_group = get_group_ss(get_ss(ds, db))
+    wd_kr = ['월', '화', '수', '목', '금', '토', '일']
+    s0 = target_date - dt_mod.timedelta(days=(target_date.weekday() + 1) % 7)
+    lines = []
+    for i in range(7):
+        d = s0 + dt_mod.timedelta(days=i)
+        y, m = d.year, d.month
+        if d.day < _get_term_day(y, m)[0]:
+            y, m = (y - 1, 12) if m == 1 else (y, m - 1)
+        start = dt_mod.date(y, m, _get_term_day(y, m)[0])
+        half = 0 if (d - start).days < 15 else 1
+        _, m_p, _ = get_true_year_month_pillar(d.year, d.month, d.day, 12, 0)
+        w_gan, w_ji = _to_hanja(m_p[0]), _to_hanja(m_p[1])
+        che = get_group_ss(get_ss(ds, w_gan if half == 0 else w_ji))
+        _, _, d_p = get_ganji_from_date(d.year, d.month, d.day)
+        i_gan, i_ji = _to_hanja(d_p[0]), _to_hanja(d_p[1])
+        k1 = get_matrix_keyword(che, get_execution_yong(get_group_ss(get_ss(ds, i_gan)), ilju_lower_group))
+        k2 = get_matrix_keyword(che, get_execution_yong(get_group_ss(get_ss(ds, i_ji)), ilju_lower_group))
+        tag = "월 전반기" if half == 0 else "월 후반기"
+        past = " [이미 지난 날]" if (today is not None and d < today) else ""
+        lines.append(f"{d.month}/{d.day}({wd_kr[d.weekday()]}) {i_gan}{i_ji}일, {tag}: 하루 앞쪽 키워드[{k1}] / 하루 뒤쪽 키워드[{k2}]{past}")
+    return ("[이번 주 요일별 일운 키워드 - 달은 절입일부터 시작하고 월 전반기는 절입일부터 15일입니다. 하루의 앞쪽은 그날 천간, 뒤쪽은 그날 지지가 이끕니다] "
+            + " // ".join(lines))
+
+
 def get_year_wolun_che_flow_str(year, ds, db, today=None):
     """올해 1~12월 월운의 체용(폭포수) 키워드를 월별로 계산"""
     ilju_lower_group = get_group_ss(get_ss(ds, db))
