@@ -2432,10 +2432,20 @@ if st.session_state.get('app_running', False):
 
         elif u_product.startswith("1-3"):
             # 1-3. 이번 달 운세 풀이 (월운)
-            formatted_ai = sub_marker(current_ai, 'SEWUN_TABLE_HERE', sewun_table_code)
-            formatted_ai = sub_marker(formatted_ai, 'WOLUN_TABLE_HERE', wolun_table_code + flow_html_mo)
-            
-            body_content = f"{base_top_block}{formatted_ai}{closing_part}"
+            formatted_ai = sub_marker(current_ai, 'SEWUN_TABLE_HERE', '')
+            formatted_ai = sub_marker(formatted_ai, 'WOLUN_TABLE_HERE', '')
+            formatted_ai = sub_marker(formatted_ai, 'DAEWUN_TABLE_HERE', '')
+            formatted_ai = sub_marker(formatted_ai, 'WEEKLY_CALENDAR_HERE', '')
+
+            _top_13 = f"""
+            {main_title_html}
+            {info_h}
+            {table_html}
+            {master_bar_html}
+            {flow_html}
+            <div style='break-before: page; page-break-before: always;'></div>
+            """
+            body_content = f"{_top_13}{formatted_ai}{closing_part}"
             final_render_html = html_views.get_final_report_box(body_content) if hasattr(html_views, 'get_final_report_box') else f"<div class='vip-frame-box'>{body_content}</div>"
 
         elif u_product.startswith("1-4"):
