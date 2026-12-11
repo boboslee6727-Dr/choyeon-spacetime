@@ -394,6 +394,16 @@ if is_admin_mode:
     f_name, f_gender, f_marital, f_cal = st.session_state.get('f_n', '상대방'), st.session_state.get('f_g', '남성'), st.session_state.get('f_m_stat', '선택'), st.session_state.get('f_c', '양력')
     f_y, f_m, f_d, f_t = st.session_state.get('p_y_in', 2000), st.session_state.get('p_m_in', 6), st.session_state.get('p_d_in', 15), st.session_state.get('p_t_key', '시간 모름')
 
+    # 🗓️ 고객이 신청서에서 고른 기간에 따라 풀이 기준일을 정함 (다음 달 → 다음 달 15일, 다음 주 → 다음 주 월요일)
+    _td_kst = dt_mod.datetime.now(pytz.timezone('Asia/Seoul')).date()
+    _op_adm = st.session_state.get('order_period', '')
+    if u_product.startswith("1-3") and _op_adm == "다음 달":
+        _ny_, _nm_ = (_td_kst.year + 1, 1) if _td_kst.month == 12 else (_td_kst.year, _td_kst.month + 1)
+        selected_target_date = dt_mod.date(_ny_, _nm_, 15)
+    elif u_product.startswith("1-4") and _op_adm == "다음 주(일)":
+        _wk_start = _td_kst - dt_mod.timedelta(days=(_td_kst.weekday() + 1) % 7)
+        selected_target_date = _wk_start + dt_mod.timedelta(days=8)
+
 else:
     with st.sidebar:
         def stop_ai():
@@ -442,7 +452,7 @@ else:
             key="main_category", 
             on_change=stop_ai
         )
-        _OPT_1 = ["1-1. 사주팔자와 총 운세 풀이", "1-2. 올 해의 운세 풀이", "1-3. 이번 달 운세 풀이", "1-4. 주간 및 일운 풀이"]
+        _OPT_1 = ["1-1. 사주팔자와 총 운세 풀이", "1-2. 올해/새해 운세 풀이", "1-3. 이번/다음 달 운세 풀이", "1-4. 이번/다음 주(일) 운세 풀이"]
         _OPT_2 = ["2-1. 재물운 특성화 풀이", "2-2. 연애운 특성화 풀이", "2-3. 진학운 특성화 풀이", "2-4. 직업운 특성화 풀이", "2-5. 건강운 특성화 풀이", "2-6. 이사 택일", "2-7. 개업 택일"]
         _OPT_3 = ["3-1. 결혼운 (궁합) 풀이", "3-2. 결혼 택일", "3-3. 출산 택일"]
         _OPT_4 = ["4-1. 이름 풀이", "4-2. 이름 바꾸기", "4-3. 신생아 이름짓기"]
@@ -457,6 +467,8 @@ else:
         u_product = "1-1. 사주팔자와 총 운세 풀이"
         if main_category == "1. 사주팔자와 운세 풀이 (개인)":
             u_product = st.radio("상세 풀이 항목:", _OPT_1, key="sub_category_1", on_change=stop_ai)
+            if u_product.startswith("1-2"):
+                st.radio("풀이 기간 (1-2):", ["올해", "새해"], index=None, horizontal=True, key="order_period_sb", on_change=stop_ai)
         elif main_category == "2. 테마별 특성화 풀이":
             u_product = st.radio("특성화 상품 선택:", _OPT_2, key="sub_category_2", on_change=stop_ai)
         elif main_category == "3. 결혼·재혼운 (궁합) 풀이":
@@ -840,7 +852,9 @@ if st.session_state.get('app_running', False):
         
     curr_year = selected_target_date.year
     # 12월에 접수된 1-2(올해의 운세)는 새해(내년) 운세로 풀이
-    new_year_mode = u_product.startswith("1-2") and selected_target_date.month == 12
+    _period_sel = (st.session_state.get('order_period', '') if is_admin_mode else (st.session_state.get('order_period_sb') or ''))
+    # 고객(또는 연구소)이 '새해'를 골랐으면 새해, '올해'를 골랐으면 올해, 고르지 않은 옛 주문은 예전처럼 12월이면 새해
+    new_year_mode = u_product.startswith("1-2") and (_period_sel == "새해" or (_period_sel == "" and selected_target_date.month == 12))
     if new_year_mode:
         curr_year += 1
     curr_m = selected_target_date.month if "1-3" in u_product else (engine.get_jeolgi_month_no(selected_target_date) if hasattr(engine, "get_jeolgi_month_no") else selected_target_date.month)
@@ -956,8 +970,8 @@ if st.session_state.get('app_running', False):
         
         if u_product.startswith("1-1"): report_title = "사주팔자 및 총 운세 풀이"
         elif u_product.startswith("1-2"): report_title = (f"{curr_year}년 신년 운세 풀이" if new_year_mode else "올 해의 운세 풀이")
-        elif u_product.startswith("1-3"): report_title = "이 달의 운세 풀이"
-        elif u_product.startswith("1-4"): report_title = "이번 주 및 일운의 운세 풀이"
+        elif u_product.startswith("1-3"): report_title = f"{selected_target_date.year}년 {curr_m}월 운세 풀이"
+        elif u_product.startswith("1-4"): report_title = (lambda _s0: f"{_s0.month}/{_s0.day}~{(_s0 + dt_mod.timedelta(days=6)).month}/{(_s0 + dt_mod.timedelta(days=6)).day} 한 주의 운세 풀이")(selected_target_date - dt_mod.timedelta(days=(selected_target_date.weekday() + 1) % 7))
         elif u_product.startswith("2-1"): report_title = "재물운 특성화 풀이"
         elif u_product.startswith("2-2"): report_title = "연애운 특성화 풀이"
         elif u_product.startswith("2-3"): report_title = "진학운 특성화 풀이"
@@ -2192,7 +2206,15 @@ if st.session_state.get('app_running', False):
             "unun_yongshin_status_str": engine.get_unun_yongshin_status(yongshin_fact_str, _cur_wol_pillar[0], _cur_wol_pillar[1], _sel_pillar_d[0], _sel_pillar_d[1]) if hasattr(engine, "get_unun_yongshin_status") else "",
             "first_half_period": (re.sub(r'\([^)]*\)', '', re.sub(r'\d{4}년 ', '', seun_first_half)) if u_product.startswith("1-2") else seun_first_half) if any(u_product.startswith(_p) for _p in ("1-1", "1-2", "2-4")) else re.sub(r'\d{4}년 ', '', wolun_first_half),
             "second_half_period": (re.sub(r'\([^)]*\)', '', re.sub(r'\d{4}년 ', '', seun_second_half)) if u_product.startswith("1-2") else seun_second_half) if any(u_product.startswith(_p) for _p in ("1-1", "1-2", "2-4")) else re.sub(r'\d{4}년 ', '', wolun_second_half),
-            "today_str": today_str,
+            "today_str": _now_kst.strftime("%Y년 %m월 %d일"),
+            "period_note_str": (
+                (f"[이 풀이의 대상 기간] 고객이 직접 고른 '다음 달'({curr_m}월) 풀이입니다. 글에서 '이번 달'이라는 말 대신 '다음 달' 또는 '{curr_m}월'이라고 쓰고, "
+                 f"오늘({_now_kst.strftime('%Y년 %m월 %d일')})은 이 달이 시작되기 전이므로 이 달의 모든 날짜는 앞으로의 일로 씁니다.")
+                if (u_product.startswith("1-3") and _period_sel == "다음 달") else
+                (f"[이 풀이의 대상 기간] 고객이 직접 고른 '다음 주'({(selected_target_date - dt_mod.timedelta(days=(selected_target_date.weekday() + 1) % 7)).month}/{(selected_target_date - dt_mod.timedelta(days=(selected_target_date.weekday() + 1) % 7)).day}~) 풀이입니다. "
+                 f"글에서 '이번 주' 대신 '다음 주'로 쓰고, 오늘({_now_kst.strftime('%Y년 %m월 %d일')})은 그 주가 시작되기 전이므로 모든 날짜는 앞으로의 일로 씁니다. "
+                 f"하루 단위 풀이는 다음 주 월요일({today_str}) 하루이며, 이 날을 가리킬 때 '오늘' 대신 '그날'이라고 씁니다.")
+                if (u_product.startswith("1-4") and _period_sel == "다음 주(일)") else ""),
             "samhyung_fact_str": engine.check_samhyung_facts([yb, mb, db, hb], dw_j_cur, sewun_j=engine.JI[(curr_year-1984)%60%12], wolun_j=_cur_wol_pillar[1], ilun_j=_sel_pillar_d[1]),
             "samhyung_potential_facts": engine.check_samhyung_facts([yb, mb, db, hb], dw_j_cur),
             "samhyung_sewun_facts": engine.check_samhyung_facts([yb, mb, db, hb], dw_j_cur, sewun_j=engine.JI[(curr_year-1984)%60%12]),
@@ -2924,6 +2946,7 @@ if st.session_state.get('app_running', False):
                 st.session_state['vip_stack_html'].append(final_clean_html)
 
                 next_product = _pkg_queue[0]
+                st.session_state['order_period'] = next((t for t in ("올해", "새해", "이번 달", "다음 달", "이번 주(일)", "다음 주(일)") if t in next_product), "")
                 st.session_state['admin_pkg_queue'] = _pkg_queue[1:]
                 if "1-" in next_product: st.session_state['main_category'], st.session_state['sub_category_1'] = "1. 사주팔자와 운세 풀이 (개인)", next_product
                 elif "2-" in next_product: st.session_state['main_category'], st.session_state['sub_category_2'] = "2. 테마별 특성화 풀이", next_product
