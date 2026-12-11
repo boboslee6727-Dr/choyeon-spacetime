@@ -1103,6 +1103,8 @@ def render_admin_panel():
                                 elif "3-" in r_prod_first: st.session_state['main_category'], st.session_state['sub_category_3'] = "3. 결혼·재혼운 (궁합) 풀이", r_prod_first
                                 elif "4-" in r_prod_first: st.session_state['main_category'], st.session_state['sub_category_4'] = "4. 이름 풀이 및 짓기", r_prod_first
 
+                                # 🗓️ 고객이 고른 풀이 기간(올해/새해, 이번 달/다음 달, 이번 주/다음 주)을 풀이 쪽에 전달
+                                st.session_state['order_period'] = next((t for t in ("올해", "새해", "이번 달", "다음 달", "이번 주(일)", "다음 주(일)") if t in r_prod_first), "")
                                 # 🆕 패키지 자동화: 남은 상품들을 대기열에 저장
                                 st.session_state['admin_pkg_queue'] = r_prod_list[1:]  # 첫 상품 뺀 나머지
                                 st.session_state.pop('vip_stack_html', None)  # 이전 찌꺼기 제거
