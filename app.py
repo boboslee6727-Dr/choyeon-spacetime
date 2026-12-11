@@ -2178,6 +2178,8 @@ if st.session_state.get('app_running', False):
             "ilun_relation_fact_str": engine.get_unun_relation_facts([hb, db, mb, yb], _sel_pillar_d[1], "일운", gans=[hs, ds, ms, ys], u_g=_sel_pillar_d[0], yong=_yong_el),
             "ilun_gongmang_fact": "; ".join([x for x in [("일 기준 공망" if (_sel_pillar_d[1] in str(i_gong) and _sel_pillar_d[1] not in _won_ji_h) else "")] if x]) or "(해당 없음 — 공망은 글에 한 글자도 쓰지 말 것)",
             "time_block_relation_str": engine.get_time_block_relation_facts([hb, db, mb, yb], wolun_j=_cur_wol_pillar[1], ilun_j=_sel_pillar_d[1], now=(_now_kst if selected_target_date == _now_kst.date() else None)),
+            "week_range_str": (lambda _s0: f"{_s0.month}/{_s0.day}~{(_s0 + dt_mod.timedelta(days=6)).month}/{(_s0 + dt_mod.timedelta(days=6)).day}")(selected_target_date - dt_mod.timedelta(days=(selected_target_date.weekday() + 1) % 7)),
+            "week_day_kw_str": (engine.get_week_day_kw_str(selected_target_date, ds, db, today=_now_kst.date()) if ("1-4" in u_product and hasattr(engine, "get_week_day_kw_str")) else ""),
             "week_day_facts_str": engine.get_period_day_facts(selected_target_date - dt_mod.timedelta(days=(selected_target_date.weekday() + 1) % 7), 7, ds, db, ys, yb, [hb, db, mb, yb], guiin_str, yong=engine.get_yongshin_elements(yongshin_fact_str), today=_now_kst.date(), gans=gans, keep_past=True),
 
             # ── H. 폭포수 체용 종합 · 삼형 · 반기 ──
