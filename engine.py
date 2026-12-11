@@ -926,7 +926,7 @@ def get_spouse_star_facts(ds, gans, jjis, gender="남"):
         if len(gs) < 4 or len(js) < 4 or not ds:
             return "배우자별 판정 정보가 부족함"
         pair = ("정재", "편재") if g == "남" else ("정관", "편관")
-        star = "아내별(재성)" if g == "남" else "남편별(관성)"
+        star = "아내별" if g == "남" else "남편별"
         _ro = lambda w: w + ("로" if w.endswith("재") else "으로")   # 편재→편재로, 편관→편관으로
         gan_hit, ji_hit = [], []          # (기둥인덱스, 십성)
         for i in (0, 2, 3):               # 천간: 일간 제외
@@ -956,18 +956,18 @@ def get_spouse_star_facts(ds, gans, jjis, gender="남"):
         back = 0 in pos
         day = any(i == 1 for i, _ in ji_hit)
         if day:
-            out.append(f"{star}이 배우자 자리(일지)에 직접 앉아 있어 인연이 가장 직접적")
+            out.append(f"{star}이 일지(나와 배우자·일상)에 직접 앉아 있어 인연이 가장 직접적")
         if front and not back:
-            out.append(f"{star}이 앞쪽 자리(년·월)에 있어 이른 시기에 이성 인연이 오기 쉬운 구조(나이를 단정하지 말 것)")
+            out.append(f"{star}이 앞쪽(년·월)에 있어 이른 시기에 이성 인연이 오기 쉬운 구조(나이를 단정하지 말 것)")
         elif back and not front:
-            out.append(f"{star}이 뒤쪽 자리(시)에 있어 늦게 올수록 안정적인 구조(나이를 단정하지 말 것)")
+            out.append(f"{star}이 뒤쪽(시)에 있어 늦게 올수록 안정적인 구조(나이를 단정하지 말 것)")
         elif front and back:
             out.append(f"{star}이 앞쪽(년·월)과 뒤쪽(시)에 모두 있어 이른 인연과 늦은 인연이 모두 열려 있는 구조")
 
         # 1-1) 만혼 쪽 부드러운 표현(자평명리학 14부: 시지·연지에만 있고 일지·월지에는 없는 경우)
         _ji_pos = {i for i, _ in ji_hit}
         if (_ji_pos & {0, 3}) and not (_ji_pos & {1, 2}):
-            out.append(f"{star}이 일지·월지에는 없고 가장자리 자리(년지·시지)에만 있어, 서둘러 정하기보다 충분히 알아보고 마음이 굳은 뒤에 인연을 정할수록 더 단단해지는 구조(나이는 말하지 말고, '늦게 결혼한다'고 단정하지 말 것)")
+            out.append(f"{star}이 일지·월지에는 없고 양쪽 끝(년지·시지)에만 있어, 서둘러 정하기보다 충분히 알아보고 마음이 굳은 뒤에 인연을 정할수록 더 단단해지는 구조(나이는 말하지 말고, '늦게 결혼한다'고 단정하지 말 것)")
 
         # 1-2) 조혼 쪽 부드러운 표현(자평명리학 14부 조혼사주)
         _HG2 = {frozenset(p) for p in ("甲己", "乙庚", "丙辛", "丁壬", "戊癸")}
@@ -986,12 +986,11 @@ def get_spouse_star_facts(ds, gans, jjis, gender="남"):
         has_j = any(s == pair[0] for s in all_ss)
         has_p = any(s == pair[1] for s in all_ss)
         if has_j and has_p:
-            out.append(f"{pair[0]}{'와' if pair[0].endswith('재') else '과'} {pair[1]}{'가' if pair[1].endswith('재') else '이'} 함께 있어(혼잡) 강하게 끌리는 쪽({pair[1]})과 안정을 주는 쪽({pair[0]}) 사이에서 마음이 갈리기 쉬움. 끌림은 {pair[1]} 쪽으로 가더라도 오래 가는 인연은 {pair[0]} 쪽 사람이 기준이라는 점을 짚을 것")
+            out.append("안정을 주는 별과 강하게 끌리는 별이 함께 있어(혼잡) 마음이 갈리기 쉬움. 끌림은 강하게 끌리는 별 쪽으로 가더라도 오래 가는 인연은 안정을 주는 별 쪽 사람이 기준이라는 점을 짚을 것")
         elif has_j:
-            out.append(f"{star}이 {_ro(pair[0])}만 있어 안정과 신뢰를 주는 인연을 만나기 쉬움")
+            out.append(f"{star}이 안정을 주는 쪽으로만 있어 안정과 신뢰를 주는 인연을 만나기 쉬움")
         else:
-            out.append(f"{star}이 {_ro(pair[1])}만 있어 강렬하고 자극적인 끌림을 따라 인연이 시작되기 쉬움")
-
+            out.append(f"{star}이 강하게 끌리는 쪽으로만 있어 강렬하고 자극적인 끌림을 따라 인연이 시작되기 쉬움")
         # 3) 천간·지지 구분
         if gan_hit and ji_hit:
             out.append(f"{star}이 겉(천간)과 속(지지) 모두에 있어 겉으로 만나는 인연과 속으로 맞는 실속이 함께 이어지는 구조")
