@@ -2224,7 +2224,9 @@ if st.session_state.get('app_running', False):
             "today_str": _now_kst.strftime("%Y년 %m월 %d일"),
             "period_note_str": (
                 (f"[이 풀이의 대상 기간] 고객이 직접 고른 '다음 달'({curr_m}월) 풀이입니다. 글에서 '이번 달'이라는 말 대신 '다음 달' 또는 '{curr_m}월'이라고 쓰고, "
-                 f"오늘({_now_kst.strftime('%Y년 %m월 %d일')})은 이 달이 시작되기 전이므로 이 달의 모든 날짜는 앞으로의 일로 씁니다.")
+                 f"오늘({_now_kst.strftime('%Y년 %m월 %d일')})은 이 달이 시작되기 전이므로 이 달의 모든 날짜는 앞으로의 일로 씁니다. "
+                 f"아래 지시문에 나오는 '이번 달'은 모두 이 풀이의 대상 달을 뜻하므로 글에서는 '다음 달' 또는 '{curr_m}월'로 바꾸어 쓰고, '이번 달'은 한 번도 쓰지 않습니다. "
+                 f"이 달 시작 앞의 며칠도 아직 오지 않은 때이므로 과거형으로 쓰지 않고 '~로 이어질 듯합니다'처럼 앞날의 말로 씁니다.")
                 if (u_product.startswith("1-3") and _period_sel == "다음 달") else
                 (f"[이 풀이의 대상 기간] 고객이 직접 고른 '다음 주'({(selected_target_date - dt_mod.timedelta(days=(selected_target_date.weekday() + 1) % 7)).month}/{(selected_target_date - dt_mod.timedelta(days=(selected_target_date.weekday() + 1) % 7)).day}~) 풀이입니다. "
                  f"글에서 '이번 주' 대신 '다음 주'로 쓰고, 오늘({_now_kst.strftime('%Y년 %m월 %d일')})은 그 주가 시작되기 전이므로 모든 날짜는 앞으로의 일로 씁니다. "
