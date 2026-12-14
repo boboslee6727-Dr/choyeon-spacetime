@@ -2858,6 +2858,9 @@ if st.session_state.get('app_running', False):
             # 기둥 이름 뒤에 붙은 '자리'(예: 나와 배우자 자리)는 '쪽'으로 바꿈
             clean_report_html = re.sub(r'(나와 배우자|배우자·일상|초년과 집안|집안·직장|직장과 부모|자녀와 말년|청년기|중년기|초년|말년|배우자)\s*자리(가|는|를|와|로|의|에|도|에서)?', lambda m: m.group(1) + ' 쪽' + {'가': '이', '는': '은', '를': '을', '와': '과', '로': '으로'}.get(m.group(2) or '', m.group(2) or ''), clean_report_html)
             clean_report_html = clean_report_html.replace('그 자리에서 바로', '바로')
+            # 용어 뜻을 괄호로 되풀이한 것("뜻인 ○○(뜻)")은 한 번만 남김
+            clean_report_html = re.sub(r'([가-힣 ,]{6,40}?)인 ([가-힣]{2,8})\(\1\)', r'\2(\1)', clean_report_html)
+            clean_report_html = clean_report_html.replace('전통 오행으로 보면', '타고난 기운으로 보면')
 
         # 손님 글에 '원국'이 노출되지 않게 '타고난 사주'로 바꿈 (4-x 타 감명서 비교 상품은 제외)
         if not str(u_product).startswith("5-"):
