@@ -298,7 +298,10 @@ def get_wolun_calendar_periods(target_year, target_month):
     if jul_day > 1:
         tail = f"{y}년 {m:02d}월 01일 ~ {y}년 {m:02d}월 {jul_day-1:02d}일({JUL[m]} 전날)"
     first = f"{y}년 {m:02d}월 {jul_day:02d}일({JUL[m]}) ~ {y}년 {m:02d}월 {jung_day-1:02d}일({JUNG[m]} 전날)"
-    second = f"{y}년 {m:02d}월 {jung_day:02d}일({JUNG[m]}) ~ {y}년 {m:02d}월 {last_day:02d}일(월말)"
+    # 후반기는 달력의 월말이 아니라 다음 절입 전날까지 (절기월 기준)
+    _ny, _nm = (y + (m == 12), m % 12 + 1)
+    _end = dt_mod.date(_ny, _nm, _true_term_day(_ny, _nm)) - dt_mod.timedelta(days=1)
+    second = f"{y}년 {m:02d}월 {jung_day:02d}일({JUNG[m]}) ~ {_end.year}년 {_end.month:02d}월 {_end.day:02d}일({JUL[_nm]} 전날)"
     return tail, first, second
 
 def get_wolun_half_periods(target_year, target_month):
