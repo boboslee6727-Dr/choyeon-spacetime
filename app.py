@@ -468,7 +468,11 @@ else:
         if main_category == "1. 사주팔자와 운세 풀이 (개인)":
             u_product = st.radio("상세 풀이 항목:", _OPT_1, key="sub_category_1", on_change=stop_ai)
             if u_product.startswith("1-2"):
-                st.radio("풀이 기간 (1-2):", ["올해", "새해"], index=None, horizontal=True, key="order_period_sb", on_change=stop_ai)
+                st.radio("풀이 기간 (1-2):", ["올해", "새해"], index=None, horizontal=True, key="order_period_sb_1-2", on_change=stop_ai)
+            elif u_product.startswith("1-3"):
+                st.radio("풀이 기간 (1-3):", ["이번 달", "다음 달"], index=None, horizontal=True, key="order_period_sb_1-3", on_change=stop_ai)
+            elif u_product.startswith("1-4"):
+                st.radio("풀이 기간 (1-4):", ["이번 주(일)", "다음 주(일)"], index=None, horizontal=True, key="order_period_sb_1-4", on_change=stop_ai)
         elif main_category == "2. 테마별 특성화 풀이":
             u_product = st.radio("특성화 상품 선택:", _OPT_2, key="sub_category_2", on_change=stop_ai)
         elif main_category == "3. 결혼·재혼운 (궁합) 풀이":
@@ -477,7 +481,18 @@ else:
             u_product = st.radio("이름 풀이 및 짓기 선택:", _OPT_4, key="sub_category_4", on_change=stop_ai)
         elif main_category == "5. 타 감명서 비교":
             u_product = st.radio("타 감명서 비교:", _OPT_5, key="sub_category_5", on_change=stop_ai)
-                
+
+        # 🗓️ 직접 실행 때도 '다음 달/다음 주'를 고르면 기준 날짜를 자동으로 맞춤 (신청서 경로와 같은 규칙)
+        _sbp = st.session_state.get(f"order_period_sb_{str(u_product)[:3]}") or ""
+        if str(u_product).startswith("1-3") and _sbp == "다음 달":
+            _ny2, _nm2 = (_today_kst.year + 1, 1) if _today_kst.month == 12 else (_today_kst.year, _today_kst.month + 1)
+            selected_target_date = dt_mod.date(_ny2, _nm2, 15)
+            st.caption(f"📌 다음 달 풀이: 기준일을 {_ny2}년 {_nm2}월 15일로 맞춥니다.")
+        elif str(u_product).startswith("1-4") and _sbp == "다음 주(일)":
+            _wk2 = _today_kst - dt_mod.timedelta(days=(_today_kst.weekday() + 1) % 7)
+            selected_target_date = _wk2 + dt_mod.timedelta(days=8)
+            st.caption(f"📌 다음 주 풀이: 기준일을 {selected_target_date.month}월 {selected_target_date.day}일(월)로 맞춥니다.")
+
         st.markdown("---")
         
         def sync_partner_gender():
@@ -852,7 +867,7 @@ if st.session_state.get('app_running', False):
         
     curr_year = selected_target_date.year
     # 12월에 접수된 1-2(올해의 운세)는 새해(내년) 운세로 풀이
-    _period_sel = (st.session_state.get('order_period', '') if is_admin_mode else (st.session_state.get('order_period_sb') or ''))
+    _period_sel = (st.session_state.get('order_period', '') if is_admin_mode else (st.session_state.get(f"order_period_sb_{str(u_product)[:3]}") or ''))
     # 고객(또는 연구소)이 '새해'를 골랐으면 새해, '올해'를 골랐으면 올해, 고르지 않은 옛 주문은 예전처럼 12월이면 새해
     new_year_mode = u_product.startswith("1-2") and (_period_sel == "새해" or (_period_sel == "" and selected_target_date.month == 12))
     if new_year_mode:
