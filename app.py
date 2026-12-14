@@ -2840,6 +2840,25 @@ if st.session_state.get('app_running', False):
             clean_report_html = re.sub(r'지금\s+(?:들어선\s+)?(?=[\'‘]' + _ny_yr + r'년)', '새해 ', clean_report_html)
             clean_report_html = clean_report_html.replace('올해', '새해')
 
+        # 1-2·1-3·1-4: 풀이 대상이 지금과 다른 달·주·해일 때 글 속 말투를 바로잡음
+        if str(u_product).startswith(("1-2", "1-3", "1-4")):
+            if str(u_product).startswith("1-3") and _period_sel == "다음 달":
+                clean_report_html = clean_report_html.replace('이번 달', '다음 달')
+            if str(u_product).startswith("1-4") and _period_sel == "다음 주(일)":
+                clean_report_html = clean_report_html.replace('이번 주', '다음 주')
+            # 풀이 해가 올해와 다르면(예: 12월에 신청한 1월 풀이) '올해'는 그 해의 연도로 씀
+            if (not new_year_mode) and selected_target_date.year != _now_kst.year:
+                _yy = f"{selected_target_date.year}년"
+                def _fix_olhae(m):
+                    _pr = m.group(1) or ''
+                    if re.fullmatch(r'\(\d{4}년\)', _pr): _pr = ''
+                    _pt = m.group(2) or ''
+                    return _yy + _pr + {'는': '은', '가': '이', '를': '을', '와': '과', '로': '으로'}.get(_pt, _pt)
+                clean_report_html = re.sub(r'올해(\([^)]{1,8}\))?(는|가|를|와|로)?', _fix_olhae, clean_report_html)
+            # 기둥 이름 뒤에 붙은 '자리'(예: 나와 배우자 자리)는 '쪽'으로 바꿈
+            clean_report_html = re.sub(r'(나와 배우자|배우자·일상|초년과 집안|집안·직장|직장과 부모|자녀와 말년|청년기|중년기|초년|말년|배우자)\s*자리(가|는|를|와|로|의|에|도|에서)?', lambda m: m.group(1) + ' 쪽' + {'가': '이', '는': '은', '를': '을', '와': '과', '로': '으로'}.get(m.group(2) or '', m.group(2) or ''), clean_report_html)
+            clean_report_html = clean_report_html.replace('그 자리에서 바로', '바로')
+
         # 손님 글에 '원국'이 노출되지 않게 '타고난 사주'로 바꿈 (4-x 타 감명서 비교 상품은 제외)
         if not str(u_product).startswith("5-"):
             clean_report_html = re.sub(r'(?<!사주)원국', '타고난 사주', clean_report_html)
