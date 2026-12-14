@@ -2844,6 +2844,7 @@ if st.session_state.get('app_running', False):
         if str(u_product).startswith(("1-2", "1-3", "1-4")):
             if str(u_product).startswith("1-3") and _period_sel == "다음 달":
                 clean_report_html = clean_report_html.replace('이번 달', '다음 달')
+                clean_report_html = clean_report_html.replace('오늘부터', '지금부터')
             if str(u_product).startswith("1-4") and _period_sel == "다음 주(일)":
                 clean_report_html = clean_report_html.replace('이번 주', '다음 주')
                 clean_report_html = clean_report_html.replace('오늘(그날)', '그날').replace('오늘', '그날')
@@ -2862,6 +2863,8 @@ if st.session_state.get('app_running', False):
             # 용어 뜻을 괄호로 되풀이한 것("뜻인 ○○(뜻)")은 한 번만 남김
             clean_report_html = re.sub(r'([가-힣 ,]{6,40}?)인 ([가-힣]{2,8})\(\1\)', r'\2(\1)', clean_report_html)
             clean_report_html = clean_report_html.replace('전통 오행으로 보면', '타고난 기운으로 보면')
+            clean_report_html = re.sub(r'(뜻하는|나타내는|상징하는|가리키는) 자리', r'\1 부분', clean_report_html)
+            clean_report_html = clean_report_html.replace('드러난 자리', '드러난 곳').replace('사기수도', '사람에게 속기 쉬운 기운')
 
         # 손님 글에 '원국'이 노출되지 않게 '타고난 사주'로 바꿈 (4-x 타 감명서 비교 상품은 제외)
         if not str(u_product).startswith("5-"):
