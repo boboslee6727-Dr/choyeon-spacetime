@@ -1,5 +1,5 @@
 # ==============================================================================
-# 🏮 사주박사: (ver 90.68) 신청접수 ~ AI 감명 ~ 솔라피 가동
+# 🏮 사주박사: (ver 90.65) 신청접수 ~ AI 감명 ~ 솔라피 가동
 # ==============================================================================
 import streamlit as st
 import sqlite3
@@ -26,9 +26,9 @@ KAKAO_CHANNEL_ADD_URL = "http://pf.kakao.com/_xexizSX/friend"
 # 💡 [핵심] 신버전 AI와 연동하기 위한 PRODUCT_MAP 정의 (DB 무결성 보호 + 감명서 타이틀 '풀이/추천' 적용)
 PRODUCT_MAP = {
     "1-1. 사주 및 운세 (정가 44,000원➡️특가 22,000원)": "사주팔자 및 운세 풀이",
-    "1-2. 올해/새해 운세 (정가 22,000원➡️특가 11,000원)": "올해/새해 운세 풀이",
-    "1-3. 이번/다음 달 운세 (정가 11,000원➡️특가 5,500원)": "이번/다음 달 운세 풀이",
-    "1-4. 이번/다음 주(일) 운세 (정가 11,000원➡️특가 5,500원)": "이번/다음 주(일) 운세 풀이",
+    "1-2. 올 해 운세 (정가 22,000원➡️특가 11,000원)": "올 해 운세 풀이",
+    "1-3. 이번 달 운세 (정가 11,000원➡️특가 5,500원)": "이번 달 운세 풀이",
+    "1-4. 주간/일 운세 (정가 11,000원➡️특가 5,500원)": "주간 및 일일 운세 풀이",
     "2-1. 재물운 (정가 22,000원➡️특가 11,000원)": "재물운 특성화 풀이",
     "2-2. 연애운 (정가 22,000원➡️특가 11,000원)": "연애운 특성화 풀이",
     "2-3. 진학운 (정가 22,000원➡️특가 11,000원)": "진학운 특성화 풀이",
@@ -45,22 +45,6 @@ PRODUCT_MAP = {
 }
 
 U_PRODUCT_LIST = list(PRODUCT_MAP.keys())
-
-# 🗓️ 고객이 신청서에서 직접 고르는 풀이 기간 (상품 번호: (이름 속 표시, 선택지))
-PERIOD_CHOICES = {
-    "1-2": ("올해/새해", ["올해", "새해"]),
-    "1-3": ("이번/다음 달", ["이번 달", "다음 달"]),
-    "1-4": ("이번/다음 주(일)", ["이번 주(일)", "다음 주(일)"]),
-}
-
-def apply_period_name(text, choice):
-    """상품 이름 속 '이번/다음 달' 같은 표시를 고객이 고른 말('다음 달')로 바꿔 줌"""
-    if not choice:
-        return text
-    for _tok, _opts in PERIOD_CHOICES.values():
-        if choice in _opts:
-            return text.replace(_tok, choice)
-    return text
 
 TIME_OPTIONS = [
     "시간 모름", "00:30 ~ 01:29 (朝子)시", "01:30 ~ 03:29 (丑)시", "03:30 ~ 05:29 (寅)시", "05:30 ~ 07:29 (卯)시", 
@@ -112,7 +96,8 @@ def _add_page_numbers(pdf_bytes, skip_cover=True, align="center", bottom_mm=7.5)
     reader = PdfReader(io.BytesIO(pdf_bytes))
     total = len(reader.pages)
     writer = PdfWriter()
-    for i, page in enumerate(reader.pages, start=1):
+    for i, _src in enumerate(reader.pages, start=1):
+        page = writer.add_page(_src)
         if not (skip_cover and i == 1):
             w, h = float(page.mediabox.width), float(page.mediabox.height)
             buf = io.BytesIO()
@@ -127,7 +112,6 @@ def _add_page_numbers(pdf_bytes, skip_cover=True, align="center", bottom_mm=7.5)
             c.save()
             buf.seek(0)
             page.merge_page(PdfReader(buf).pages[0])
-        writer.add_page(page)
     out = io.BytesIO()
     writer.write(out)
     return out.getvalue()
@@ -646,10 +630,10 @@ function shareKakao() {{
             for item in cat_items:
                 if st.checkbox(format_product_name(item), key=f"order_chk_{item}"):
                     selected_products.append(item)
-                    _pc = item[:3]
-                    if _pc in PERIOD_CHOICES:
-                        st.radio("👉 풀이 기간을 골라 주세요 :red[(필수)]", PERIOD_CHOICES[_pc][1],
-                                 index=None, horizontal=True, key=f"order_period_{_pc}")
+            # 12월에는 1-2 풀이가 새해 운세로 나간다는 안내
+            if prefix == "1-" and datetime.now(pytz.timezone('Asia/Seoul')).month == 12:
+                _ny = datetime.now(pytz.timezone('Asia/Seoul')).year + 1
+                st.caption(f"📌 12월에 신청하시는 '올해 운세'는  \n**{_ny}년 새해 운세**로 풀이해 드립니다.")
 
     def sync_partner_gender_order():
         u_val = st.session_state.get('order_gender', '여성')
@@ -853,15 +837,6 @@ function shareKakao() {{
     submitted = st.button("🏮 사주풀이 신청하기 ", type="primary", use_container_width=True)
 
     if submitted:
-        _period_names = {}
-        for _p in selected_products:
-            _c = _p[:3]
-            if _c in PERIOD_CHOICES:
-                _v = st.session_state.get(f"order_period_{_c}")
-                if not _v:
-                    st.error(f"🚨 {_c} 상품은 풀이 기간({PERIOD_CHOICES[_c][0]})을 먼저 골라 주세요.")
-                    return
-                _period_names[_p] = _v
         inflow_code = "직접접속"
         try:
             src_val = st.query_params.get("src", "")
@@ -927,8 +902,8 @@ function shareKakao() {{
         effective_rate = total_rate_pct if total_original > 0 else 0
         base_price_to_show = total_original
 
-        db_product_codes = " + ".join([apply_period_name(p, _period_names.get(p)) for p in selected_products])
-        clean_ui_names = [re.sub(r'\d-\d\.\s*', '', apply_period_name(PRODUCT_MAP.get(p, p), _period_names.get(p))) for p in selected_products]
+        db_product_codes = " + ".join(selected_products)
+        clean_ui_names = [re.sub(r'\d-\d\.\s*', '', PRODUCT_MAP.get(p, p)) for p in selected_products]
         ui_product_desc = " + ".join(clean_ui_names) + f" ({final_price:,}원)"
         order_id = str(uuid.uuid4())[:8]
 
@@ -1103,8 +1078,6 @@ def render_admin_panel():
                                 elif "3-" in r_prod_first: st.session_state['main_category'], st.session_state['sub_category_3'] = "3. 결혼·재혼운 (궁합) 풀이", r_prod_first
                                 elif "4-" in r_prod_first: st.session_state['main_category'], st.session_state['sub_category_4'] = "4. 이름 풀이 및 짓기", r_prod_first
 
-                                # 🗓️ 고객이 고른 풀이 기간(올해/새해, 이번 달/다음 달, 이번 주/다음 주)을 풀이 쪽에 전달
-                                st.session_state['order_period'] = next((t for t in ("올해", "새해", "이번 달", "다음 달", "이번 주(일)", "다음 주(일)") if t in r_prod_first), "")
                                 # 🆕 패키지 자동화: 남은 상품들을 대기열에 저장
                                 st.session_state['admin_pkg_queue'] = r_prod_list[1:]  # 첫 상품 뺀 나머지
                                 st.session_state.pop('vip_stack_html', None)  # 이전 찌꺼기 제거
