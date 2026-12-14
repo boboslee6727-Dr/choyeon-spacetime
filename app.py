@@ -2846,6 +2846,7 @@ if st.session_state.get('app_running', False):
                 clean_report_html = clean_report_html.replace('이번 달', '다음 달')
             if str(u_product).startswith("1-4") and _period_sel == "다음 주(일)":
                 clean_report_html = clean_report_html.replace('이번 주', '다음 주')
+                clean_report_html = clean_report_html.replace('오늘(그날)', '그날').replace('오늘', '그날')
             # 풀이 해가 올해와 다르면(예: 12월에 신청한 1월 풀이) '올해'는 그 해의 연도로 씀
             if (not new_year_mode) and selected_target_date.year != _now_kst.year:
                 _yy = f"{selected_target_date.year}년"
@@ -2856,7 +2857,7 @@ if st.session_state.get('app_running', False):
                     return _yy + _pr + {'는': '은', '가': '이', '를': '을', '와': '과', '로': '으로'}.get(_pt, _pt)
                 clean_report_html = re.sub(r'올해(\([^)]{1,8}\))?(는|가|를|와|로)?', _fix_olhae, clean_report_html)
             # 기둥 이름 뒤에 붙은 '자리'(예: 나와 배우자 자리)는 '쪽'으로 바꿈
-            clean_report_html = re.sub(r'(나와 배우자|배우자·일상|초년과 집안|집안·직장|직장과 부모|자녀와 말년|청년기|중년기|초년|말년|배우자)\s*자리(가|는|를|와|로|의|에|도|에서)?', lambda m: m.group(1) + ' 쪽' + {'가': '이', '는': '은', '를': '을', '와': '과', '로': '으로'}.get(m.group(2) or '', m.group(2) or ''), clean_report_html)
+            clean_report_html = re.sub(r'(나와 배우자|배우자·일상|초년과 집안|집안의 기반|직장과 부모의 기반|집안·직장|직장과 부모|자녀와 말년|청년기|중년기|초년|말년|배우자)\s*자리(가|는|를|와|로|의|에|도|에서)?', lambda m: m.group(1) + ' 쪽' + {'가': '이', '는': '은', '를': '을', '와': '과', '로': '으로'}.get(m.group(2) or '', m.group(2) or ''), clean_report_html)
             clean_report_html = clean_report_html.replace('그 자리에서 바로', '바로')
             # 용어 뜻을 괄호로 되풀이한 것("뜻인 ○○(뜻)")은 한 번만 남김
             clean_report_html = re.sub(r'([가-힣 ,]{6,40}?)인 ([가-힣]{2,8})\(\1\)', r'\2(\1)', clean_report_html)
