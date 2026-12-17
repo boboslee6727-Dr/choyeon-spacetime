@@ -24,6 +24,8 @@ W_DAEWUN = 10.0      # 대운 천간/지지 기본 힘
 W_SEWUN = 4.0        # 세운 천간/지지 기본 힘
 W_CHAR = 10.0        # 원국 글자 하나의 힘
 W_WOLJI = 15.0       # 월지(월령)는 1.5배
+YONG_MIN = 0.5        # 용신 오행이 들어오는 대운·세운 글자는 12운성으로 깎여도 최소 이 배율은 인정 (2026-12-17)
+_YO_CACHE = {}       # 사주별 용신 오행 계산 결과 보관
 SCALE_CHARS = 85.0   # 8자 기준 고정 눈금 (원국 합계 85점 = 평균 100)
 BLANK = ("-", "?", " ", "", None)
 
@@ -93,18 +95,30 @@ def compute_series(engine, ds, gans, jjis, birth_year, daewun_list, y_from, y_to
         st_y = int(birth_year) + int(m.group(1)) - 1
         periods.append((st_y, st_y + 9, dw))
 
+    _key = (ds, tuple(gans), tuple(jjis))
+    if _key not in _YO_CACHE:
+        _YO_CACHE[_key] = _yong_oh(engine, ds, gans, jjis)
+    ys_el = _YO_CACHE[_key]
+    _els = _group_elements(engine, ds)
+
+    def _cy(c, elem):
+        """용신 오행이 들어오는 글자는 12운성(절·묘 등)으로 힘이 깎여도 최소 YONG_MIN배는 인정"""
+        return max(c, YONG_MIN) if (elem and elem in ys_el) else c
+
     out = {}
     for y in range(y_from, y_to + 1):
         v = dict(base)
         for st_y, en_y, dw in periods:
             if st_y <= y <= en_y:
                 c = _coef(dw.get("un_sung"))
-                _add(v, engine.get_group_ss(dw.get("ss_gan")), W_DAEWUN * c)
-                _add_ji(v, engine, ds, dw.get("j_hanja"), W_DAEWUN * c)
+                _gg = engine.get_group_ss(dw.get("ss_gan"))
+                _add(v, _gg, W_DAEWUN * _cy(c, _els.get(_gg)))
+                _dj = dw.get("j_hanja")
+                _add_ji(v, engine, ds, _dj, W_DAEWUN * _cy(c, engine.get_color(SAYOUNG[_dj][-1][0]) if _dj in SAYOUNG else None))
         sg, sj = engine.GAN[(y - 4) % 10], engine.JI[(y - 4) % 12]
         c = _coef(engine.get_unsung(ds, sj))
-        _add(v, _grp(engine, ds, sg), W_SEWUN * c)
-        _add_ji(v, engine, ds, sj, W_SEWUN * c)
+        _add(v, _grp(engine, ds, sg), W_SEWUN * _cy(c, engine.get_color(sg)))
+        _add_ji(v, engine, ds, sj, W_SEWUN * _cy(c, engine.get_color(SAYOUNG[sj][-1][0])))
         out[y] = {g: v[g] * scale for g in GROUPS}
     return out, periods
 
