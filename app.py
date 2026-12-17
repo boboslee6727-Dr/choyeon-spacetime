@@ -214,7 +214,7 @@ def _qc_scan(html_text, product=""):
         for w in ("엔진", "시스템", "알고리즘", "프로그램", "연산", "인공지능", "천간", "지지 기운", "복음", "자형", "이혼", "일진", "대해수", "사실관계", "번지지는", "지나간 날입니다", "팩트폭격", "마스터 비기", "격합", "격충", "원국", "일간", "창고", "금고", "개고", "입묘", "사실문", "팩트", "상반기", "하반기", "비견", "겁재", "편관", "정관", "편인", "정인", "편재", "정재", "식상", "비겁", "재성", "관성", "인성"):
             
             _src = _body_txt if w in ("비견", "겁재", "편관", "정관", "편인", "정인", "편재", "정재", "식상", "비겁", "재성", "관성", "인성") else txt
-            hits = [m for m in re.finditer(("(?<![가-힣])자형" if w == "자형" else (w + ("(?!격|데)" if w == "편인" else "(?!격)"))), _src)]
+            hits = [m for m in re.finditer(("(?<![가-힣])자형" if w == "자형" else (w + ("(?!격|\\s?데)" if w == "편인" else "(?!격)"))), _src)]
             if hits:
                 a = max(0, hits[0].start() - 12)
                 out.append(f"'{w}' {len(hits)}번: …{_src[a:hits[0].end() + 12]}…")
@@ -2838,7 +2838,7 @@ if st.session_state.get('app_running', False):
             clean_report_html = re.sub(r'(' + _ny_yr + r'년[^<]{0,14}?[\'’]?)인 지금', r'\1인 새해', clean_report_html)
             clean_report_html = re.sub(r'현재\s*' + _ny_yr + r'\s*년운', _ny_yr + '년 운', clean_report_html)
             clean_report_html = re.sub(r'지금\s+(?:들어선\s+)?(?=[\'‘]' + _ny_yr + r'년)', '새해 ', clean_report_html)
-            clean_report_html = clean_report_html.replace('올해', '새해')
+            clean_report_html = clean_report_html.replace('올 한 해', '새해 한 해').replace('올 한해', '새해 한 해').replace('올해', '새해')
 
         # 1-2·1-3·1-4: 풀이 대상이 지금과 다른 달·주·해일 때 글 속 말투를 바로잡음
         if str(u_product).startswith(("1-2", "1-3", "1-4")):
@@ -2865,6 +2865,10 @@ if st.session_state.get('app_running', False):
             clean_report_html = clean_report_html.replace('전통 오행으로 보면', '타고난 기운으로 보면')
             clean_report_html = re.sub(r'(뜻하는|나타내는|상징하는|가리키는) 자리', r'\1 부분', clean_report_html)
             clean_report_html = clean_report_html.replace('드러난 자리', '드러난 곳').replace('사기수도', '사람에게 속기 쉬운 기운')
+
+        # 1-1~1-4: 기둥·시기 이름 뒤에 붙은 '자리'(예: 어린 시절 자리, 말년의 자리)를 '쪽'으로 바꿈
+        if str(u_product).startswith(("1-1", "1-2", "1-3", "1-4")):
+            clean_report_html = re.sub(r'(어린 시절과 집안 뿌리|어린 시절|집안 뿌리|집안의 뿌리|일상과 가까운 사람|직장·사회생활|남편|자녀|청년기|중년|말년|초년|일상)(?:의)?\s*자리(가|는|를|와|로|의|에서|에|도)?', lambda m: m.group(1) + ' 쪽' + {'가': '이', '는': '은', '를': '을', '와': '과', '로': '으로'}.get(m.group(2) or '', m.group(2) or ''), clean_report_html)
 
         # 손님 글에 '원국'이 노출되지 않게 '타고난 사주'로 바꿈 (4-x 타 감명서 비교 상품은 제외)
         if not str(u_product).startswith("5-"):
