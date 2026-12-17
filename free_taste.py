@@ -248,6 +248,14 @@ def _has_batchim(ch):
     return "가" <= ch <= "힣" and (ord(ch) - 0xAC00) % 28 != 0
 
 
+def _ah_formal(m):
+    c = m.group(1)
+    if not _has_batchim(c):
+        return m.group(0)
+    if (ord(c) - 0xAC00) % 28 == 8:
+        return chr(ord(c) + 9) + "니다"
+    return c + "습니다"
+
 def _tone(text, formal):
     if not formal:
         return text
@@ -260,7 +268,7 @@ def _tone(text, formal):
                  ("가까워요", "가깝습니다"), ("더해져요", "더해집니다"), ("띄어요", "띕니다"), ("봐요", "봅니다"),
                  ("살펴볼게요", "살펴보겠습니다"), ("아니에요", "아닙니다"), ("잡혀요", "잡힙니다")):
         t = t.replace(a, b)
-    t = re.sub(r"([가-힣])(아요|어요)", lambda m: (m.group(1) + "습니다") if _has_batchim(m.group(1)) else m.group(0), t)
+    t = re.sub(r"([가-힣])(아요|어요)", _ah_formal, t)
     return t
 
 
