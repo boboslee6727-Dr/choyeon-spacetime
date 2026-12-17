@@ -592,9 +592,12 @@ def render_free_taste():
   flex-direction:row !important; flex-wrap:nowrap !important; gap:8px !important;}
 .st-key-free_row_gender [data-testid="stColumn"], .st-key-free_row_date [data-testid="stColumn"], .st-key-free_row_marital [data-testid="stColumn"]{
   flex:1 1 0 !important; min-width:0 !important; width:auto !important;}
-.st-key-free_row_date [data-testid="stColumn"]:nth-child(1){flex:3 1 0 !important;}
-.st-key-free_row_date [data-testid="stColumn"]:nth-child(n+2){flex:2 1 0 !important;}
+.st-key-free_row_date [data-testid="stColumn"]:nth-child(1){flex:2.4 1 0 !important;}
+.st-key-free_row_date [data-testid="stColumn"]:nth-child(n+2){flex:2.3 1 0 !important;}
 .st-key-free_row_date [data-baseweb="select"] > div{padding-left:6px !important; padding-right:2px !important;}
+.st-key-free_row_date button[aria-label="Clear value"]{display:none !important;}
+.st-key-free_row_date input[role="combobox"]{padding-left:6px !important; padding-right:0 !important; min-width:0 !important;}
+.st-key-free_row_date button[aria-label="Open"]{padding-left:0 !important; padding-right:4px !important; width:24px !important; min-width:0 !important;}
 [class*="st-key-free_chips_row"] [data-testid="stElementContainer"], [class*="st-key-free_chips_row"] [data-testid="stButtonGroup"]{width:100% !important; max-width:100% !important;}
 [class*="st-key-free_chips_row"] [role="radiogroup"]{flex-wrap:nowrap !important; overflow-x:auto !important; padding-bottom:6px; -webkit-overflow-scrolling:touch;}
 [class*="st-key-free_chips_row"] [role="radiogroup"] button{flex:0 0 auto !important; white-space:nowrap !important;}
