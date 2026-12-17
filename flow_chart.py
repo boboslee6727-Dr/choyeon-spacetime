@@ -325,6 +325,42 @@ def yong_flow_fact(engine, ds, gans, jjis, by, daewun_list, mode, curr_year, cur
                 dw_lines.append(f"{_dw.get('age_range', '')} {_gj}대운: {_TIER_TXT[_tier(_m - own)]}(이 대운에서 가장 센 때는 {_pk - by + 1}세 무렵)")
             if dw_lines:
                 base_txt = base_txt[:-1] + " 대운별 기복(그림과 같은 기준, 100세까지): " + " / ".join(dw_lines) + "]"
+            # 타고난 출발점: 사주 여덟 글자만으로 본 다섯 기운의 많고 적음 (평균 100 기준)
+            try:
+                _nat = {gr: 0.0 for gr in GROUPS}
+                for _ch in gans:
+                    _add(_nat, _grp(engine, ds, _ch), W_CHAR)
+                for _i, _ch in enumerate(jjis):
+                    _add_ji(_nat, engine, ds, _ch, W_WOLJI if _i == 2 else W_CHAR)
+                _sc = 100.0 / (SCALE_CHARS / 5.0)
+                _NW = {2: "매우 많음", 1: "많은 편", 0: "보통", -1: "적은 편", -2: "매우 적음"}
+                _nt = []
+                for gr in GROUPS:
+                    _nv = _nat[gr] * _sc
+                    _nt.append(f"{gr}({GROUP_LABEL[gr]}) {_NW[_tier(_nv - 100.0, 50.0, 20.0)]}")
+                base_txt = base_txt[:-1] + " 타고난 출발점(1세 때, 사주 여덟 글자만으로 본 다섯 기운): " + ", ".join(_nt) + " — 사람마다 출발점이 다르고, 이후 흐르는 시간(대운·세운)이 바뀌면서 다섯 기운의 크기가 달라집니다.]"
+            except Exception:
+                pass
+            # 다섯 기운 각각이 어느 대운에서 평소보다 강하고 약한지 (각 기운 자신의 100세 평균과 견줌)
+            _own5 = {gr: sum(_sm[gr][y - _yrs[0]] for y in range(by, by + 100)) / 100.0 for gr in GROUPS}
+            _MEAN = {"비겁": "동료·친구·자립심", "식상": "표현·재능·활동", "재성": "재물·실행", "관성": "직장·책임·명예", "인성": "배움·문서·도움받는 힘"}
+            _SH = {2: "뚜렷하게 강함", 1: "조금 강함", -1: "조금 약함", -2: "뚜렷하게 약함"}
+            dw5 = []
+            for _st, _en, _dw in _periods:
+                if _st < by or _st > by + 99:
+                    continue
+                _ys = list(range(_st, min(_en, by + 99) + 1))
+                _gj = f"{_dw.get('c_hanja', '')}{_dw.get('j_hanja', '')}"
+                _items = []
+                for gr in GROUPS:
+                    _mm = sum(_sm[gr][y - _yrs[0]] for y in _ys) / len(_ys)
+                    _tt = _tier(_mm - _own5[gr])
+                    if _tt != 0:
+                        _items.append((abs(_mm - _own5[gr]), f"{gr}({_MEAN[gr]}) {_SH[_tt]}"))
+                _items.sort(key=lambda t: -t[0])
+                dw5.append(f"{_dw.get('age_range', '')} {_gj}대운: " + (", ".join(t[1] for t in _items) if _items else "다섯 기운이 모두 평소와 비슷함"))
+            if dw5:
+                base_txt = base_txt[:-1] + " 다섯 기운별 대운 기복(각 기운 자신의 평소와 견줌): " + " / ".join(dw5) + "]"
             try:
                 _cnt = {k: 0 for k in "목화토금수"}
                 for _c in list(gans) + list(jjis):
