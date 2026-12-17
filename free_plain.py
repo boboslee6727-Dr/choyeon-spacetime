@@ -123,7 +123,17 @@ def _pre(t):
     return t
 
 
+_KEEP = ("지지 않", "지지를 받", "지지해", "지지 받", "지지하")
+
+
 def _plain_text(t):
+    for i, k in enumerate(_KEEP):
+        t = t.replace(k, "\x02%d\x02" % i)
+    t = _plain_core(t)
+    return re.sub("\x02(\\d+)\x02", lambda m: _KEEP[int(m.group(1))], t)
+
+
+def _plain_core(t):
     t = _pre(t)
     t = _GRP_GLOSS.sub(lambda m: m.group(1) + (m.group(2) or ""), t)
     t = _PAREN_TERMS.sub("", t)
@@ -277,6 +287,12 @@ def _names(t):
         t = t.replace(a, b)
     t = re.sub(r"(?<![가-힣])말년(?!기)(?P<p>" + _PARS + r")?(?![가-힣])",
                lambda m: "말년기" + (_par("말년기", m.group("p")) if m.group("p") else ""), t)
+    # 간지 글자(을묘(乙卯) 등) 바로 앞의 이름은 년주·월주·일주·시주로 되돌림
+    _back = {"유년기": "년주", "청년기": "월주", "중장년기": "일주", "말년기": "시주"}
+    t = re.sub(r"(유년기|청년기|중장년기|말년기)(?= (?:\*\*)?[가-힣]{2}(?:\*\*)?\([\u4e00-\u9fff]{2}\))",
+               lambda m: _back[m.group(1)], t)
+    t = t.replace("의 네 부분으로 이루어져 있어요", "의 네 부분으로 이루어져 사주팔자를 이루고 있어요")
+    t = t.replace("부딪히는 **충**이라", "정면으로 부딪히는 관계라").replace("합하는 **합**이라", "손잡는 관계라")
     # 설명 문장을 이름 없이
     t = _REL_SENT.sub(_rel_sent, t)
     t = t.replace("직접 맞닿은 충보다", "바로 맞닿은 관계보다")
