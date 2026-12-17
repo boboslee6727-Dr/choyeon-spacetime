@@ -2104,6 +2104,7 @@ if st.session_state.get('app_running', False):
 
             # ── B. 원국 기본 팩트 ──
             "ds": ds, "db": db, "gyukgook_detail": gyukgook_detail,
+            "gyuk_name_fact": gyukgook, "w_val_fact": w_val, "i_val_fact": i_val,
             "ilju_master_prompt_context": ilju_master_context,
             "ilju_extra_context": ilju_extra_context,
             "saju_fact_summary": saju_fact_summary,
@@ -2448,7 +2449,6 @@ if st.session_state.get('app_running', False):
             {'' if ('대운의 흐름 (대운수' in formatted_ai) else un_html}
             {'' if (not flow_html or flow_html in formatted_ai) else flow_html}
             {intro_block}
-            {golden_text_code}
             {formatted_ai}
             {closing_part}
             """
