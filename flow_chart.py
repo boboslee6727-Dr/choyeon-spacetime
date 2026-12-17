@@ -312,6 +312,22 @@ def yong_flow_fact(engine, ds, gans, jjis, by, daewun_list, mode, curr_year, cur
             cur_age = curr_year - by + 1
             cur_i = min(max(cur_age // 10 - 1, 0), 8) if 10 <= cur_age < 100 else None
             base_txt = _gibok_fact("나이대", "나이대별", labels, vals, avg5, cur_i, g, el)
+            try:
+                _ag = list(range(1, 101))
+                _yv = [_val(by + _a - 1) for _a in _ag]
+                _pk = [(_yv[i], _ag[i]) for i in range(1, 99) if _yv[i] >= _yv[i - 1] and _yv[i] > _yv[i + 1]]
+                _pk.sort(key=lambda t: -t[0])
+                _top = []
+                for _v, _a in _pk:
+                    if all(abs(_a - _b) >= 5 for _b in _top):
+                        _top.append(_a)
+                    if len(_top) == 2:
+                        break
+                if _top:
+                    _s = ", ".join(f"{_a}세" for _a in _top)
+                    base_txt = base_txt[:-1] + f" 그림에서 이 기운이 가장 높이 오르는 정점: {_s} 무렵(앞의 것이 가장 높음). '가장 강한 때'는 나이대 평균이 아니라 이 정점 나이로 말해 주십시오.]"
+            except Exception:
+                pass
             own = sum(vals) / len(vals)
             dw_lines = []
             for _st, _en, _dw in _periods:
