@@ -7,6 +7,7 @@
 import re
 import engine
 import free_bg
+import free_plain
 
 GAN_KR = dict(zip("甲乙丙丁戊己庚辛壬癸", "갑을병정무기경신임계"))
 JI_KR = dict(zip("子丑寅卯辰巳午未申酉戌亥", "자축인묘진사오미신유술해"))
@@ -1305,6 +1306,6 @@ def story(chip, r):
     cl = _CLOSE.get(chip)
     if cl:
         paras = list(paras) + [_v(F, cl)]
-    paras = [_boldq(_fixb(p_)) for p_ in _split_paras(paras)]
+    paras = [_boldq(_fixb(p_)) for p_ in free_plain.plain_paras(_split_paras(paras))]
     return {"paras": paras, "q": _fixb(hook.get("q", "")), "lock": hook.get("lock", ""),
             "fake": _v(F, _FAKE), "code": code, "label": label, "basic": chip in BASIC_CHIPS}
