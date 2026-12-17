@@ -2436,6 +2436,8 @@ if st.session_state.get('app_running', False):
             formatted_ai = sub_marker(formatted_ai, 'CHOYEON_SIGN_HERE', '')
             # 다섯 기운의 흐름 그림은 2장 '1) 대운의 흐름' 소제목 바로 아래에 넣음 (소제목을 못 찾으면 아래 기본 자리에 그대로 나옴)
             if flow_html and flow_html not in formatted_ai:
+                formatted_ai = re.sub(r"(<div class='sub-title'[^>]*>\s*(?:<b>)?\s*1\)\s*대운의 흐름[^<]*(?:</b>)?\s*</div>)", lambda m: m.group(1) + "\n" + flow_html + "\n", formatted_ai, count=1)
+            if flow_html and flow_html not in formatted_ai:
                 formatted_ai = re.sub(r'(^[ \t]*(?:#{1,4}[ \t]*)?(?:\*\*)?1\)[ \t]*대운의 흐름[^\n]*\n)', lambda m: m.group(1) + flow_html + "\n", formatted_ai, count=1, flags=re.M)
             
             body_content = f"""
