@@ -272,7 +272,7 @@ def _gibok_fact(unit, scope, labels, vals, avg5, cur_i, g, el):
         _tr = _tier(gaps[cur_i])
         if _tr > 0 and vs.startswith("다섯 기운의 평균보다 낮은"):
             vs = "여전히 " + vs
-        cur = f" 지금 {labels[cur_i]}은 이 기운의 평소보다 보면 {_TIER_TXT[_tr]}이고, 다섯 기운의 평균과 견주면 {vs}입니다."
+        cur = f" 지금 {labels[cur_i]}{_jo(labels[cur_i].split('(')[0])} 이 기운이 {_TIER_TXT[_tr]}이고, 다섯 기운의 평균과 견주면 {vs}입니다."
     flat = ""
     if max(gaps) - min(gaps) < 10:
         flat = f" 이 구간에서 이 기운의 오르내림은 거의 없이 고른 흐름이니, 센 {unit}과 약한 {unit}을 억지로 만들어 말하지 말고 '큰 기복 없이 고른 흐름'이라고 풀이하십시오."
