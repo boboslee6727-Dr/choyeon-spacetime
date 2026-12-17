@@ -256,6 +256,18 @@ def _ah_formal(m):
         return chr(ord(c) + 9) + "니다"
     return c + "습니다"
 
+def _more_formal(t):
+    """위 목록에 없는 해요체 끝맺음(지쳐요·드릴게요·모여요 …)을 합니다체로 바꿉니다."""
+    t = t.replace("불러요", "부릅니다").replace("써요", "씁니다")
+    t = re.sub(r"([가-힣])게요", lambda m: (chr(ord(m.group(1)) - 8) + "겠습니다") if (ord(m.group(1)) - 0xAC00) % 28 == 8 else m.group(0), t)
+    t = re.sub(r"([가-힣])라요", lambda m: (chr(ord(m.group(1)) - 8) + "릅니다") if (ord(m.group(1)) - 0xAC00) % 28 == 8 else m.group(0), t)
+    t = re.sub(r"([가-힣])워요", lambda m: (chr(ord(m.group(1)) + 17) + "습니다") if (ord(m.group(1)) - 0xAC00) % 28 == 0 else m.group(0), t)
+    for a, b in (("져요", "집니다"), ("쳐요", "칩니다"), ("껴요", "낍니다"), ("겨요", "깁니다"), ("여요", "입니다"),
+                 ("내요", "냅니다"), ("태요", "탭니다"), ("서요", "섭니다")):
+        t = t.replace(a, b)
+    return t
+
+
 def _tone(text, formal):
     if not formal:
         return text
@@ -269,6 +281,7 @@ def _tone(text, formal):
                  ("살펴볼게요", "살펴보겠습니다"), ("아니에요", "아닙니다"), ("잡혀요", "잡힙니다")):
         t = t.replace(a, b)
     t = re.sub(r"([가-힣])(아요|어요)", _ah_formal, t)
+    t = _more_formal(t)
     return t
 
 
