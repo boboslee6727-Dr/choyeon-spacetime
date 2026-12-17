@@ -1,15 +1,19 @@
 # ==============================================================================
-# 🗣️ 무료 풀이 '쉬운 말 먼저, 용어는 괄호로 한 번만' 바꾸기
+# 🗣️ 무료 풀이 '명리 용어 없이 쉬운 우리말로' 바꾸기
 #   - free_story.py 의 story() 맨 끝에서 불러 씁니다. (다른 파일은 불러오지 않습니다)
-#   - 같은 풀이 안에서 용어가 처음 나올 때만 "쉬운말(용어)", 다시 나오면 쉬운 말만 씁니다.
+#   - 년주·월주·일주·시주 → 어린 시절·청년기·나 자신·말년, 십성 이름 → 쉬운 말
+#   - 장생·장성살·방합·도화살 같은 이름도 쉬운 우리말로 바꿉니다. (한자 글자 갑·자 등은 그대로)
 # ==============================================================================
 import re
+
 
 def _has_b(ch):
     return "가" <= ch <= "힣" and (ord(ch) - 0xAC00) % 28 != 0
 
+
 def _is_rieul(ch):
     return "가" <= ch <= "힣" and (ord(ch) - 0xAC00) % 28 == 8
+
 
 def _par(word, p):
     """word 마지막 글자에 맞는 조사로 고쳐 줍니다."""
@@ -35,100 +39,275 @@ def _par(word, p):
         return "이고" if b else "고"
     return p
 
-# 용어: (처음 나올 때 쓰는 쉬운 말, 용어)  /  다시 나올 때는 쉬운 말만
+
+_PARS = r"이라|인|이에요|예요|으로는|으로|로는|에게는|에게|에서는|에서도|에서|에는|이며|이고|이나|에도|에|은|는|이|가|을|를|과|와|로|의|도|만|까지|부터|보다|처럼"
+
+# 네 시기 이름
+_PIL = {"년주": "어린 시절", "월주": "청년기", "일주": "나 자신", "시주": "말년"}
+# 글자 위치 이름
+_POS = {"월지": "청년기의 속 기운", "일지": "나 자신의 속 기운", "년지": "어린 시절의 속 기운", "시지": "말년의 속 기운",
+        "월간": "청년기의 겉 기운"}
+# 일반 용어
 _T = {
-    "년주": "어린 시절 기둥", "월주": "청년기 기둥", "일주": "나의 기둥", "시주": "말년 기둥",
     "천간": "겉으로 드러난 기운", "지지": "속에 깔린 기운",
-    "월지": "태어난 달의 아래 글자", "일지": "나의 기둥 아래 글자", "년지": "태어난 해의 아래 글자", "시지": "태어난 시간의 아래 글자",
-    "월간": "태어난 달의 위 글자", "지장간": "속에 숨은 기운", "월령": "태어난 달의 계절 기운",
+    "지장간": "속에 숨은 기운", "월령": "태어난 달의 계절 기운",
     "격국": "내 사주의 그릇", "신약": "힘이 약한 편", "신강": "힘이 센 편", "용신": "힘이 되는 기운",
     "십성": "열 가지 관계", "신살": "도움과 주의 신호", "십이운성": "인생 에너지 단계", "운성": "인생 에너지 단계",
-    "12신살": "타고난 끼와 움직임", "궁위": "자리의 뜻", "일간": "나를 나타내는 글자",
+    "12신살": "타고난 끼와 움직임", "궁위": "자리의 뜻", "일반신살": "별 기운",
     "비겁": "나와 같은 힘", "식상": "표현하는 힘", "재성": "재물의 힘", "관성": "나를 다스리는 힘", "인성": "나를 돕는 배움의 힘",
 }
-# 십성 열 가지: 'X의 기운' 으로 나올 때는 '쉬운말 기운(X)', 혼자 나올 때는 '쉬운말 힘(X)'
+# 십성 열 가지: 'X의 기운' → '쉬운말 기운', 혼자 나오면 '쉬운말 힘'
 _SS = {
     "비견": "동료의", "겁재": "경쟁의", "식신": "재능의", "상관": "표현의",
     "편재": "큰 재물의", "정재": "꾸준한 재물의", "편관": "책임의", "정관": "명예·규칙의",
     "편인": "남다른 배움의", "정인": "보살핌의",
 }
-_SHORT = {"일간": "나의 글자"}   # 다시 나올 때 쓰는 짧은 말
-_SEEN = None
+_ALL = list(_PIL) + list(_POS) + list(_T) + list(_SS) + ["일간"]
+_ALL.sort(key=len, reverse=True)
+_ALLRE = "|".join(re.escape(x) for x in _ALL)
 
-_PARS = r"이라|인|이에요|예요|으로|에게|에서|에는|이며|이고|에|은|는|이|가|을|를|과|와|로|의|도|만|까지|부터|보다|처럼"
-def _par_pat():
-    return r"(?P<p>" + _PARS + r")?"
+# '(식신)' 처럼 괄호 안에 용어만 든 것, '(식상·재성)' 처럼 용어 나열은 지웁니다.
+_PAREN_TERMS = re.compile(r"\((?:%s)(?:[·, ]+(?:%s))*\)" % (_ALLRE, _ALLRE))
+# '비겁(나와 같은 기운)' 처럼 묶음 용어 뒤의 설명 괄호도 지웁니다.
+_GRP_GLOSS = re.compile(r"(비겁|식상|재성|관성|인성)(\*\*)?\([^()]*\)")
 
-def _sub_term(text, term, plain, kind):
-    """kind: 'noun' 이면 term → plain(term) / 'ss_ki' 는 별도"""
-    pat = re.compile(r"(?<![가-힣(0-9])" + re.escape(term) + (r"(?P<k> 기운)?" if plain.endswith("기운") else "") + _par_pat() + r"(?![가-힣(])(?!(?:\*\*)?\x00)" + ("(?! ?를 받)" if term == "지지" else ""))
+
+def _noun(t, term, plain):
+    pat = re.compile(r"(?<![가-힣(0-9])" + re.escape(term) + (r"(?: 기운)?" if plain.endswith("기운") else "")
+                     + r"(?P<p>" + _PARS + r")?(?![가-힣(])")
+
     def f(m):
         p = m.group("p") or ""
-        if term in _SEEN:
-            w = _SHORT.get(term, plain)
-            return w + (_par(w, p) if p else "")
-        _SEEN.add(term)
-        w = plain
-        return f"{w}({term})" + (_par(w, p) if p else "")
-    return pat.sub(f, text)
+        return plain + (_par(plain, p) if p else "")
+    return pat.sub(f, t)
 
-def _plain_one(t):
-    # 0) 굳어진 말 먼저
-    t = t.replace("내 일간에게", "나에게").replace("일간인 나", "나").replace("내 사주의 격국", "내 사주의 그릇(격국)")
-    if "내 사주의 그릇(격국)" in t:
-        _SEEN.add("격국")
-    # 1) 십성 'X의 기운'
-    for k, v in _SS.items():
-        def f_ki(m, k=k, v=v):
-            if k in _SEEN:
-                return f"{v} 기운"
-            _SEEN.add(k)
-            return f"{v} 기운({k})"
-        t = re.sub(r"(?<![가-힣(])" + k + r"의 기운(?!(?:\*\*)?\x00)", f_ki, t)
-        def f_alone(m, k=k, v=v):
+
+def _pillar(t):
+    for term, plain in _PIL.items():
+        pat = re.compile(r"(?<![가-힣(0-9])" + term + r"(?P<p>" + _PARS + r")?(?![가-힣(])")
+
+        def f(m, plain=plain, term=term):
             p = m.group("p") or ""
-            w = v + " 힘"
-            if k in _SEEN:
-                return w + (_par(w, p) if p else "")
-            _SEEN.add(k)
-            return f"{w}({k})" + (_par(w, p) if p else "")
-        t = re.sub(r"(?<![가-힣(])" + k + r"(?P<p>" + _PARS + r")?(?![가-힣(])(?!(?:\*\*)?\x00)", f_alone, t)
-    # 2) 일반 용어 (긴 말부터)
-    for term in sorted(_T, key=len, reverse=True):
-        t = _sub_term(t, term, _T[term], "noun")
+            if not p:
+                return plain
+            if term == "일주":
+                if p in ("은", "는", "에는"):
+                    return "나 자신에게는"
+                if p == "에":
+                    return "나 자신에게"
+                if p == "도":
+                    return "나 자신도"
+            else:
+                if p in ("은", "는"):
+                    return plain + "에는"
+            return plain + _par(plain, p)
+        t = pat.sub(f, t)
     return t
 
-_PAREN = re.compile(r"\([^()]*\)")
-_HANJA_IL = re.compile(r"(?P<h>[가-힣]\([\u4e00-\u9fff]+\)) 일간(?=" + _PARS + r"|[^가-힣]|$)")
 
-_GRP = ("비겁", "식상", "재성", "관성", "인성")
-_GRP_RE = re.compile(r"(?P<t>" + "|".join(_GRP) + r")(?P<b>\*\*)?\((?P<c>[^()]*)\)")
-_LIST_RE = re.compile(r"^(?:%s)(?:·(?:%s))*$" % ("|".join(_GRP), "|".join(_GRP)))
+def _ten(t):
+    for k, v in _SS.items():
+        t = re.sub(r"(?:\*\*)?(?<![가-힣(])" + k + r"(?:\*\*)?의 기운", v + " 기운", t)
+        pat = re.compile(r"(?<![가-힣(])" + k + r"(?P<p>" + _PARS + r")?(?![가-힣(])")
 
-def _grp(m):
-    k = m.group("t")
-    b = m.group("b") or ""
-    if k in _SEEN:
-        return _T[k] + b
-    _SEEN.add(k)
-    return _T[k] + "(" + k + ")" + b
+        def f(m, v=v):
+            p = m.group("p") or ""
+            w = v + " 힘"
+            return w + (_par(w, p) if p else "")
+        t = pat.sub(f, t)
+    return t
+
+
+def _pre(t):
+    t = re.sub(r"내 일주는 (\*\*([^*()]+)\*\*\([^)]*\)|\*\*([^*()]+)\([^)]*\)\*\*)일주(?:예요|이에요)",
+               lambda m: "나 자신을 대표하는 부분은 " + m.group(1) + ("이에요" if _has_b((m.group(2) or m.group(3))[-1]) else "예요"), t)
+    t = t.replace("나와 같은 기운인 비겁", "비겁").replace("표현하는 재능인 식상", "식상")
+    t = t.replace("힘이 센 신강한", "힘이 센 편인").replace("힘이 약한 신약한", "힘이 약한 편인")
+    t = t.replace("신강한 사주", "힘이 센 편인 사주").replace("신약한 사주", "힘이 약한 편인 사주")
+    t = re.sub(r"내 (년주|월주|일주|시주)(은|는)", lambda m: "내 " + _PIL[m.group(1)] + ("은" if _has_b(_PIL[m.group(1)][-1]) else "는"), t)
+    t = re.sub(r"일간의 힘이 센 (?:\*\*)?신강(?:\*\*)?", "나의 힘이 센 편", t)
+    t = re.sub(r"일간의 힘을 아껴 써야 하는 (?:\*\*)?신약(?:\*\*)?", "나의 힘을 아껴 써야 하는 편", t)
+    t = t.replace("내 일간에게", "나에게").replace("일간인 나", "나").replace("내 사주의 격국", "내 사주의 그릇")
+    return t
+
 
 def _plain_text(t):
-    t = _GRP_RE.sub(_grp, t)
-    t = _HANJA_IL.sub(lambda m: m.group('h') + '이라는 일간', t)
+    t = _pre(t)
+    t = _GRP_GLOSS.sub(lambda m: m.group(1) + (m.group(2) or ""), t)
+    t = _PAREN_TERMS.sub("", t)
+    t = re.sub(r"(?<![가-힣(0-9])([가-힣]\([\u4e00-\u9fff]+\)) 일간(?P<p>" + _PARS + r")?(?![가-힣])",
+               lambda m: m.group(1) + ("이라는" if _has_b(m.group(1)[0]) else "라는") + " 글자" + (_par("글자", m.group("p")) if m.group("p") else ""), t)
+    # 마스킹: 남은 괄호 안(한자·이름 설명)은 건드리지 않음
     box = []
+
     def mask(m):
-        g = m.group(0)
-        if _LIST_RE.match(g[1:-1]):
-            g = "(" + "·".join(_T[x] for x in g[1:-1].split("·")) + ")"
-        box.append(g)
+        box.append(m.group(0))
         return "\x00%d\x00" % (len(box) - 1)
-    t = _PAREN.sub(mask, t)
-    t = _plain_one(t)
+    t = re.sub(r"\([^()]*\)", mask, t)
+    t = _pillar(t)
+    t = _ten(t)
+    for term, plain in _POS.items():
+        t = _noun(t, term, plain)
+    for term in sorted(_T, key=len, reverse=True):
+        t = _noun(t, term, _T[term])
+    t = _noun(t, "일간", "나의 글자")
+    t = t.replace("힘의 기운", "힘").replace("기둥", "부분").replace("힘 기운", "기운")
     t = re.sub("\x00(\\d+)\x00", lambda m: box[int(m.group(1))], t)
     return t.replace("내 나의 ", "나의 ").replace("내 나를 ", "나를 ")
 
+
+
+
+
+# ==============================================================================
+# 2단계: 이름(장생·장성살·방합 …)을 쉬운 우리말로
+# ==============================================================================
+_UN = {  # 십이운성 (이름: 쉬운 말)
+    "장생": "새로 태어나는 때", "목욕": "단장하며 나서는 때", "관대": "세상에 나서는 때", "건록": "스스로 서는 때",
+    "제왕": "힘이 가장 왕성한 때", "쇠": "힘을 가다듬는 때", "병": "마음이 예민해지는 때", "사": "정리하고 비우는 때",
+    "묘": "갈무리해 저장하는 때", "절": "끊고 새로 시작하는 때", "태": "새 생명이 깃드는 때", "양": "보살핌 속에 자라는 때",
+}
+_UN_HANJA = {"長生": "장생", "沐浴": "목욕", "冠帶": "관대", "建祿": "건록", "帝旺": "제왕", "衰": "쇠", "病": "병",
+             "死": "사", "墓": "묘", "絶": "절", "胎": "태", "養": "양"}
+_S12 = {
+    "겁살": "과감한 승부의 기운", "재살": "쉬어 가야 하는 기운", "천살": "하늘에 기대는 기운", "지살": "터전을 옮기는 기운",
+    "년살": "사람을 끄는 매력의 기운", "월살": "마음을 다독여야 하는 기운", "망신살": "체면을 살피는 기운",
+    "장성살": "대장의 기운", "반안살": "편안히 가는 기운", "역마살": "움직이는 기운", "육해살": "섬세하게 챙기는 기운",
+    "화개살": "깊이 파고드는 기운",
+}
+_SH = {
+    "천을귀인": "어려울 때 도와주는 인연", "천덕귀인": "재앙을 덜어 주는 덕", "월덕귀인": "위기를 덜어 주는 복",
+    "문창귀인": "학문에 밝은 재주", "문곡귀인": "글솜씨와 예술 감각", "학당귀인": "배움을 즐기는 힘",
+    "태극귀인": "큰 인연을 부르는 힘", "천주귀인": "먹을 복", "천록귀인": "타고난 밥그릇", "복성귀인": "복을 부르는 힘",
+    "양인살": "강한 승부 기세", "홍염살": "이성을 끄는 매력", "도화살": "사람을 끄는 매력", "나체도화": "매력과 끼가 넘치는 기운",
+    "백호대살": "강렬한 추진력", "괴강살": "강한 결단력", "비인살": "날카로운 결단", "간여지동": "같은 기운이 겹친 모습",
+    "현침살": "날카로운 말과 손재주", "고란살": "독립적인 배우자 인연", "음욕살": "풍부한 애정 표현",
+    "효신살": "돌봄을 바라는 마음", "곡각살": "자존심이 센 기운", "탕화살": "급해지기 쉬운 기운", "평두살": "한쪽에 몰입하는 기운",
+    "육수살": "정 많고 여린 마음", "십악대패살": "돈과 일의 기복", "복신": "어려움 속의 복", "교신": "서로 얽힌 마음",
+    "교신성": "자기 방식을 지키는 기운", "구추방해": "오해가 생기기 쉬운 관계", "남연살": "이성 인연이 많은 기운",
+    "여연살": "이성 인연이 많은 기운", "진신": "집중하고 눈치 빠른 기운", "암록": "숨은 복과 재물",
+    "금여록": "배우자 덕과 품위", "일덕": "너그러워 순탄한 덕", "금신": "총명하고 강직한 기운",
+    "의처의부": "깊은 마음이 집착으로 번지기 쉬운 기운", "철쇄개금": "막힌 일을 풀어 주는 기운",
+    "철사관": "예민하고 자존심 센 기운", "퇴신": "멈출 때를 아는 지혜", "신병": "예민한 몸과 마음의 기운",
+}
+_REL = {  # 관계 이름 → 쉬운 말
+    "암합": "속에서 이어진 인연", "방합": "같은 계절이 모인 힘", "반합": "반쯤 맺어진 관계", "삼합": "셋이 맺어진 관계",
+    "육합": "짝을 이룬 관계", "격충": "멀리서 부딪히는 관계", "격형": "멀리서 마찰이 생기는 관계",
+    "격합": "멀리서 손잡는 관계", "격원진": "멀리서 밀고 당기는 사이", "격귀문": "멀리서 예민하게 얽힌 마음",
+    "격지망": "멀리서 막히는 관계", "원진": "서로 밀고 당기는 사이", "귀문": "예민하게 얽힌 마음", "공협": "사이에 끼어든 관계",
+    "천라": "얽매이는 관계", "지망": "막히는 관계",
+    "충": "정면으로 부딪히는 관계", "형": "마찰이 생기는 관계", "파": "어긋나는 관계", "해": "어긋나는 관계",
+    "합": "손잡는 관계", "극": "누르는 관계",
+}
+_ONE = {"합", "충", "극", "형", "파", "해"}
+_GYUK = {
+    "비견격": "스스로 서는 힘이 강한 모습", "겁재격": "경쟁 속에서 힘을 키우는 모습", "식신격": "꾸준히 베풀고 표현하는 모습",
+    "상관격": "재주와 표현이 앞서는 모습", "편재격": "재물의 흐름을 크게 다루는 모습", "정재격": "알뜰하게 재물을 지키는 모습",
+    "편관격": "직장과 책임의 무게를 짊어지는 모습", "정관격": "규율과 명예를 바르게 지키는 모습",
+    "편인격": "남다른 배움과 감각을 지닌 모습", "정인격": "배움과 도움을 받는 모습", "건록격": "스스로 일어서 자리를 지키는 모습",
+    "양인격": "강한 기개와 추진력을 지닌 모습", "월겁격": "동료와 힘을 겨루며 서는 모습",
+}
+_EXTRA = {"역마": "움직이는 기운", "도화": "사람을 끄는 매력", "화개": "깊이 파고드는 기운"}
+_NAMES_ALL = dict(_S12); _NAMES_ALL.update(_SH)
+_LONG = sorted([k for k in _UN if len(k) > 1] + list(_S12) + list(_SH) + list(_GYUK) + list(_EXTRA) + [k for k in _REL if len(k) > 1], key=len, reverse=True)
+
+
+def _pl(name):
+    for d in (_UN, _S12, _SH, _GYUK, _EXTRA, _REL):
+        if name in d:
+            return d[name]
+    return None
+
+
+def _dedup(parts):
+    out = []
+    for x in parts:
+        if x not in out:
+            out.append(x)
+    return out
+
+
+_ONEP = r"이에요|예요|이|가|은|는|을|를|과|와|으로|로"
+_LONGRE = "|".join(re.escape(x) for x in _LONG)
+_ALLNAMES = "|".join(re.escape(x) for x in sorted(set(
+    list(_UN) + list(_S12) + list(_SH) + [k[:-1] for k in list(_S12) + list(_SH) if k.endswith("살")]
+    + [k for k in _REL if len(k) > 1]), key=len, reverse=True))
+
+# 설명 문장: '충은 …한 것이에요.' → '…한 모습이에요.'
+_REL_SENT = re.compile(r"(?<![가-힣])(?:암합|방합|격충|합|충|극)은 ([^.\n]*?)(것이에요|합이에요)\.")
+
+
+def _rel_sent(m):
+    return m.group(1) + ("모습이에요." if m.group(2) == "것이에요" else "인연이에요.")
+
+
+def _bold_names(m):
+    core = m.group(1)
+    inner_p = ""
+    # 굵은 글씨 안에 조사가 붙은 경우: '제왕이', '관대가'
+    toks = [x for x in re.split(r", | ", core) if x]
+    if not toks:
+        return m.group(0)
+    last = re.sub(r"\([^)]*\)$", "", toks[-1])
+    if _pl(last) is None:
+        mm = re.match(r"^(.+?)(이|가)$", last)
+        if mm and mm.group(1) in _UN:
+            toks[-1] = mm.group(1)
+            inner_p = mm.group(2)
+    out = []
+    for x in toks:
+        pm = re.match(r"^([^()]+)\((.+)\)$", x)
+        if pm:
+            x, inner = pm.group(1), pm.group(2)
+            if re.match(r"^[\u4e00-\u9fff]+$", inner) and _UN_HANJA.get(inner) != x:
+                return m.group(0)
+        w = _pl(x)
+        if w is None:
+            return m.group(0)
+        out.append(w)
+    label = ", ".join(_dedup(out))
+    p = inner_p or (m.group("p") or "")
+    return "**" + label + "**" + (_par(label, p) if p else "")
+
+
+_BOLD = re.compile(r"\*\*([^*\n]{1,40})\*\*(?!\()(?:(?P<p>" + _ONEP + r")(?![가-힣]))?")
+
+
+def _names(t):
+    # 같은 말이 괄호로 한 번 더 나온 것: '**나 자신**(나 자신)'
+    t = re.sub(r"(어린 시절|청년기|나 자신|말년)(\*\*)?\(\1\)", r"\1\2", t)
+    t = t.replace("나 자신**에는", "나 자신**에게는")
+    # 설명 문장을 이름 없이
+    t = _REL_SENT.sub(_rel_sent, t)
+    t = t.replace("직접 맞닿은 충보다", "바로 맞닿은 관계보다")
+    # '**병**(病), 곧 몸과 …' → 이름·한자·'곧' 지우고 설명만
+    def hj(m):
+        return "" if _UN_HANJA.get(m.group(2)) == m.group(1) else m.group(0)
+    t = re.sub(r"\*\*([가-힣]{1,2})\*\*\(([\u4e00-\u9fff]{1,2})\), 곧 ", hj, t)
+    t = re.sub(r"\*\*([가-힣]{1,2})\(([\u4e00-\u9fff]{1,2})\)\*\*, 곧 ", hj, t)
+    # 괄호 속 이름 지우기: '태어나서(장생)'
+    t = re.sub(r"(?<=[가-힣])\((?:%s)\)" % _ALLNAMES, "", t)
+    # 굵은 글씨 이름
+    t = _BOLD.sub(_bold_names, t)
+    # '**X**가 있어요. X이에요.' 처럼 똑같이 되풀이되는 문장 지우기
+    t = re.sub(r"(\*\*([^*\n]+)\*\*(?:이|가) 있어요\.) \2(?:의 기운)?(?:이에요|예요)\.", r"\1", t)
+    # 한자가 붙은 이름
+    t = re.sub(r"(?<![가-힣*])(장생|목욕|관대|건록|제왕)\([\u4e00-\u9fff]{2}\)", lambda m: _UN[m.group(1)], t)
+    # 굵지 않은 긴 이름
+    def lon(m):
+        w = _pl(m.group(1))
+        p = m.group("p") or ""
+        return w + (_par(w, p) if p else "")
+    t = re.sub(r"(?<![가-힣*(])(" + _LONGRE + r")(?P<p>" + _PARS + r")?(?![가-힣(*])", lon, t)
+    # 흔한 짧은 이름
+    t = t.replace("합, 충, 극 같은 이름으로 불러요", "손잡는 관계, 정면으로 부딪히는 관계, 누르는 관계처럼 나뉘어요")
+    t = re.sub(r"(?<![가-힣*])합이 (\d+곳)", r"손잡는 관계가 \1", t)
+    t = re.sub(r"(?<![가-힣*])충이 (\d+곳)", r"정면으로 부딪히는 관계가 \1", t)
+    t = re.sub(r"(?<![가-힣*])합이 되는 날", "손잡는 관계가 되는 날", t)
+    t = re.sub(r"(?<![가-힣*])충이 되는 날", "정면으로 부딪히는 관계가 되는 날", t)
+    t = t.replace("움직이는 움직이는", "움직이는").replace("기운의 기운", "기운").replace("기운 기운", "기운").replace("사람을 끄는 매력, 이른바 도화의 기운", "사람을 끄는 매력의 기운")
+    return t
+
+
 def plain_paras(paras):
-    global _SEEN
-    _SEEN = set()
-    return [_plain_text(p) for p in paras]
+    return [_names(_plain_text(p)) for p in paras]
