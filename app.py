@@ -2848,6 +2848,7 @@ if st.session_state.get('app_running', False):
             if str(u_product).startswith("1-4") and _period_sel == "다음 주(일)":
                 clean_report_html = clean_report_html.replace('이번 주', '다음 주')
                 clean_report_html = clean_report_html.replace('오늘(그날)', '그날').replace('오늘', '그날')
+                clean_report_html = clean_report_html.replace("따라서 그날의 '초연 시공명리와의 인연'", "따라서 오늘의 '초연 시공명리와의 인연'")
             # 풀이 해가 올해와 다르면(예: 12월에 신청한 1월 풀이) '올해'는 그 해의 연도로 씀
             if (not new_year_mode) and selected_target_date.year != _now_kst.year:
                 _yy = f"{selected_target_date.year}년"
@@ -2868,7 +2869,7 @@ if st.session_state.get('app_running', False):
 
         # 1-1~1-4: 기둥·시기 이름 뒤에 붙은 '자리'(예: 어린 시절 자리, 말년의 자리)를 '쪽'으로 바꿈
         if str(u_product).startswith(("1-1", "1-2", "1-3", "1-4")):
-            clean_report_html = re.sub(r'(어린 시절과 집안 뿌리|어린 시절|집안 뿌리|집안의 뿌리|일상과 가까운 사람|직장·사회생활|남편|자녀|청년기|중년|말년|초년|일상)(?:의)?\s*자리(가|는|를|와|로|의|에서|에|도)?', lambda m: m.group(1) + ' 쪽' + {'가': '이', '는': '은', '를': '을', '와': '과', '로': '으로'}.get(m.group(2) or '', m.group(2) or ''), clean_report_html)
+            clean_report_html = re.sub(r'(어린 시절과 집안 뿌리|태어난 달|배우자|집안|어린 시절|집안 뿌리|집안의 뿌리|일상과 가까운 사람|직장·사회생활|남편|자녀|청년기|중년|말년|초년|일상)(?:의)?\s*자리(가|는|를|와|로|의|에서|에|도)?', lambda m: m.group(1) + ' 쪽' + {'가': '이', '는': '은', '를': '을', '와': '과', '로': '으로'}.get(m.group(2) or '', m.group(2) or ''), clean_report_html)
 
         # 손님 글에 '원국'이 노출되지 않게 '타고난 사주'로 바꿈 (4-x 타 감명서 비교 상품은 제외)
         if not str(u_product).startswith("5-"):
