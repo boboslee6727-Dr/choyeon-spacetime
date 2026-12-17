@@ -2695,17 +2695,15 @@ def _yongshin_analysis_core(counts, mb, ds, db=None, mg=None):
     ) and counts.get(johu_yongshin, 0) <= 1
 
     if johu_first:
-        final_yongshin = eok_bu_yongshin
-        if eok_bu_yongshin != johu_yongshin:
-            johu_bojo = johu_yongshin
+        final_yongshin = johu_yongshin
         johu_cnt = counts.get(johu_yongshin, 0) - (1 if dm == johu_yongshin else 0)
         season_txt = '겨울' if johu_yongshin == '화' else '여름'
         role_txt = '얼어붙은 기운을 녹이는' if johu_yongshin == '화' else '타오르는 열기를 식히는'
-        confidence_note = f"{season_txt}({mb}월)에 태어났고 조후 필요 오행({johu_yongshin})이 일간 자신을 빼면 {johu_cnt}개뿐이라 {role_txt} {johu_yongshin} 기운이 꼭 필요함"
-        if johu_bojo:
-            confidence_note += f". 용신은 억부상 {strength}이므로 {final_yongshin}{'을' if final_yongshin in ('목', '금') else '를'} 하나만 정하고, 조후에 필요한 {johu_bojo}는 희신(조후 보충)으로 함께 표기"
+        confidence_note = f"{season_txt}({mb}월)에 태어났고 조후 필요 오행({johu_yongshin})이 일간 자신을 빼면 {johu_cnt}개뿐이라 {role_txt} {johu_yongshin} 기운을 용신으로 먼저 세움(조후 우선)"
+        if eok_bu_yongshin == johu_yongshin:
+            confidence_note += f". 억부 판정({strength})으로 보아도 같은 오행({final_yongshin})이 용신이라 조후와 억부가 일치함"
         else:
-            confidence_note += f". 억부상 {strength}으로 보아도 같은 {final_yongshin}이 용신이라 조후와 억부가 일치함"
+            confidence_note += f". 억부 판정은 {strength}이지만 계절의 한난 균형이 더 급해 조후 오행을 용신으로 삼음"
         confidence_note += " (조후 기운이 지나치게 늘어나면 오히려 균형을 해치므로 적당한 정도가 좋음)"
 
     elif johu_yongshin and johu_yongshin == eok_bu_yongshin:
