@@ -294,17 +294,57 @@ def yong_flow_fact(engine, ds, gans, jjis, by, daewun_list, mode, curr_year, cur
         g = gg[0]
         el = els[g]
         if mode == "life":
-            data = compute_series(engine, ds, gans, jjis, by, daewun_list, by + 9, by + 68)[0]
-            vals_all = [data[by + k][g] for k in range(9, 69)]
-            avg_all = [sum(data[by + k].values()) / 5.0 for k in range(9, 69)]
+            # 그림(1~100세)과 같은 기준: 앞뒤 4년을 더해 계산하고 부드럽게 이은 값으로 나이대·대운별 기복을 구함
+            _pad = 4
+            _yrs = list(range(by - _pad, by + 99 + _pad + 1))
+            _data, _periods = compute_series(engine, ds, gans, jjis, by, daewun_list, _yrs[0], _yrs[-1])
+            _sm = {gr: _smooth([_data[y][gr] for y in _yrs]) for gr in GROUPS}
+            def _val(yr):
+                return _sm[g][yr - _yrs[0]]
+            def _avg5(yr):
+                return sum(_sm[gr][yr - _yrs[0]] for gr in GROUPS) / 5.0
             labels, vals, avg5 = [], [], []
-            for a in range(10, 70, 10):
+            for a in range(10, 100, 10):
+                _ys = range(by + a - 1, by + a + 9)
                 labels.append(f"{a}대")
-                vals.append(sum(vals_all[a - 10:a]) / 10.0)
-                avg5.append(sum(avg_all[a - 10:a]) / 10.0)
+                vals.append(sum(_val(y) for y in _ys) / 10.0)
+                avg5.append(sum(_avg5(y) for y in _ys) / 10.0)
             cur_age = curr_year - by + 1
-            cur_i = min(max(cur_age // 10 - 1, 0), 5) if 10 <= cur_age < 70 else None
-            return _gibok_fact("나이대", "나이대별", labels, vals, avg5, cur_i, g, el)
+            cur_i = min(max(cur_age // 10 - 1, 0), 8) if 10 <= cur_age < 100 else None
+            base_txt = _gibok_fact("나이대", "나이대별", labels, vals, avg5, cur_i, g, el)
+            own = sum(vals) / len(vals)
+            dw_lines = []
+            for _st, _en, _dw in _periods:
+                if _st < by or _st > by + 99:
+                    continue
+                _e = min(_en, by + 99)
+                _ys = list(range(_st, _e + 1))
+                _m = sum(_val(y) for y in _ys) / len(_ys)
+                _pk = max(_ys, key=_val)
+                _gj = f"{_dw.get('c_hanja', '')}{_dw.get('j_hanja', '')}"
+                dw_lines.append(f"{_dw.get('age_range', '')} {_gj}대운: {_TIER_TXT[_tier(_m - own)]}(이 대운에서 가장 센 때는 {_pk - by + 1}세 무렵)")
+            if dw_lines:
+                base_txt = base_txt[:-1] + " 대운별 기복(그림과 같은 기준, 100세까지): " + " / ".join(dw_lines) + "]"
+            try:
+                _cnt = {k: 0 for k in "목화토금수"}
+                for _c in list(gans) + list(jjis):
+                    _o = engine.get_color(_c)
+                    if _o in _cnt:
+                        _cnt[_o] += 1
+                _el = engine.get_yongshin_elements(engine.get_yongshin_analysis(_cnt, jjis[2], ds, jjis[1], gans=gans, jjis=jjis))
+                _og = {v: k for k, v in els.items()}
+                def _nm(_o):
+                    _gr = _og.get(_o)
+                    return f"{GROUP_LABEL[_gr]}의 기운({EL_PLAIN.get(_o, _o)})" if _gr else ""
+                _role = []
+                for _k, _t in (("희신", "도움이 되는 기운을 키워 주는 이로운 기운"), ("기신", "부담이 되는 기운"), ("구신", "부담이 되는 기운"), ("한신", "보통인 기운")):
+                    if _el.get(_k) and _nm(_el[_k]):
+                        _role.append(f"{_t}: {_nm(_el[_k])}")
+                if _role:
+                    base_txt = base_txt[:-1] + " 기운의 역할(그림의 다섯 기운): 도움이 되는 기운: " + _nm(el) + " / " + " / ".join(_role) + "]"
+            except Exception:
+                pass
+            return base_txt
         if mode == "daewun":
             y0, y1 = by, by
             for _st, _en, _dw in compute_series(engine, ds, gans, jjis, by, daewun_list, by, by)[1]:
