@@ -4361,7 +4361,7 @@ def get_gan_rel_facts(gans):
                     out.append(f"{nm} 떨어진 격합이나, 사이의 {'·'.join(blk)}이 합하는 글자를 극하여 제어되어 합하지 못함")
                 else:
                     out.append(f"{nm} 떨어진 격합(영향력이 약한 합. 합화·성합은 불가)")
-    return " / ".join(out) if out else "원국 천간 사이에 특이한 합·충·극 없음"
+    return " / ".join(out) if out else "겉으로 드러난 글자끼리 특이한 합·충·극 없음(이 경우 이 이야기는 글에 쓰지 않고 넘어감)"
 
 def get_gan_wonguk_facts(gans):
     """원국 천간끼리의 합·충 팩트. gans=[시간, 일간, 월간, 년간]."""
