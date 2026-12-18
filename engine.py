@@ -598,7 +598,13 @@ def get_gongmang_book_facts(gans, jjis):
         if not pair or pair == "-" or len(pair) < 2:
             return "공망 정보 없음"
         oh = _GM_OHAENG.get(pair[0]) if pair[0] != '戌' else None
-        head = f"태어난 날 기준(일주 {ds}{db}) 순중공망은 {pair[0]}·{pair[1]}" + (f", 오행공망은 {oh}(같은 오행 글자는 천간·지지 모두 공망 후보)" if oh else "(오행공망 없음)")
+        _oi = "木火土金水".index(oh) if oh else 0
+        _gi = "木火土金水".index(_GM_GAN_OH[ds])
+        _grp = ["비겁", "식상", "재성", "관성", "인성"][(_oi - _gi) % 5]
+        _gm = {"비겁": "주체성·형제·동료 인연의 허전함", "식상": "표현력·재능·자식 인연이 늦게 꽃피는 흐름", "재성": "재물·아버지·(남자는) 아내 인연의 결실이 더딘 흐름", "관성": "직장·명예·(여자는) 남편 인연의 인정이 늦게 오는 흐름", "인성": "배움·어머니·문서 인연의 인정이 늦게 오는 흐름"}[_grp]
+        _jo = "은" if oh in ("木", "金") else "는"
+        head = f"태어난 날 기준(일주 {ds}{db}) 순중공망은 {pair[0]}·{pair[1]}" + (f", 오행공망은 {oh}이고 일간 {ds}에게 {oh}{_jo} {_grp}이므로 '{_grp}공망'({_gm}) — 오행공망은 이 한 줄로만 풀이하고 천간·지지 자리별로 나누어 풀이하지 않음" if oh else "")
+        oh = None   # 이 아래 자리별 풀이는 순중공망(子·丑 같은 글자)만 사용
         yang_gan = ds in "甲丙戊庚壬"
         lines = []
         for i in range(4):                       # 천간
@@ -646,7 +652,7 @@ def get_gongmang_book_facts(gans, jjis):
             line += (" / 해공: " + "·".join(dict.fromkeys(reasons)) + "로 풀려 공망의 허전함이 크게 줄어듦") if reasons else " / 풀어 주는 글자가 원국에 없어 그대로 작용(훗날 운에서 풀리면 오히려 힘이 살아남)"
             lines.append(line)
         if not lines:
-            return head + " || 원국에 공망이 걸린 자리 없음(공망 이야기는 하지 않음)"
+            return head + " || 원국에 순중공망이 걸린 자리 없음(자리별 공망 풀이는 하지 않음)"
         return head + " || " + " || ".join(lines)
     except Exception:
         return "공망 정보 없음"
