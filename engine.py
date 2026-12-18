@@ -341,6 +341,33 @@ def get_ilgan_fact(ds):
     o = get_color(h)
     return f"{ms}{jo} 같은 {_HG[h]}{o}({h}{_OH[o]})"
 
+def get_ilgwi_fact(ds, db, hb, jjis):
+    """일귀(日貴): 일주 자체가 천을귀인인 丁酉·丁亥·癸卯·癸巳의 사실문. 시지가 주귀(巳午未시)·야귀(亥子丑시) 조건에 맞고
+    원국 지지에 충·형·해·파가 없으면 '귀함이 더해짐'을 덧붙인다. 해당 일주가 아니면 빈 문자열."""
+    try:
+        gj = _to_hanja(ds) + _to_hanja_ji(db)
+        kind = {"丁酉": "夜", "丁亥": "夜", "癸卯": "晝", "癸巳": "晝"}.get(gj)
+        if not kind:
+            return ""
+        base = f"일귀(日貴): 태어난 날의 일주({gj}) 자체가 천을귀인임. 내가 앉은 자리가 곧 귀인의 자리라서 후원성이 강하고, 어려울 때 뜻밖의 도움(천우신조)이 따르는 길한 기운"
+        J = [_to_hanja_ji(x) for x in jjis if x not in ("-", "?", "", " ", None)]
+        h = _to_hanja_ji(hb) if hb not in ("-", "?", "", " ", None) else ""
+        if not h:
+            return base + " / 태어난 시간을 몰라 주귀·야귀는 말하지 않음"
+        ok_time = (h in "巳午未") if kind == "晝" else (h in "亥子丑")
+        broken = False
+        for i in range(len(J)):
+            for k in range(i + 1, len(J)):
+                pr = {J[i], J[k]}
+                if J[i] != J[k] and any(pr in tbl for tbl in (_GM_CH, _GM_HYUNG, _GM_HAE, _GM_PA)):
+                    broken = True
+        nm = "주귀(낮에 태어난 귀인)" if kind == "晝" else "야귀(밤에 태어난 귀인)"
+        if ok_time and not broken:
+            return base + f" / 태어난 시({h}시)가 {nm} 조건에 맞고 원국에 충·형·해·파가 없어 귀함이 한층 더해짐"
+        return base + " / 주귀·야귀 조건(태어난 시간, 원국의 충·형·해·파 없음)에 맞지 않으므로 주귀·야귀는 말하지 않고 일귀만 설명"
+    except Exception:
+        return ""
+
 def get_color(c):
     c = _to_hanja(c)
     if not c: return "무"   # 빈 글자('?', 공백, '-')는 오행 없음 (빈 글자를 목으로 세던 오류 방지)
