@@ -2421,7 +2421,6 @@ def get_general_shinsal_filtered(idx, gans, jjis, gender="남성"):
     if gj in ["甲子", "甲午", "己卯", "己酉"]: ausp.append("진신")
     if gj in ["丙子", "丙午", "辛卯", "辛酉"]: evil.append("교신")
     if gj in ["丁丑", "丁未", "壬辰", "壬戌"]: evil.append("퇴신")
-    if gj in ["戊寅", "戊申", "癸巳", "癸亥"]: evil.append("복신")
 
     # 책 13번 구추방해: 일주 10개 (시주에 있으면 말년·자식에게 비슷하게 작용)
     if idx == 1 and gj in ["乙卯", "乙酉", "戊午", "戊子", "己卯", "己酉", "辛卯", "辛酉", "壬午", "壬子"]: evil.append("구추방해")
