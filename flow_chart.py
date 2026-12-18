@@ -336,6 +336,7 @@ def yong_flow_fact(engine, ds, gans, jjis, by, daewun_list, mode, curr_year, cur
                 pass
             own = sum(vals) / len(vals)
             dw_lines = []
+            _dwm = []
             for _st, _en, _dw in _periods:
                 if _st < by or _st > by + 99:
                     continue
@@ -345,8 +346,13 @@ def yong_flow_fact(engine, ds, gans, jjis, by, daewun_list, mode, curr_year, cur
                 _pk = max(_ys, key=_val)
                 _gj = f"{_dw.get('c_hanja', '')}{_dw.get('j_hanja', '')}"
                 dw_lines.append(f"{_dw.get('age_range', '')} {_gj}대운: {_TIER_TXT[_tier(_m - own)]}(이 대운에서 가장 센 때는 {_pk - by + 1}세 무렵)")
+                _dwm.append((_m, f"{_dw.get('age_range', '')} {_gj}대운"))
             if dw_lines:
                 base_txt = base_txt[:-1] + " 대운별 기복(그림과 같은 기준, 100세까지): " + " / ".join(dw_lines) + "]"
+            if len(_dwm) >= 2:
+                _hi2 = max(_dwm, key=lambda t: t[0])
+                _lo2 = min(_dwm, key=lambda t: t[0])
+                base_txt = base_txt[:-1] + f" 대운 단위로 비교한 가장 좋은 때(평소선 위 면적이 가장 큰 대운): {_hi2[1]}, 가장 약한 때: {_lo2[1]}. 이 기운이 '가장 강한 때'를 말할 때는 이 대운과 앞의 정점 나이로 말해 주십시오.]"
             # 타고난 출발점: 사주 여덟 글자만으로 본 다섯 기운의 많고 적음 (평균 100 기준)
             try:
                 _nat = {gr: 0.0 for gr in GROUPS}
