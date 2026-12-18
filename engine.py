@@ -1,5 +1,5 @@
 # ==============================================================================
-# engine.py (ver 90.68 - 상품별 정리판)
+# engine.py (ver 90.69 - 상품별 정리판)
 # ==============================================================================
 import os
 import streamlit as st
@@ -340,6 +340,45 @@ def get_ilgan_fact(ds):
     jo = "과" if (ord(ms[-1]) - 0xAC00) % 28 else "와"
     o = get_color(h)
     return f"{ms}{jo} 같은 {_HG[h]}{o}({h}{_OH[o]})"
+
+def get_gosin_gwasook_wonguk_fact(ds, db, jjis, gender):
+    """원국에 고신(남)·과숙(여) 글자가 있는지 보는 사실문(신살명리학: 일지 방합 기준). jjis=[시,일,월,연]. 없으면 빈 문자열."""
+    try:
+        is_m = str(gender).startswith("남")
+        ds_h = _to_hanja(ds)
+        J = [_to_hanja_ji(x) for x in jjis]
+        my_ji, my_nm = get_goshin_gwasook_ji(db, "남성" if is_m else "여성")
+        other_ji, other_nm = get_goshin_gwasook_ji(db, "여성" if is_m else "남성")
+        if not my_ji:
+            return ""
+        names = ["시지", "일지", "월지", "연지"]
+        out, mixed = [], False
+        for i in (0, 2, 3):
+            j = J[i]
+            if j in ("-", "?", "", " "):
+                continue
+            if other_ji and j == other_ji:
+                mixed = True
+            if j != my_ji:
+                continue
+            ss, us = get_ss(ds_h, j), get_unsung(ds_h, j)
+            ln = f"{names[i]}에 {my_nm}({j})이 있음(십성 {ss}, 12운성 {us})"
+            if is_m and ss in ("비견", "겁재", "편인", "정인"):
+                ln += " → 비겁·인성이 고신이면 결혼이 늦어지거나 해로가 어려운 흐름"
+            elif is_m and ss in ("편재", "정재") and us in ("사", "절"):
+                ln += " → 재성이 사·절 자리의 고신이면 결혼이 어려운 흐름"
+            elif (not is_m) and ss in ("편관", "정관") and us in ("사", "절"):
+                ln += " → 관성이 사·절 자리의 과숙이면 해로가 어려운 흐름"
+            out.append(ln)
+        if not out:
+            return ""
+        if mixed:
+            out.append(f"{other_nm}({other_ji})도 함께 있어 부모·형제 인연이 엷고 만혼하거나 생리사별을 겪기 쉬운 흐름(부부가 각각 이 살을 가졌다면 서로 아껴 무방)")
+        out.append(f"{my_nm}은 부부·육친 인연이 엷고 외로움을 타기 쉬운 기운이며 남을 돕는 활인·봉사·종교의 일에 마음을 두면 흉이 줄어듦")
+        return " / ".join(out)
+    except Exception:
+        return ""
+
 
 def get_ilgwi_fact(ds, db, hb, jjis):
     """일귀(日貴): 일주 자체가 천을귀인인 丁酉·丁亥·癸卯·癸巳의 사실문. 시지가 주귀(巳午未시)·야귀(亥子丑시) 조건에 맞고
