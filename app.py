@@ -1483,6 +1483,26 @@ if st.session_state.get('app_running', False):
         sewun_html = html_views.get_sewun_layout(f"[ 세운의 흐름 {dw_title_hanja} ]", se_content)
         sewun_full_fact_str = " / ".join(sewun_years_list)
         sewun_che_flow_str = " / ".join(sewun_che_flow_parts)
+        try:
+            _BANG = {"寅": "인묘진", "卯": "인묘진", "辰": "인묘진", "巳": "사오미", "午": "사오미", "未": "사오미",
+                     "申": "신유술", "酉": "신유술", "戌": "신유술", "亥": "해자축", "子": "해자축", "丑": "해자축"}
+            _HG = {"寅": "인", "卯": "묘", "辰": "진", "巳": "사", "午": "오", "未": "미",
+                   "申": "신", "酉": "유", "戌": "술", "亥": "해", "子": "자", "丑": "축"}
+            _bg = []
+            for _s in sewun_years_list[-10:]:
+                _y = int(_s.split("년")[0])
+                _b = _BANG.get(_s[-2], "")
+                if _bg and _bg[-1][2] == _b:
+                    _bg[-1][1] = _y
+                    _bg[-1][3] += _HG.get(_s[-2], "")
+                else:
+                    _bg.append([_y, _y, _b, _HG.get(_s[-2], "")])
+            if len(_bg) > 1 and len(_bg[-1][3]) < 3:
+                _bg[-1][2] = _bg[-1][3]
+            _txt = ", ".join((f"{a}년~{b}년" if a != b else f"{a}년") + f" 지지의 {g}" for a, b, g, _h in _bg)
+            sewun_che_flow_str += " / [세운 구간 나누기(이 구간을 그대로 쓰고 하나도 빼거나 합치지 않음): " + _txt + "]"
+        except Exception:
+            pass
         sewun_relation_10y_str = " / ".join(sewun_relation_10y_parts)
 
         cheon_eul_timing_fact_str = " / ".join(cheon_eul_daewun_matches + cheon_eul_sewun_matches) or "향후 10년 내 해당 대운·세운 없음"
