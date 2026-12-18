@@ -1827,7 +1827,7 @@ if st.session_state.get('app_running', False):
             u_h_p = "미상(시간 모름)" if (not u_h_raw or "?" in u_h_raw or "-" in u_h_raw) else u_h_raw
 
             saju_fact_summary = f"""
-- 내담자 명조: 년주({ys}{yb}), 월주({ms}{mb}), 일주({ds}{db}), 시주({u_h_p})
+- 신청자 사주: 년주({ys}{yb}), 월주({ms}{mb}), 일주({ds}{db}), 시주({u_h_p})
 - 원국 12운성(일간 {ds} 기준): 시지({hb}) {engine.get_unsung(ds, hb)}, 일지({db}) {engine.get_unsung(ds, db)}, 월지({mb}) {engine.get_unsung(ds, mb)}, 년지({yb}) {engine.get_unsung(ds, yb)}
 - 격국 및 용신 팩트: {gyukgook_detail}
 - 원국 오행 분포: 목:{counts['목']}, 화:{counts['화']}, 토:{counts['토']}, 금:{counts['금']}, 수:{counts['수']}
@@ -2126,6 +2126,7 @@ if st.session_state.get('app_running', False):
             "ds": ds, "db": db, "gyukgook_detail": gyukgook_detail,
             "gyuk_name_fact": gyukgook, "w_val_fact": w_val, "i_val_fact": i_val,
             "ilgan_fact": engine.get_ilgan_fact(ds_hanja),
+            "ilgwi_fact": engine.get_ilgwi_fact(ds_hanja, db, hb, [hb, db, mb, yb]),
             "ilju_master_prompt_context": ilju_master_context,
             "ilju_extra_context": ilju_extra_context,
             "saju_fact_summary": saju_fact_summary,
