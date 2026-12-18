@@ -2125,6 +2125,7 @@ if st.session_state.get('app_running', False):
             # ── B. 원국 기본 팩트 ──
             "ds": ds, "db": db, "gyukgook_detail": gyukgook_detail,
             "gyuk_name_fact": gyukgook, "w_val_fact": w_val, "i_val_fact": i_val,
+            "ilgan_fact": {v: k for k, v in engine.K2H_GAN.items()}.get(ds_hanja, "") + engine.get_color(ds_hanja),
             "ilju_master_prompt_context": ilju_master_context,
             "ilju_extra_context": ilju_extra_context,
             "saju_fact_summary": saju_fact_summary,
