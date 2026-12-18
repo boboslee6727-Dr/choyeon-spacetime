@@ -325,6 +325,12 @@ def yong_flow_fact(engine, ds, gans, jjis, by, daewun_list, mode, curr_year, cur
                         break
                 if _top:
                     _s = ", ".join(f"{_a}세" for _a in _top)
+                    _k = "가장 강한 나이대는 "
+                    _i0 = base_txt.find(_k)
+                    if _i0 >= 0:
+                        _j0 = base_txt.find(",", _i0)
+                        if _j0 > _i0:
+                            base_txt = base_txt[:_i0] + f"가장 강한 때는 정점 {_s} 무렵" + base_txt[_j0:]
                     base_txt = base_txt[:-1] + f" 그림에서 이 기운이 가장 높이 오르는 정점: {_s} 무렵(앞의 것이 가장 높음). '가장 강한 때'는 나이대 평균이 아니라 이 정점 나이로 말해 주십시오.]"
             except Exception:
                 pass
