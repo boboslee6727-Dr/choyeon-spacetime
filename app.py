@@ -2858,7 +2858,7 @@ if st.session_state.get('app_running', False):
         clean_report_html = re.sub(r'[^\n<>]{0,8}일주,[^\n<>]{0,60}(?=\s*(?:<[^>]+>\s*)*고민 사연:)', '', clean_report_html)
         clean_report_html = re.sub(r'고민 사연:[^\n<]*', '', clean_report_html)
         clean_report_html = re.sub(r'🎯\s*[^\n<>]{0,12}님의\s*[^\s<>]{1,4}\s*일주,[^\n<>]{0,60}', '', clean_report_html)
-        clean_report_html = re.sub(r"위\s*[‘']?일주 심화 자료[’']?(?:에서|의|를|을)?\s*(?:보듯|보면)?\s*", '', clean_report_html)
+        clean_report_html = re.sub(r"위\s*(?:<[^>]{1,20}>|&#x27;|&#39;|&quot;|&lsquo;|&rsquo;|[‘’'\"“”「」『』]|\s)*일주\s*심화\s*자료(?:<[^>]{1,20}>|&#x27;|&#39;|&quot;|&lsquo;|&rsquo;|[‘’'\"“”」』])*(?:에서|의|를|을|에는|에)?\s*(?:보듯이|보듯|보면)?\s*", '', clean_report_html)
 
         # 12월 새해 모드(1-2): 글 속 '올해'는 '새해'로, 그다음 해 '내년'은 '이듬해'로 바꿈
         if 'new_year_mode' in globals() and new_year_mode:
