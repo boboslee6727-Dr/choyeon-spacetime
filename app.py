@@ -2927,7 +2927,7 @@ if st.session_state.get('app_running', False):
             clean_report_html = re.sub(r'(?:하루 )?뒤쪽은', '그 이후는', clean_report_html)
             def _jjok_sub(m):
                 w, j = m.group(1), m.group(2) or ''
-                if re.search(r'(?:심장|허리|눈|간|소화기|호흡기|피부|신장|귀|건강|몸|무릎|위장|관절|목|어깨|혈액순환)$', w):
+                if w in ('어느', '이', '그', '저', '한', '양', '반대', '어디', '다른') or re.search(r'(?:심장|허리|눈|간|소화기|호흡기|피부|신장|귀|건강|몸|무릎|위장|관절|목|어깨|혈액순환)$', w):
                     return m.group(0)
                 if w[-1] in '는은ㄴ':
                     return w + ' 방향' + j
@@ -2941,7 +2941,7 @@ if st.session_state.get('app_running', False):
                         return w + (_pair[0] if (_b and not _ra) else _pair[1])
                     return w + (_pair[0] if _b else _pair[1])
                 return w + j
-            clean_report_html = re.sub(r'([가-힣·]+) 쪽(이|가|은|는|을|를|과|와|으로|로|에서|에는|에|도|만)?', _jjok_sub, clean_report_html)
+            clean_report_html = re.sub(r'([가-힣·]+) 쪽(이|가|은|는|을|를|과|와|으로|로|에서|에는|에|도|만)?(?![가-힣])', _jjok_sub, clean_report_html)
 
         # 1-1~1-4: 기둥·시기 이름 뒤에 붙은 '자리'(예: 어린 시절 자리, 말년의 자리)를 '쪽'으로 바꿈
         if str(u_product).startswith(("1-1", "1-2", "1-3", "1-4")):
