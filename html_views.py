@@ -327,7 +327,24 @@ def generate_saju_table_data(gans, jjis, ds, gender, engine):
     am_row_html = "".join([f"<td style='border:1px solid #444 !important; font-size:12px; line-height:1.3;'><span style='color:#6A1B9A; font-weight:700;'>{am_cells[i]}</span></td>" for i in range(4)])
     y_shinsal_tds = "".join([f"<td style='color:#C62828; border:1px solid #444 !important;'><span style='color:inherit !important;'>{engine.get_12_shinsal(yb, jjis[i])}</span></td>" for i in range(4)])
     d_shinsal_tds = "".join([f"<td style='color:#1565C0; border:1px solid #444 !important;'><span style='color:inherit !important;'>{engine.get_12_shinsal(db, jjis[i])}</span></td>" for i in range(4)])
-    gen_shinsal = "".join([f"<td style='vertical-align:top; padding:2px; border:1px solid #444 !important;'><span style='color:inherit !important;'>{'<br>'.join(engine.get_general_shinsal_filtered(i, gans, jjis, gender)) if engine.get_general_shinsal_filtered(i, gans, jjis, gender) else '-'}</span></td>" for i in range(4)])
+    def _shinsal_cell(names):
+        # 일반신살: 4글자 이름은 한 줄에 하나, 2~3글자는 한 줄에 둘, 최대 6줄
+        names = list(names or [])
+        if not names: return "-"
+        rows, pend = [], []
+        for n in names:
+            if len(n) >= 4:
+                if pend: rows.append(", ".join(pend)); pend = []
+                rows.append(n)
+            else:
+                pend.append(n)
+                if len(pend) == 2: rows.append(", ".join(pend)); pend = []
+        if pend: rows.append(", ".join(pend))
+        if len(rows) > 6:
+            per = -(-len(names) // 6)
+            rows = [", ".join(names[k:k + per]) for k in range(0, len(names), per)]
+        return "<br>".join(rows)
+    gen_shinsal = "".join([f"<td style='vertical-align:top; padding:2px; border:1px solid #444 !important;'><span style='color:inherit !important;'>{_shinsal_cell(engine.get_general_shinsal_filtered(i, gans, jjis, gender))}</span></td>" for i in range(4)])
  
     table_html = f"""
     <table class='result-table' style='width:100%; border-collapse:collapse; text-align:center;'>
