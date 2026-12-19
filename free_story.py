@@ -49,10 +49,14 @@ CHIP_FROM_LABEL = {CHIP_LABEL.get(c, c): c for c in ALL_CHIPS}
 
 
 def chip_label(c):
+    if c == "올해 운세":   # 12월에는 새해 운세, 그 밖의 달에는 올해 운세
+        return "새해 운세" if _today().month == 12 else "올해 운세"
     return CHIP_LABEL.get(c, c)
 
 
 def chip_title(c):
+    if c == "올해 운세":
+        return "새해 운세 (세운)" if _today().month == 12 else "올해 운세 (세운)"
     return CHIP_TITLE.get(c, c)
 BASIC_CHIPS = set(CHIP_GROUPS[0][1])   # 내 사주 묶음은 풀이를 끝까지 하고, 상품 안내는 부드러운 한 줄만
 
@@ -1294,10 +1298,15 @@ def story(chip, r):
         return None
     paras, hook = fn(F)
     paras = list(paras)
+    _newyear = (chip == "올해 운세" and (F["year"] or 0) > _today().year)   # 12월에는 새해 기준 풀이
+    if _newyear:
+        paras = [p_.replace("올해", "새해") for p_ in paras]
     ex = _EXTRA.get(chip)
     if ex:
         try:
             _e = [x for x in ex(F) if x]
+            if _newyear:
+                _e = [x.replace("올해의 천간 기운인", "새해의 천간 기운인").replace("올해의 지지 기운인", "새해의 지지 기운인") for x in _e]
             if chip == "올해 운세":
                 paras = _e[:3] + paras + _e[3:]
             else:
