@@ -564,9 +564,11 @@ else:
         u_cal = st.selectbox("달력", ["양력", "음력(평달)", "음력(윤달)"], key="u_c", on_change=stop_ai)
 
         col_y, col_m, col_d = st.columns(3)
-        with col_y: b_year = st.number_input("년도", 1900, 2050, value=st.session_state.get("s_y", 2000), key="s_y", on_change=stop_ai)
-        with col_m: b_month = st.number_input("월", 1, 12, value=st.session_state.get("s_m", 6), key="s_m", on_change=stop_ai)
-        with col_d: b_day = st.number_input("일", 1, 31, value=st.session_state.get("s_d", 15), key="s_d", on_change=stop_ai)
+        _t_now = dt_mod.datetime.now(dt_mod.timezone(dt_mod.timedelta(hours=9)))
+        _dy, _dm, _dd = (_t_now.year, _t_now.month, _t_now.day) if _is43 else (2000, 6, 15)
+        with col_y: b_year = st.number_input("년도", 1900, 2050, value=st.session_state.get("s_y", _dy), key="s_y", on_change=stop_ai)
+        with col_m: b_month = st.number_input("월", 1, 12, value=st.session_state.get("s_m", _dm), key="s_m", on_change=stop_ai)
+        with col_d: b_day = st.number_input("일", 1, 31, value=st.session_state.get("s_d", _dd), key="s_d", on_change=stop_ai)
         
         curr_t_val = st.session_state.get("s_t", idx_list[0])
         t_idx = idx_list.index(curr_t_val) if curr_t_val in idx_list else 0
@@ -1602,9 +1604,9 @@ if st.session_state.get('app_running', False):
                     import flow_chart
                     _tag_u, _tag_p = ("남명", "여명") if gender == "남성" else ("여명", "남명")
                     _g_u = flow_chart.build_flow_html(engine, ds_hanja, gans, jjis, int(sol_y), daewun_data_list, curr_year,
-                                                      title=f"[ {_tag_u} · {name} 님의 다섯 기운 운세 흐름 ]", height=200)
+                                                      title=f"[ {_tag_u} · {name} 님의 다섯 기운 운세 흐름 ]", height=280)
                     _g_p = flow_chart.build_flow_html(engine, p_ds_hanja, p_gans, p_jjis, int(p_s_year), p_daewun_data_list, curr_year,
-                                                      title=f"[ {_tag_p} · {p_name_val} 님의 다섯 기운 운세 흐름 ]", height=200)
+                                                      title=f"[ {_tag_p} · {p_name_val} 님의 다섯 기운 운세 흐름 ]", height=280)
                     if _g_u: _un_for_u = _g_u
                     if _g_p: _un_for_p = _g_p
                 except Exception as _fe8:
@@ -2653,6 +2655,10 @@ if st.session_state.get('app_running', False):
                                           "※ 자연분만은 진통이 오는 시각, 제왕절개는 정한 수술 시각을 따르며, 유도분만은 날짜만 정할 수 있어 시간대는 참고용입니다. "
                                           "분만 방식과 시기는 담당 의료진의 판단이 우선입니다.</div>")
             delivery_summary_code = f"<div style='break-inside: avoid; page-break-inside: avoid;'>{delivery_summary_code}</div>"
+            # 1장(상자 앞쪽 글)만 줄 간격을 줄여 "출산 길일 한눈에 보기" 상자가 앞 쪽에 올라가기 쉽게 함
+            _wk_pos = current_ai.find('WEEKLY_CALENDAR_HERE')
+            if _wk_pos > 0:
+                current_ai = current_ai[:_wk_pos].replace('line-height: 1.85 !important', 'line-height: 1.6 !important') + current_ai[_wk_pos:]
             formatted_ai = sub_marker(current_ai, 'WEEKLY_CALENDAR_HERE', delivery_summary_code)
             _baby_gender = st.session_state.get('baby_gender', '미정')
             _OH_KR = ['목', '화', '토', '금', '수']
