@@ -1610,10 +1610,11 @@ if st.session_state.get('app_running', False):
                 try:
                     import flow_chart
                     _tag_u, _tag_p = ("남명", "여명") if gender == "남성" else ("여명", "남명")
+                    _h_u, _h_p = (250 if _tag_u == "남명" else 280), (250 if _tag_p == "남명" else 280)   # 남명 250, 여명 280
                     _g_u = flow_chart.build_flow_html(engine, ds_hanja, gans, jjis, int(sol_y), daewun_data_list, curr_year,
-                                                      title=f"[ {_tag_u} · {name} 님의 다섯 기운 운세 흐름 ]", height=250)
+                                                      title=f"[ {_tag_u} · {name} 님의 다섯 기운 운세 흐름 ]", height=_h_u)
                     _g_p = flow_chart.build_flow_html(engine, p_ds_hanja, p_gans, p_jjis, int(p_s_year), p_daewun_data_list, curr_year,
-                                                      title=f"[ {_tag_p} · {p_name_val} 님의 다섯 기운 운세 흐름 ]", height=280)
+                                                      title=f"[ {_tag_p} · {p_name_val} 님의 다섯 기운 운세 흐름 ]", height=_h_p)
                     if _g_u: _un_for_u = _g_u
                     if _g_p: _un_for_p = _g_p
                 except Exception as _fe8:
