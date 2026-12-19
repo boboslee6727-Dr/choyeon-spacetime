@@ -2900,6 +2900,7 @@ if st.session_state.get('app_running', False):
             clean_report_html = re.sub(r'([가-힣 ,]{6,40}?)인 ([가-힣]{2,8})\(\1\)', r'\2(\1)', clean_report_html)
             clean_report_html = clean_report_html.replace('전통 오행으로 보면', '타고난 기운으로 보면')
             clean_report_html = re.sub(r'(뜻하는|나타내는|상징하는|가리키는) 자리', r'\1 부분', clean_report_html)
+            clean_report_html = clean_report_html.replace('부분와', '부분과').replace('부분는', '부분은').replace('부분를', '부분을').replace('부분가', '부분이')
             clean_report_html = clean_report_html.replace('드러난 자리', '드러난 곳').replace('사기수도', '사람에게 속기 쉬운 기운')
 
         # 1-1~1-4: 기둥·시기 이름 뒤에 붙은 '자리'(예: 어린 시절 자리, 말년의 자리)를 '쪽'으로 바꿈
