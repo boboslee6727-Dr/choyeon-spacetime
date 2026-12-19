@@ -1181,7 +1181,7 @@ if st.session_state.get('app_running', False):
         # [추가] 십성의 흐름 그래프 (3. 운의 흐름 분석 → 1) 대운의 흐름 자리에 들어감)
         try:
             import flow_chart
-            flow_html = flow_chart.build_flow_html(engine, ds_hanja, gans, jjis, int(sol_y), daewun_data_list, curr_year, height=330)
+            flow_html = flow_chart.build_flow_html(engine, ds_hanja, gans, jjis, int(sol_y), daewun_data_list, curr_year, height=300)
         except Exception as _fe:
             flow_html = ""
             st.warning(f"⚠️ [십성의 흐름] 그림표를 만들지 못했습니다: {type(_fe).__name__}: {_fe}")
@@ -2906,9 +2906,9 @@ if st.session_state.get('app_running', False):
             _GAN = r'\([甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]일\)'
             _DAY = r'\d{1,2}월 \d{1,2}일(?: ?' + _WD + r')?(?: ' + _GAN + r')?'
             _DQ_RE = re.compile(
-                r"(?P<keep>'[^'\n<>]{1,80}'|20\d\d년 \d{1,2}월 \d{1,2}일)"
+                r"(?P<keep>'[^'\n<>]{1,80}'|\d{4}년 \d{1,2}월 \d{1,2}일)"
                 r"|(?P<date>(?<![\d])" + _DAY + r"(?:, \d{1,2}일(?: ?" + _WD + r")?)*)"
-                r"|(?P<ym>(?<![\d])20\d\d년(?: \d{1,2}월)?(?![가-힣]*생)(?!\d))"
+                r"|(?P<ym>(?<![\d])20\d\d년(?: \d{1,2}월)?(?![가-힣]*생)(?!\d)(?! ·))"
                 r"|(?P<mo>(?<![\d])\d{1,2}월(?!\d))")
             def _dq_sub(m):
                 if m.group('keep'):
@@ -2922,6 +2922,26 @@ if st.session_state.get('app_running', False):
             clean_report_html = _DQ_PROT.sub(
                 lambda m: m.group(1) if m.group(1) else '>' + _DQ_RE.sub(_dq_sub, m.group(2)) + '<',
                 clean_report_html)
+            # "~쪽" 정리: 몸(건강) 이야기 외의 '쪽'은 없애고 조사를 맞춤, 하루 앞쪽/뒤쪽은 시각으로 바꿈
+            clean_report_html = clean_report_html.replace('하루 앞쪽', '오후 한 시 반 전')
+            clean_report_html = re.sub(r'(?:하루 )?뒤쪽은', '그 이후는', clean_report_html)
+            def _jjok_sub(m):
+                w, j = m.group(1), m.group(2) or ''
+                if re.search(r'(?:심장|허리|눈|간|소화기|호흡기|피부|신장|귀|건강|몸|무릎|위장|관절|목|어깨|혈액순환)$', w):
+                    return m.group(0)
+                if w[-1] in '는은ㄴ':
+                    return w + ' 방향' + j
+                if j in ('이', '가', '은', '는', '을', '를', '과', '와', '으로', '로'):
+                    _b = (ord(w[-1]) - 0xAC00) % 28 != 0 if '가' <= w[-1] <= '힣' else False
+                    _ra = (ord(w[-1]) - 0xAC00) % 28 == 8 if '가' <= w[-1] <= '힣' else False
+                    _pair = {'이': ('이', '가'), '가': ('이', '가'), '은': ('은', '는'), '는': ('은', '는'),
+                             '을': ('을', '를'), '를': ('을', '를'), '과': ('과', '와'), '와': ('과', '와'),
+                             '으로': ('으로', '로'), '로': ('으로', '로')}[j]
+                    if j in ('으로', '로'):
+                        return w + (_pair[0] if (_b and not _ra) else _pair[1])
+                    return w + (_pair[0] if _b else _pair[1])
+                return w + j
+            clean_report_html = re.sub(r'([가-힣·]+) 쪽(이|가|은|는|을|를|과|와|으로|로|에서|에는|에|도|만)?', _jjok_sub, clean_report_html)
 
         # 1-1~1-4: 기둥·시기 이름 뒤에 붙은 '자리'(예: 어린 시절 자리, 말년의 자리)를 '쪽'으로 바꿈
         if str(u_product).startswith(("1-1", "1-2", "1-3", "1-4")):
