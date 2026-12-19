@@ -1611,7 +1611,7 @@ if st.session_state.get('app_running', False):
                     import flow_chart
                     _tag_u, _tag_p = ("남명", "여명") if gender == "남성" else ("여명", "남명")
                     _g_u = flow_chart.build_flow_html(engine, ds_hanja, gans, jjis, int(sol_y), daewun_data_list, curr_year,
-                                                      title=f"[ {_tag_u} · {name} 님의 다섯 기운 운세 흐름 ]", height=280)
+                                                      title=f"[ {_tag_u} · {name} 님의 다섯 기운 운세 흐름 ]", height=250)
                     _g_p = flow_chart.build_flow_html(engine, p_ds_hanja, p_gans, p_jjis, int(p_s_year), p_daewun_data_list, curr_year,
                                                       title=f"[ {_tag_p} · {p_name_val} 님의 다섯 기운 운세 흐름 ]", height=280)
                     if _g_u: _un_for_u = _g_u
