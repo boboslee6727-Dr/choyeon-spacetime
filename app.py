@@ -565,10 +565,17 @@ else:
 
         col_y, col_m, col_d = st.columns(3)
         _t_now = dt_mod.datetime.now(dt_mod.timezone(dt_mod.timedelta(hours=9)))
-        _dy, _dm, _dd = (_t_now.year, _t_now.month, _t_now.day) if _is43 else (2000, 6, 15)
-        with col_y: b_year = st.number_input("년도", 1900, 2050, value=st.session_state.get("s_y", _dy), key="s_y", on_change=stop_ai)
-        with col_m: b_month = st.number_input("월", 1, 12, value=st.session_state.get("s_m", _dm), key="s_m", on_change=stop_ai)
-        with col_d: b_day = st.number_input("일", 1, 31, value=st.session_state.get("s_d", _dd), key="s_d", on_change=stop_ai)
+        _today_ymd = (_t_now.year, _t_now.month, _t_now.day)
+        # 4-3(신생아 이름짓기)로 들어오면 생년월일을 오늘로, 나가면(오늘 그대로일 때만) 원래 기본값으로 되돌림
+        if st.session_state.get("_prev_is43") != _is43:
+            if _is43:
+                st.session_state["s_y"], st.session_state["s_m"], st.session_state["s_d"] = _today_ymd
+            elif (st.session_state.get("s_y"), st.session_state.get("s_m"), st.session_state.get("s_d")) == _today_ymd:
+                st.session_state["s_y"], st.session_state["s_m"], st.session_state["s_d"] = 2000, 6, 15
+            st.session_state["_prev_is43"] = _is43
+        with col_y: b_year = st.number_input("년도", 1900, 2050, value=st.session_state.get("s_y", 2000), key="s_y", on_change=stop_ai)
+        with col_m: b_month = st.number_input("월", 1, 12, value=st.session_state.get("s_m", 6), key="s_m", on_change=stop_ai)
+        with col_d: b_day = st.number_input("일", 1, 31, value=st.session_state.get("s_d", 15), key="s_d", on_change=stop_ai)
         
         curr_t_val = st.session_state.get("s_t", idx_list[0])
         t_idx = idx_list.index(curr_t_val) if curr_t_val in idx_list else 0
