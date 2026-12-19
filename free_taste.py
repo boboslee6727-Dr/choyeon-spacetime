@@ -562,6 +562,23 @@ _SOFT_FONT_CSS = """<style>
 .stApp [data-testid="stAlert"] *, .stApp [data-testid="stVerticalBlockBorderWrapper"] [data-testid="stMarkdownContainer"] p, .stApp [data-testid="stVerticalBlockBorderWrapper"] [data-testid="stMarkdownContainer"] li, .stApp .free-wrap, .stApp .free-wrap *{font-family:'Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif !important;}
 </style>"""
 
+def _log_free(stage, gender="", decade=""):
+    """무료 사주보기 이용 기록: 날짜·유입경로·단계·성별·출생 연대만 남김(이름·번호·생년월일은 안 남김). 실패해도 화면에는 영향 없음."""
+    try:
+        _seen = st.session_state.setdefault("free_logged", [])
+        if stage in _seen:
+            return
+        _seen.append(stage)
+        _src = st.query_params.get("src", "")
+        if isinstance(_src, list):
+            _src = _src[0] if _src else ""
+        _src = re.sub(r"[^a-z0-9_-]", "", str(_src).strip().lower())[:20] or "direct"
+        from pipeline_manager import get_supabase_client
+        get_supabase_client().table("free_log").insert({"src": _src, "stage": stage, "gender": gender, "decade": decade}).execute()
+    except Exception:
+        pass
+
+
 def render_free_taste():
     # 🔐 비밀 주소 확인: Secrets에 FREE_KEY가 있으면, 주소 끝에 k=같은 글자가 있어야 입력 화면이 열립니다.
     #    (FREE_KEY를 아직 안 넣었으면 지금처럼 누구나 열림 → 안전하게 순서대로 적용 가능)
