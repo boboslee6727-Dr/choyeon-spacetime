@@ -599,7 +599,9 @@ def render_free_taste():
             st.markdown("<div style=\"font-family:'Gowun Batang','Noto Serif KR',serif; font-size:15px; line-height:1.8; margin-bottom:10px;\">무료 사주보기는<br><b>카카오톡 채널 '사주박사'</b><br>친구가 되시면 열 수 있어요.</div>", unsafe_allow_html=True)
             st.link_button("💬 카카오톡 채널 친구 추가하기", "https://pf.kakao.com/_xexizSX", use_container_width=True)
             st.markdown("<div style=\"font-family:'Gowun Batang','Noto Serif KR',serif; font-size:15px; line-height:1.8; margin-top:10px;\">친구 추가 후 환영 메시지의<br><b>[무료 사주보기]</b>를 눌러 주세요.</div>", unsafe_allow_html=True)
+            _log_free("locked")
             return
+    _log_free("open")
     # 화면 꾸밈(전체 CSS) + 폭 좁게(휴대폰 보기 좋게)
     st.markdown(html_views.get_global_css(), unsafe_allow_html=True)
     st.markdown("""<style>
