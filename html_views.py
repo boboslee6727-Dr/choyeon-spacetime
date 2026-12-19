@@ -332,21 +332,22 @@ def generate_saju_table_data(gans, jjis, ds, gender, engine):
     y_shinsal_tds = "".join([f"<td style='color:#C62828; border:1px solid #444 !important;'><span style='color:inherit !important;'>{engine.get_12_shinsal(yb, jjis[i])}</span></td>" for i in range(4)])
     d_shinsal_tds = "".join([f"<td style='color:#1565C0; border:1px solid #444 !important;'><span style='color:inherit !important;'>{engine.get_12_shinsal(db, jjis[i])}</span></td>" for i in range(4)])
     def _shinsal_cell(names):
-        # 일반신살: 4글자 이름은 한 줄에 하나, 2~3글자는 한 줄에 둘, 최대 6줄
+        # 일반신살: 귀인 1줄(2개까지) · 복신 1줄(2개까지) · 흉신 2줄(한 줄에 2개씩, 4개까지) = 최대 4줄
         names = list(names or [])
         if not names: return "-"
-        rows, pend = [], []
+        _BOK = ("암록", "건록", "금여록", "일덕", "금신", "진신")
+        gui, bok, hyung = [], [], []
         for n in names:
-            if len(n) >= 4:
-                if pend: rows.append(", ".join(pend)); pend = []
-                rows.append(n)
-            else:
-                pend.append(n)
-                if len(pend) == 2: rows.append(", ".join(pend)); pend = []
-        if pend: rows.append(", ".join(pend))
-        if len(rows) > 6:
-            per = -(-len(names) // 6)
-            rows = [", ".join(names[k:k + per]) for k in range(0, len(names), per)]
+            _t = re.sub(r"<[^>]+>", "", str(n)).strip()
+            if "C62828" in str(n): hyung.append(n)
+            elif _t in _BOK: bok.append(n)
+            else: gui.append(n)
+        rows = []
+        if gui: rows.append(", ".join(gui[:2]))
+        if bok: rows.append(", ".join(bok[:2]))
+        hy = hyung[:4]
+        if hy: rows.append(", ".join(hy[:2]))
+        if len(hy) > 2: rows.append(", ".join(hy[2:4]))
         return "<br>".join(rows)
     gen_shinsal = "".join([f"<td style='vertical-align:top; padding:2px; border:1px solid #444 !important;'><span style='color:inherit !important;'>{_shinsal_cell(engine.get_general_shinsal_filtered(i, gans, jjis, gender))}</span></td>" for i in range(4)])
  
