@@ -28,6 +28,10 @@ def get_global_css():
     div[data-testid="stCheckbox"] label p { font-size: 15px !important; font-weight: 900 !important; color: #000000 !important; }
     /* 🛡️ 1. 본문 영역: 명조체(Noto Serif KR) 강제 */
     .report-page:not(.cover-page), .report-page:not(.cover-page) *, .choyeon-premium-report, .result-table td { font-family: 'Noto Serif KR', serif !important; }
+    /* 🛡️ 1-2. 연초록 실행화면(가운데 영역) 글자: 명조체. 사이드바·버튼은 제외 */
+    [data-testid="stMain"] :is(h1,h2,h3,h4,p,li,label,summary,td,th):not(.stButton *), section.main :is(h1,h2,h3,h4,p,li,label,summary,td,th):not(.stButton *) { font-family: 'Nanum Myeongjo', 'Noto Serif KR', serif; }
+    /* 🛡️ 1-2. 연초록 실행화면(가운데 영역) 모든 글자: 명조체. 사이드바·버튼·아이콘은 제외 */
+    [data-testid="stMain"] *:not(.stButton):not(.stButton *):not([data-testid="stIconMaterial"]):not(.material-icons):not(svg *):not(code):not(pre), section.main *:not(.stButton):not(.stButton *):not([data-testid="stIconMaterial"]):not(.material-icons):not(svg *):not(code):not(pre) { font-family: 'Nanum Myeongjo', 'Noto Serif KR', serif; }
     /* 🛡️ 2. 표지 영역: 나눔명조(Nanum Myeongjo) 최우선 보장 (일반 문장체 풀림 차단) */
     .cover-page, .cover-page *, div.cover-page, div.cover-page * { font-family: 'Nanum Myeongjo', serif !important; box-sizing: border-box !important; }
     /* 🛡️ 표지 내부 텍스트 여백 및 들여쓰기 초기화 */
