@@ -785,6 +785,10 @@ def render_free_taste():
             else:
                 out["no_time"] = "모름" in b_time
                 out["time_label"] = b_time
+                try:
+                    _log_free("done", str(ans.get("gender", "")), f"{int(ans.get('y', 0)) // 10 * 10}년대")
+                except Exception:
+                    pass
                 st.session_state["free_result"] = out
                 st.session_state["free_step"] = 6
                 st.rerun()
