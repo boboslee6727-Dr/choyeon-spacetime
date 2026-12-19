@@ -1259,7 +1259,7 @@ if st.session_state.get('app_running', False):
 
         for dw in daewun_data_list:
             hits = [s for s in [dw.get('y_shinsal'), dw.get('d_shinsal')] if s in target_shinsal_names]
-            if hits:
+            if hits and int(str(dw['age_range']).split('~')[0]) < 90:
                 shinsal_daewun_matches.append(f"{dw['age_range']}({dw['c_hanja']}{dw['j_hanja']}): {'/'.join(dict.fromkeys(hits))}")
         # ----------------------------------------------------------------------
         # 상대방 대운표 연산 (2인용 전용)
@@ -2125,6 +2125,7 @@ if st.session_state.get('app_running', False):
             # ── B. 원국 기본 팩트 ──
             "ds": ds, "db": db, "gyukgook_detail": gyukgook_detail,
             "gyuk_name_fact": gyukgook, "w_val_fact": w_val, "i_val_fact": i_val,
+            "ilju_name_fact": i_key,
             "ilgan_fact": engine.get_ilgan_fact(ds_hanja),
             "ilgwi_fact": engine.get_ilgwi_fact(ds_hanja, db, hb, [hb, db, mb, yb]),
             "gosin_gwasook_wonguk_fact": engine.get_gosin_gwasook_wonguk_fact(ds_hanja, db, [hb, db, mb, yb], gender),
@@ -2858,7 +2859,11 @@ if st.session_state.get('app_running', False):
         clean_report_html = re.sub(r'[^\n<>]{0,8}일주,[^\n<>]{0,60}(?=\s*(?:<[^>]+>\s*)*고민 사연:)', '', clean_report_html)
         clean_report_html = re.sub(r'고민 사연:[^\n<]*', '', clean_report_html)
         clean_report_html = re.sub(r'🎯\s*[^\n<>]{0,12}님의\s*[^\s<>]{1,4}\s*일주,[^\n<>]{0,60}', '', clean_report_html)
-        clean_report_html = re.sub(r"위\s*(?:<[^>]{1,20}>|&#x27;|&#39;|&quot;|&lsquo;|&rsquo;|[‘’'\"“”「」『』]|\s)*일주\s*심화\s*자료(?:<[^>]{1,20}>|&#x27;|&#39;|&quot;|&lsquo;|&rsquo;|[‘’'\"“”」』])*(?:에서|의|를|을|에는|에)?\s*(?:보듯이|보듯|보면)?\s*", '', clean_report_html)
+        clean_report_html = re.sub(r"위\s*(?:<[^>]{1,80}>|\*{1,3}|&#x27;|&#39;|&quot;|&lsquo;|&rsquo;|[‘’'\"“”「」『』]|\s)*일주\s*심화\s*자료(?:<[^>]{1,80}>|\*{1,3}|&#x27;|&#39;|&quot;|&lsquo;|&rsquo;|[‘’'\"“”」』])*(?:에서|의|를|을|에는|에)?\s*(?:보듯이|보듯|보면)?\s*", '', clean_report_html)
+        # AI가 속으로 정한 결정을 손님 글에 적은 문장, 천간·지지 서두 삭제
+        clean_report_html = re.sub(r'[^.<>]{0,80}별도의 전환기 단락[^.<>]{0,20}않습니다\.?\s*', '', clean_report_html)
+        clean_report_html = re.sub(r'천간끼리의 관계를 보면,?\s*', '', clean_report_html)
+        clean_report_html = re.sub(r'(?<![가-힣])지지로는\s*', '', clean_report_html)
 
         # 12월 새해 모드(1-2): 글 속 '올해'는 '새해'로, 그다음 해 '내년'은 '이듬해'로 바꿈
         if 'new_year_mode' in globals() and new_year_mode:
