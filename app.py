@@ -2901,7 +2901,27 @@ if st.session_state.get('app_running', False):
             clean_report_html = clean_report_html.replace('전통 오행으로 보면', '타고난 기운으로 보면')
             clean_report_html = re.sub(r'(뜻하는|나타내는|상징하는|가리키는) 자리', r'\1 부분', clean_report_html)
             clean_report_html = clean_report_html.replace('부분와', '부분과').replace('부분는', '부분은').replace('부분를', '부분을').replace('부분가', '부분이')
-            clean_report_html = clean_report_html.replace('드러난 자리', '드러난 곳').replace('사기수도', '사람에게 속기 쉬운 기운')
+            # 문장 속 날짜·연도·월은 항상 작은따옴표로 강조 (표·그림·제목·생년월일·번호제목은 제외), 요일은 (월) 형태로 통일
+            _WD = r'(?:[월화수목금토일]요일|\([월화수목금토일]\))'
+            _GAN = r'\([甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]일\)'
+            _DAY = r'\d{1,2}월 \d{1,2}일(?: ?' + _WD + r')?(?: ' + _GAN + r')?'
+            _DQ_RE = re.compile(
+                r"(?P<keep>'[^'\n<>]{1,80}'|20\d\d년 \d{1,2}월 \d{1,2}일)"
+                r"|(?P<date>(?<![\d])" + _DAY + r"(?:, \d{1,2}일(?: ?" + _WD + r")?)*)"
+                r"|(?P<ym>(?<![\d])20\d\d년(?: \d{1,2}월)?(?![가-힣]*생)(?!\d))"
+                r"|(?P<mo>(?<![\d])\d{1,2}월(?!\d))")
+            def _dq_sub(m):
+                if m.group('keep'):
+                    return m.group(0)
+                if re.search(r'\(\d{1,2}\) $', m.string[max(0, m.start() - 6):m.start()]):
+                    return m.group(0)
+                if m.group('date'):
+                    return "'" + re.sub(r'(?<=[\d일])\s?([월화수목금토일])요일', r'(\1)', m.group('date')) + "'"
+                return "'" + m.group(0) + "'"
+            _DQ_PROT = re.compile(r'(<(?:h[1-6]|table|svg|style|script)\b.*?</(?:h[1-6]|table|svg|style|script)>)|>([^<]+)<', re.S)
+            clean_report_html = _DQ_PROT.sub(
+                lambda m: m.group(1) if m.group(1) else '>' + _DQ_RE.sub(_dq_sub, m.group(2)) + '<',
+                clean_report_html)
 
         # 1-1~1-4: 기둥·시기 이름 뒤에 붙은 '자리'(예: 어린 시절 자리, 말년의 자리)를 '쪽'으로 바꿈
         if str(u_product).startswith(("1-1", "1-2", "1-3", "1-4")):
