@@ -1181,7 +1181,7 @@ if st.session_state.get('app_running', False):
         # [추가] 십성의 흐름 그래프 (3. 운의 흐름 분석 → 1) 대운의 흐름 자리에 들어감)
         try:
             import flow_chart
-            flow_html = flow_chart.build_flow_html(engine, ds_hanja, gans, jjis, int(sol_y), daewun_data_list, curr_year)
+            flow_html = flow_chart.build_flow_html(engine, ds_hanja, gans, jjis, int(sol_y), daewun_data_list, curr_year, height=330)
         except Exception as _fe:
             flow_html = ""
             st.warning(f"⚠️ [십성의 흐름] 그림표를 만들지 못했습니다: {type(_fe).__name__}: {_fe}")
