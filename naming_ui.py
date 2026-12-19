@@ -361,11 +361,11 @@ def render_saju_block(engine, hv, cdb, sj, name, gender, b_year, b_month, b_day,
                           guiin_map.get(ds, '없음'), n_gong, i_gong, samjae_color, cur_samjae, yongshin_text=sj['yong_text']),
         hv.generate_daewun_layout(dw, direction, sj['calc_d'], engine.get_oh_class),
     ]
-    # [추가] 4-1 이름 풀이 / 4-2 이름 바꾸기: 대운표 아래에 십성 흐름 그림
-    if str(st.session_state.get('sub_category_4', '')).startswith(("4-1", "4-2")):
+    # [추가] 4-1 이름 풀이 / 4-2 이름 바꾸기 / 4-3 신생아: 대운표 아래에 다섯 기운의 흐름 그림 (신생아는 '올해' 표시 없이, 높이 300)
+    if str(st.session_state.get('sub_category_4', '')).startswith(("4-1", "4-2", "4-3")):
         try:
             import flow_chart
-            parts.append(flow_chart.build_flow_html(engine, ds, gans, jjis, int(sol_y), dw, curr_year))
+            parts.append(flow_chart.build_flow_html(engine, ds, gans, jjis, int(sol_y), dw, (-1 if _b43 else curr_year), height=(300 if _b43 else 430)))
         except Exception as _fe:
             st.warning(f"⚠️ [십성의 흐름] 그림표를 만들지 못했습니다: {type(_fe).__name__}: {_fe}")
     try:
@@ -486,7 +486,7 @@ def build_saju_facts(sj, yong):
             f"오행 개수: {cnt}\n"
             f"중심오행 {yong.get('용신') or '-'} · 보조오행 {yong.get('희신') or '-'} · 피할 오행 {yong.get('기신') or '-'}")
 
-_STAGES = [("원격", "초년운", 1, 19), ("형격", "청년운", 20, 38), ("이격", "중년운", 39, 57), ("정격", "말년운", 58, 77)]
+_STAGES = [("원격", "초년운", 1, 19), ("형격", "청년운", 20, 38), ("이격", "중년운", 39, 57), ("정격", "말년운", 58, 76)]
 _OH = {'목': '木', '화': '火', '토': '土', '금': '金', '수': '水'}
 _ROLE_PT = {'용신': 1, '희신': 1, '한신': 0, '구신': -1, '기신': -1, '': 0}
 
