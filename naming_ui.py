@@ -601,7 +601,6 @@ def render_naming_page(engine, u_product, gender, name, b_year, b_month, b_day, 
             st.session_state["nm_report"] = (rkey, text)
     rep = st.session_state.get("nm_report")
     if rep and rep[0] == rkey:
-        st.markdown(prepare_report_text(rep[1]))
         cover = make_cover(html_views, u_product, name, gender, b_year, b_month, b_day, b_time, u_cal)
         body = (saju_html
                 + html_views.format_ai_text_to_html(prepare_report_text(rep[1]), "", name)
@@ -609,6 +608,7 @@ def render_naming_page(engine, u_product, gender, name, b_year, b_month, b_day, 
                 + naming_closing_html(name, html_views.get_choyeon_sign_html()))
         final_html = cover + html_views.get_final_report_box(body)
         st.session_state['saved_report_html'] = final_html
+        st.markdown(" ".join(_l.strip() for _l in final_html.splitlines() if _l.strip()), unsafe_allow_html=True)
         gid = st.session_state.get('admin_proc_id')
         if gid:
             st.divider()
@@ -985,10 +985,7 @@ def render_onepage_43b(engine, sj, name, gender, b_year, b_month, b_day, b_time,
             + naming_closing_html("신생아", html_views.get_choyeon_sign_html()))
     final_html = cover + html_views.get_final_report_box(body) + op.page_break_html(one_html)
     st.session_state['saved_report_html'] = final_html
-    st.markdown(prepare_report_text(rep[1]))
-    st.markdown(op.notice_html(an1, an2, order_txt), unsafe_allow_html=True)
-    st.markdown("**한 장 작명서**")
-    st.markdown(one_html, unsafe_allow_html=True)
+    st.markdown(" ".join(_l.strip() for _l in final_html.splitlines() if _l.strip()), unsafe_allow_html=True)
     gid = st.session_state.get('admin_proc_id')
     if gid:
         st.divider()
