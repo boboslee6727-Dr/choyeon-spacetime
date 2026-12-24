@@ -487,10 +487,10 @@ def _legend(els, COL, ys, extra=""):
     h = "".join(
         f"<span style='margin:0 8px; white-space:nowrap; font-size:13px; font-weight:700; color:{COL[g] if els[g] != '토' else '#B07800'};'>"
         f"<span style='display:inline-block; width:10px; height:10px; background:{COL[g]}; margin-right:4px;'></span>"
-        f"{'⭐' if els[g] in ys else ''}{EL_HANJA.get(els[g], '')} {GROUP_LABEL.get(g, g)}</span>"
+        f"{'<span style=\"color:#7B1FA2; font-size:17px; font-weight:900;\">★</span>' if els[g] in ys else ''}{EL_HANJA.get(els[g], '')} {GROUP_LABEL.get(g, g)}</span>"
         for g in GROUPS)
     if ys:
-        h += f"<div style='font-size:{10 if extra else 11}px; color:#666; margin-top:3px; white-space:nowrap; letter-spacing:-0.3px;'>⭐ 도움이 되는 기운 · 가는 점선 = 그 기운의 평소 수준 · 초록 = 평소보다 강한 때 · 분홍 = 평소보다 약한 때 · 보라 점선 = 다섯 기운 평균{(' · ' + extra) if extra else ''}</div>"
+        h += f"<div style='font-size:{10 if extra else 11}px; color:#666; margin-top:3px; white-space:nowrap; letter-spacing:-0.3px; line-height:1.5;'>※ 색깔 선은 다섯 기운의 변화이고, 보라색 별(<span style='color:#7B1FA2; font-size:15px; font-weight:900;'>★</span>)이 붙은 선은 나를 도와주는 기운(용신)입니다.<br>※ 보라색 굵은 점선은 다섯 기운의 평균, 가는 점선은 도와주는 기운의 보통 때 힘입니다. 그보다 강하면 초록, 약하면 분홍색입니다.{(' · ' + extra) if extra else ''}</div>"
     return h
 
 def build_flow_html(engine, ds, gans, jjis, birth_year, daewun_list, curr_year,
@@ -1016,7 +1016,7 @@ def _finish(fn):
             return h
         for _o, _n in _NOTE_FIX:
             h = h.replace(_o, _n)
-        if "⭐ 도움이 되는 기운 · 가는 점선" in h:   # 위쪽 설명 한 줄에 '보라 점선 = 다섯 기운 평균'이 이미 있으면 아래쪽 설명에서는 뺌(중복 방지)
+        if "※ 색깔 선은 다섯 기운의 변화이고" in h:   # 위쪽 설명 한 줄에 '보라 점선 = 다섯 기운 평균'이 이미 있으면 아래쪽 설명에서는 뺌(중복 방지)
             h = h.replace(" &nbsp; ※ 보라색 점선 = 다섯 기운의 평균", " &nbsp; ※ 보라 점선은 이 기운이 원래 부족한 편인지 넉넉한 편인지 보는 기준선")
         return "<div style='break-inside:avoid; page-break-inside:avoid;'>" + h + "</div>"
     _w.__name__ = fn.__name__
