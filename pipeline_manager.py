@@ -1305,7 +1305,9 @@ def render_view_page(order_id):
     import html_views
     st.markdown(html_views.get_global_css(), unsafe_allow_html=True)
     st.markdown("<style>@media print { header {visibility: hidden;} footer {visibility: hidden;} .stApp [data-testid='stToolbar'] {display: none;} button {display: none !important;} }</style>", unsafe_allow_html=True)
-    st.markdown('<button type="button" style="display:block; width:100%; background-color:#c9a764; color:white; padding:15px; border-radius:10px; border:none; font-weight:bold; margin-bottom:15px; cursor:pointer;" onclick="window.print();">📄 평생 소장용 PDF 다운로드</button>', unsafe_allow_html=True)
+    _pdf_link = str(row.get('pdf_url', '') or '').strip()
+    if _pdf_link:
+        st.link_button("📄 평생 소장용 PDF 다운로드", _pdf_link, use_container_width=True)
     st.markdown(str(row['result_html']).strip(), unsafe_allow_html=True)
 
 # ------------------------------------------------------------------------------
