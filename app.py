@@ -2157,7 +2157,7 @@ if st.session_state.get('app_running', False):
             "dongju_pothae_facts": engine.get_dongju_pothae_facts(ds_hanja, db, [hb, db, mb, yb], gender, dw_j_cur, cur_sewun_ji_val, [hs, ds_hanja, ms, ys]),
             "eumyang_facts": engine.get_eumyang_facts([hs, ds_hanja, ms, ys], [hb, db, mb, yb]),
             "vault_timing_fact_str": engine.get_vault_timing_fact_str(ds_hanja, [yb, mb, db, hb], [ys, ms, ds_hanja, hs], curr_year, dw_j_cur, cur_sewun_ji_val, _cur_wol_pillar[1], gender),
-            "cheon_eul": guiin_str, "samjae_str": cur_samjae,
+            "cheon_eul": guiin_str, "cheoneul_wonguk_fact": engine.get_cheoneul_wonguk_fact(ds_hanja, [hb, db, mb, yb]), "samjae_str": cur_samjae,
             "year_gongmang": n_gong, "day_gongmang": i_gong,
             "sewun_gongmang_fact": sewun_gongmang_fact,
             "year_gongmang_sipseong": year_gongmang_sipseong,
