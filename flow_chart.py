@@ -490,7 +490,7 @@ def _legend(els, COL, ys, extra=""):
         f"{'<span style=color:#7B1FA2;font-size:17px;font-weight:900>★</span>' if els[g] in ys else ''}{EL_HANJA.get(els[g], '')} {GROUP_LABEL.get(g, g)}</span>"
         for g in GROUPS)
     if ys:
-        h += f"<div style='font-size:{10 if extra else 11}px; color:#666; margin-top:3px; white-space:nowrap; letter-spacing:-0.3px; line-height:1.5;'>※ 색깔 선은 다섯 기운의 변화이고, 보라색 별(<span style='color:#7B1FA2; font-size:15px; font-weight:900;'>★</span>)이 붙은 선은 나를 도와주는 기운(용신)입니다.<br>※ 보라색 굵은 점선은 다섯 기운의 평균, 가는 점선은 도와주는 기운의 보통 때 힘입니다. 그보다 강하면 초록, 약하면 분홍색입니다.{(' · ' + extra) if extra else ''}</div>"
+        h += f"<div style='font-size:{10 if extra else 11}px; color:#666; margin-top:3px; white-space:nowrap; letter-spacing:-0.3px; line-height:1.5;'>※ 색깔 선은 다섯 기운의 변화이고, 보라색 별(<span style='color:#7B1FA2; font-size:15px; font-weight:900;'>★</span>)이 붙은 선은 나를 도와주는 기운(용신)입니다.<br>※ 보라색 굵은 점선은 다섯 기운의 평균값, 가는 점선은 용신 운의 평균값입니다. 용신 운이 평균값보다 높으면 초록, 낮으면 분홍색입니다.{(' · ' + extra) if extra else ''}</div>"
     return h
 
 def build_flow_html(engine, ds, gans, jjis, birth_year, daewun_list, curr_year,
