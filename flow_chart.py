@@ -1016,7 +1016,7 @@ def _finish(fn):
         for _o, _n in _NOTE_FIX:
             h = h.replace(_o, _n)
         if "※ 색깔 선은 다섯 기운의 변화이고" in h:   # 위쪽 설명 한 줄에 '보라 점선 = 다섯 기운 평균'이 이미 있으면 아래쪽 설명에서는 뺌(중복 방지)
-            h = h.replace(" &nbsp; ※ 보라색 점선 = 다섯 기운의 평균", " &nbsp; ※ 보라 점선은 이 기운이 원래 부족한 편인지 넉넉한 편인지 보는 기준선")
+            h = h.replace(" &nbsp; ※ 보라색 점선 = 다섯 기운의 평균", " &nbsp; ※ 보라 점선은 이 기운의 평균값(기준선)입니다")
         return "<div style='break-inside:avoid; page-break-inside:avoid;'>" + h + "</div>"
     _w.__name__ = fn.__name__
     return _w
