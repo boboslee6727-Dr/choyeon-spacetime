@@ -214,7 +214,7 @@ def _qc_scan(html_text, product=""):
         for w in ("엔진", "시스템", "알고리즘", "프로그램", "연산", "인공지능", "천간", "지지 기운", "복음", "자형", "이혼", "일진", "대해수", "사실관계", "번지지는", "지나간 날입니다", "팩트폭격", "마스터 비기", "격합", "격충", "원국", "일간", "창고", "금고", "개고", "입묘", "사실문", "팩트", "상반기", "하반기", "비견", "겁재", "편관", "정관", "편인", "정인", "편재", "정재", "식상", "비겁", "재성", "관성", "인성"):
             
             _src = _body_txt if w in ("비견", "겁재", "편관", "정관", "편인", "정인", "편재", "정재", "식상", "비겁", "재성", "관성", "인성") else txt
-            hits = [m for m in re.finditer(("(?<![가-힣])자형" if w == "자형" else (w + ("(?!격|\\s?데|\\s?반면)" if w == "편인" else "(?!격)"))), _src)]
+            hits = [m for m in re.finditer(("(?<![가-힣])자형" if w == "자형" else (w + ("(?!격|지|\\s?데|\\s?반면)" if w == "편인" else "(?!격)"))), _src)]
             if hits:
                 a = max(0, hits[0].start() - 12)
                 out.append(f"'{w}' {len(hits)}번: …{_src[a:hits[0].end() + 12]}…")
@@ -1610,11 +1610,10 @@ if st.session_state.get('app_running', False):
                 try:
                     import flow_chart
                     _tag_u, _tag_p = ("남명", "여명") if gender == "남성" else ("여명", "남명")
-                    _h_u, _h_p = (250 if _tag_u == "남명" else 280), (250 if _tag_p == "남명" else 280)   # 남명 250, 여명 280
                     _g_u = flow_chart.build_flow_html(engine, ds_hanja, gans, jjis, int(sol_y), daewun_data_list, curr_year,
-                                                      title=f"[ {_tag_u} · {name} 님의 다섯 기운 운세 흐름 ]", height=_h_u)
+                                                      title=f"[ {_tag_u} · {name} 님의 다섯 기운 운세 흐름 ]", height=280)
                     _g_p = flow_chart.build_flow_html(engine, p_ds_hanja, p_gans, p_jjis, int(p_s_year), p_daewun_data_list, curr_year,
-                                                      title=f"[ {_tag_p} · {p_name_val} 님의 다섯 기운 운세 흐름 ]", height=_h_p)
+                                                      title=f"[ {_tag_p} · {p_name_val} 님의 다섯 기운 운세 흐름 ]", height=280)
                     if _g_u: _un_for_u = _g_u
                     if _g_p: _un_for_p = _g_p
                 except Exception as _fe8:
