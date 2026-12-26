@@ -342,11 +342,11 @@ def generate_saju_table_data(gans, jjis, ds, gender, engine):
             if "C62828" in str(n): hyung.append(n)
             elif _t in _BOK: bok.append(n)
             else: gui.append(n)
-        allv = (gui + bok + hyung)[:8]
-        if len(allv) <= 4:
-            rows = allv
+        if len(gui) + len(bok) + len(hyung) <= 4:
+            rows = gui + bok + hyung
         else:
-            rows = [", ".join(allv[i:i + 2]) for i in range(0, len(allv), 2)]
+            def _pair(v): return [", ".join(v[i:i + 2]) for i in range(0, len(v), 2)]
+            rows = (_pair(gui) + _pair(bok) + _pair(hyung))[:4]
         return "<br>".join(rows)
     gen_shinsal = "".join([f"<td style='vertical-align:top; padding:2px; border:1px solid #444 !important;'><span style='color:inherit !important;'>{_shinsal_cell(engine.get_general_shinsal_filtered(i, gans, jjis, gender))}</span></td>" for i in range(4)])
  
