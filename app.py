@@ -2135,7 +2135,7 @@ if st.session_state.get('app_running', False):
             "ds": ds, "db": db, "gyukgook_detail": gyukgook_detail,
             "gyuk_name_fact": gyukgook, "w_val_fact": w_val, "i_val_fact": i_val,
             "ilju_name_fact": i_key,
-            "ilgan_fact": engine.get_ilgan_fact(ds_hanja),
+            "ilgan_fact": engine.get_ilgan_fact(ds_hanja), "ilji_fact": engine.get_ilji_fact(db),
             "ilgwi_fact": engine.get_ilgwi_fact(ds_hanja, db, hb, [hb, db, mb, yb]),
             "gosin_gwasook_wonguk_fact": engine.get_gosin_gwasook_wonguk_fact(ds_hanja, db, [hb, db, mb, yb], gender),
             "ilju_master_prompt_context": ilju_master_context,
