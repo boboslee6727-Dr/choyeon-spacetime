@@ -3600,6 +3600,31 @@ def update_partner_gender(): st.session_state["f_g"] = get_opposite_gender(st.se
 
 def update_user_gender(): st.session_state["u_g"] = get_opposite_gender(st.session_state.get("f_g", "여성"))
 
+def get_cheoneul_wonguk_fact(day_gan, jjis):
+    """천을귀인 두 글자 가운데 이 사주(원국)에 실제로 있는 글자와 그 자리를 알려 주는 사실문.
+    day_gan = 일간 한자, jjis = [시지, 일지, 월지, 년지] 순서의 지지 글자 목록."""
+    _map = {'甲': '丑未', '乙': '子申', '丙': '酉亥', '丁': '酉亥', '戊': '丑未', '己': '子申', '庚': '丑未', '辛': '寅午', '壬': '卯巳', '癸': '卯巳'}
+    _ddi = {'子': '쥐띠', '丑': '소띠', '寅': '호랑이띠', '卯': '토끼띠', '辰': '용띠', '巳': '뱀띠', '午': '말띠', '未': '양띠', '申': '원숭이띠', '酉': '닭띠', '戌': '개띠', '亥': '돼지띠'}
+    _when = ["말년", "중년", "청년기", "어린 시절"]          # jjis 순서(시지·일지·월지·년지)와 같음
+    _where = ["시지", "일지", "월지", "년지"]
+    pair = _map.get(day_gan)
+    if not pair:
+        return "천을귀인 자료 없음"
+    have, miss = [], []
+    for ch in pair:
+        spots = [i for i, j in enumerate(jjis) if j == ch]
+        if spots:
+            have.append(f"{ch}({_ddi[ch]})는 " + ", ".join(f"{_when[i]}의 자리({_where[i]})" for i in spots) + "에 있음")
+        else:
+            miss.append(f"{ch}({_ddi[ch]})")
+    head = f"천을귀인 글자는 {pair[0]}({_ddi[pair[0]]})와 {pair[1]}({_ddi[pair[1]]})입니다. "
+    if have and miss:
+        return head + "사주 안에 있는 글자: " + "; ".join(have) + ". 사주 안에 없는 글자: " + ", ".join(miss) + "."
+    if have:
+        return head + "두 글자 모두 사주 안에 있음: " + "; ".join(have) + "."
+    return head + "두 글자 모두 사주 여덟 글자에 없음(운에서 그 띠를 만날 때 도움을 받는 구조)."
+
+
 def get_age_prompt(age):
     """나이별 풀이 방향 + 나이별 말투 지시를 합쳐서 돌려줍니다."""
     return _get_age_prompt_base(age) + "\n" + get_age_tone_prompt(age)
