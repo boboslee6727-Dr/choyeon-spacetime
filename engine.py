@@ -2468,7 +2468,7 @@ def get_general_shinsal_filtered(idx, gans, jjis, gender="남성"):
     if dj == '寅' and cur_j in ['寅', '巳', '申']: evil.append("탕화살")
     if dj == '午' and cur_j in ['辰', '午', '丑']: evil.append("탕화살")
     if dj == '丑' and cur_j in ['午', '未', '戌']: evil.append("탕화살")
-    if gj in ["乙卯","乙巳","乙未","乙丑","乙酉","乙亥","丁巳","己卯","己巳","己未","己酉","己亥","己丑","辛巳","癸巳"]: evil.append("곡각살")
+    # if gj in ["乙卯","乙巳","乙未","乙丑","乙酉","乙亥","丁巳","己卯","己巳","己未","己酉","己亥","己丑","辛巳","癸巳"]: evil.append("곡각살")
     if cur_g in ['甲', '辛'] and cur_j in ['卯', '午', '申', '未']: evil.append("현침살")
  
     if gj in ["甲寅", "乙卯", "丙午", "丁巳", "戊辰", "戊戌", "己未", "己丑", "庚申", "辛酉", "壬子", "癸亥"]: evil.append("간여지동")
@@ -2480,7 +2480,7 @@ def get_general_shinsal_filtered(idx, gans, jjis, gender="남성"):
     if cur_j == dohwa_map.get(yj, "") or cur_j == dohwa_map.get(dj, ""): evil.append("도화살")
     if gj in ["甲子", "乙巳", "丁卯", "庚午", "辛亥", "癸酉"]: evil.append("나체도화")
     if cur_j == {'甲':'午','丙':'寅','丁':'未','戊':'辰','庚':'戌','辛':'酉','壬':'子'}.get(dc, ""): evil.append("홍염살")
-    if gj in ["甲寅", "乙卯", "丁未", "戊戌", "己未", "庚申", "辛酉", "癸丑"]: evil.append("음욕살")
+    # if gj in ["甲寅", "乙卯", "丁未", "戊戌", "己未", "庚申", "辛酉", "癸丑"]: evil.append("음욕살")
     if gender == "남성" and gj in ["甲寅", "甲申", "丁丑", "戊申", "己丑", "辛未", "壬寅", "癸未"]: evil.append("남연살")
     if gender == "여성" and gj in ["乙丑", "丙申", "丁丑", "己未", "庚寅", "辛未", "壬寅", "壬申"]: evil.append("여연살")
  
