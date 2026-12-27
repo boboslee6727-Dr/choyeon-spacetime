@@ -1449,6 +1449,7 @@ if st.session_state.get('app_running', False):
         _dw_che_2_tmp = engine.get_group_ss(engine.get_ss(ds_hanja, dw_j_cur))
         _dw_che_for_sewun = _dw_che_1_tmp if engine._is_daewun_first_half(age, current_daewun_age) else _dw_che_2_tmp
         sewun_che_flow_parts = []
+        _dw_che_by_year = {}
         sewun_relation_10y_parts = []
         for i in range(10):
             ty = start_year + i
@@ -1474,6 +1475,7 @@ if st.session_state.get('app_running', False):
             # 🚨 이 해가 대운의 앞 5년(천간 체)인지 뒤 5년(지지 체)인지를 해마다 따로 판정
             _dw_first_this_yr = engine._is_daewun_first_half(tage, current_daewun_age)
             _dw_che_this_yr = _dw_che_1_tmp if _dw_first_this_yr else _dw_che_2_tmp
+            _dw_che_by_year[ty] = _dw_che_this_yr
             _dw_half_label = "앞5년" if _dw_first_this_yr else "뒤5년"
             _kw_1 = engine.get_matrix_keyword(_dw_che_this_yr, _yong_1)
             _kw_2 = engine.get_matrix_keyword(_dw_che_this_yr, _yong_2)
@@ -1508,7 +1510,18 @@ if st.session_state.get('app_running', False):
                     _bg.append([_y, _y, _b, _HG.get(_s[-2], "")])
             if len(_bg) > 1 and len(_bg[-1][3]) < 3:
                 _bg[-1][2] = _bg[-1][3]
-            _txt = ", ".join((f"{a}년~{b}년" if a != b else f"{a}년") + f" 지지의 {g}" for a, b, g, _h in _bg)
+            def _stage_txt(_a, _b):
+                _runs = []
+                for _yy in range(_a, _b + 1):
+                    _nm = engine._DW_STAGE_NAME.get(_dw_che_by_year.get(_yy, ""), "")
+                    if not _nm:
+                        continue
+                    if _runs and _runs[-1][2] == _nm:
+                        _runs[-1][1] = _yy
+                    else:
+                        _runs.append([_yy, _yy, _nm])
+                return ", ".join((f"{x}년~{y}년" if x != y else f"{x}년") + f" {n}" for x, y, n in _runs)
+            _txt = ", ".join((f"{a}년~{b}년" if a != b else f"{a}년") + f" 지지의 {g}[대운 무대: {_stage_txt(a, b)}]" for a, b, g, _h in _bg)
             sewun_che_flow_str += " / [세운 구간 나누기(이 구간을 그대로 쓰고 하나도 빼거나 합치지 않음): " + _txt + "]"
         except Exception:
             pass
@@ -2956,9 +2969,26 @@ if st.session_state.get('app_running', False):
                 return w + j
             clean_report_html = re.sub(r'([가-힣·]+) 쪽(이|가|은|는|을|를|과|와|으로|로|에서|에는|에|도|만)?(?![가-힣])', _jjok_sub, clean_report_html)
 
-        # 1-1~1-4: 기둥·시기 이름 뒤에 붙은 '자리'(예: 어린 시절 자리, 말년의 자리)를 '쪽'으로 바꿈
-        if str(u_product).startswith(("1-1", "1-2", "1-3", "1-4")):
-            clean_report_html = re.sub(r'(어린 시절과 집안 뿌리|태어난 달|배우자|집안|어린 시절|집안 뿌리|집안의 뿌리|일상과 가까운 사람|직장·사회생활|남편|자녀|청년기|중년|말년|초년|일상)(?:의)?\s*자리(가|는|를|와|로|의|에서|에|도)?', lambda m: m.group(1) + ' 쪽' + {'가': '이', '는': '은', '를': '을', '와': '과', '로': '으로'}.get(m.group(2) or '', m.group(2) or ''), clean_report_html)
+        # 1-1~1-4·2-1~2-5·3-1: 손님 글에서 '자리'라는 낱말을 없앰('쪽'·'있다'로 바꿈, 자리 잡다·일자리 같은 관용구는 그대로)
+        if str(u_product).startswith(("1-1", "1-2", "1-3", "1-4", "2-1", "2-2", "2-3", "2-4", "2-5", "3-1")):
+            def _jari_clean(text):
+                """손님 글에서 '자리'라는 낱말을 없앱니다(자리 잡다·일자리 같은 관용구는 그대로 둠)."""
+                _keep = ('자리 잡', '자리를 잡', '자리잡', '일자리', '빈자리', '그 자리에서', '자리가 잡', '자리를 지키', '자리에 앉', '자리를 비')
+                for _k, _w in enumerate(_keep):
+                    text = text.replace(_w, '\uE000%d\uE001' % _k)
+                for _a, _b in (('자리하고 있', '있'), ('자리해 있', '있'), ('자리한', '있는'), ('자리하는', '있는'), ('자리합니다', '있습니다'),
+                               ('자리했', '있었'), ('자리하며', '있으며'), ('자리하고', '있고'), ('자리해', '있어')):
+                    text = text.replace(_a, _b)
+                _pj = {'가': '이', '는': '은', '를': '을', '와': '과', '로': '으로'}
+                text = re.sub(r'의\s*자리(가|는|를|와|로)(?![가-힣])', lambda m: ' 쪽' + _pj[m.group(1)], text)
+                text = re.sub(r'의\s*자리', ' 쪽', text)
+                text = re.sub(r'자리(가|는|를|와|로)(?![가-힣])', lambda m: '쪽' + _pj[m.group(1)], text)
+                text = text.replace('자리', '쪽')
+                text = re.sub(r'쪽\s*쪽', '쪽', text)
+                for _k, _w in enumerate(_keep):
+                    text = text.replace('\uE000%d\uE001' % _k, _w)
+                return text
+            clean_report_html = _jari_clean(clean_report_html)
 
         # 손님 글에 '원국'이 노출되지 않게 '타고난 사주'로 바꿈 (4-x 타 감명서 비교 상품은 제외)
         if not str(u_product).startswith("5-"):
