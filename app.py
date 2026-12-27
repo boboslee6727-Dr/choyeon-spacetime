@@ -1567,6 +1567,11 @@ if st.session_state.get('app_running', False):
         nyeonju_fact = " ".join(re.split(r'(?<=다\.)\s+', _ny_t)[1:]) or "해당 없음"
         _sj_t = choyeon_db.get("siju", {}).get(f"{hs}{hb}".strip(), {}).get("자식_노년기", "")
         siju_fact = " ".join(re.split(r'(?<=다\.)\s+', _sj_t)[1:]) or "해당 없음"
+        # 년주·시주 형상 글귀(끝의 '의 형상입니다.' 제거), 일주 구조 한 줄, 배우자 기본 성향
+        nyeonju_shape_fact = re.sub(r'\s*의 형상(입니다)?\.?$', '', choyeon_db.get("nyeonju", {}).get(f"{ys}{yb}".strip(), {}).get("형상", "")) or "해당 없음"
+        siju_shape_fact = re.sub(r'\s*의 형상(입니다)?\.?$', '', choyeon_db.get("siju", {}).get(f"{hs}{hb}".strip(), {}).get("형상", "")) or "해당 없음"
+        ilju_structure_fact = f"{struct_data[0]} / {struct_data[1]} / {struct_data[2]}" if struct_data and struct_data[0] != "구조 미상" else "해당 없음"
+        ideal_spouse_basic_fact = ideal_spouse_data.get("기본_성향", "") or "해당 없음"
         
         gyukgook, gyukgook_detail = engine.get_gyukgook_detailed(ds, ys, ms, hs, mb, jjis=[hb, db, mb, yb], gans=[hs, ds, ms, ys])
         golden_text_html = html_views.get_golden_text(name, w_val, i_val, struct_data[0], struct_data[1], struct_data[2], mb=mb, gyuk_name=gyukgook)
@@ -2166,6 +2171,10 @@ if st.session_state.get('app_running', False):
             "wolryeong_detail_fact": wolryeong_detail_fact,
             "nyeonju_fact": nyeonju_fact,
             "siju_fact": siju_fact,
+            "nyeonju_shape_fact": nyeonju_shape_fact,
+            "siju_shape_fact": siju_shape_fact,
+            "ilju_structure_fact": ilju_structure_fact,
+            "ideal_spouse_basic_fact": ideal_spouse_basic_fact,
             "yongshin_fact_str": yongshin_fact_str,
             "jaeda_sinyak_fact_str": engine.get_jaeda_sinyak_fact(counts, mb, ds, db, mg=ms),
 
