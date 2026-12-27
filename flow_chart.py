@@ -366,7 +366,7 @@ def yong_flow_fact(engine, ds, gans, jjis, by, daewun_list, mode, curr_year, cur
                 for gr in GROUPS:
                     _nv = _nat[gr] * _sc
                     _nt.append(f"{gr}({GROUP_LABEL[gr]}) {_NW[_tier(_nv - 100.0, 50.0, 20.0)]}")
-                base_txt = base_txt[:-1] + " 타고난 출발점(1세 때, 사주 여덟 글자만으로 본 다섯 기운): " + ", ".join(_nt) + " — 사람마다 출발점이 다르고, 이후 흐르는 시간(대운·세운)이 바뀌면서 다섯 기운의 크기가 달라집니다.]"
+                base_txt = base_txt[:-1] + " 타고난 출발점(태어날 때, 사주 여덟 글자만으로 본 다섯 기운): " + ", ".join(_nt) + " — 사람마다 출발점이 다르고, 이후 흐르는 시간(대운·세운)이 바뀌면서 다섯 기운의 크기가 달라집니다.]"
             except Exception:
                 pass
             # 다섯 기운 각각이 어느 대운에서 평소보다 강하고 약한지 (각 기운 자신의 100세 평균과 견줌)
