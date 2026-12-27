@@ -1,5 +1,5 @@
 # ==============================================================================
-# engine.py (ver 90.69 - 상품별 정리판)
+# engine.py (ver 90.70 - 상품별 정리판)
 # ==============================================================================
 import os
 import streamlit as st
@@ -3855,6 +3855,35 @@ def get_daewun_che_flow_str(dw_list, dir_name=""):
         parts.append(f"{d['age_range']}({d['c_hanja']}{d['j_hanja']}): 전반기체({c1})/후반기체({c2}) / 전환관계({get_che_relation(c1, c2)}) / 대운 지지 12운성({d['un_sung']}){mark}")
     head = f"[대운 방향: {dir_name} — 대운 천간의 십성이 {'인성에서 비겁, 식상, 재성, 관성' if dir_name == '순행' else '관성에서 재성, 식상, 비겁, 인성'} 순서로 이어짐] " if dir_name else ""
     return head + " / ".join(parts)
+
+
+_DW_STAGE_NAME = {"비겁": "동료·경쟁", "식상": "표현·재능", "재성": "재물·현실", "관성": "책임·직장", "인성": "배움·보호"}
+
+
+def get_daewun_heading_str(dw_list):
+    """대운 목록 → 1-1 풀이의 대운 소제목 완성 문구. 번호·나이·간지·전후반 무대를 앱이 정해 AI가 옮겨 쓰기만 하게 합니다."""
+    if not dw_list:
+        return "대운 소제목 정보 없음"
+    rows = []
+    last = len(dw_list) - 1
+    for i, d in enumerate(dw_list):
+        try:
+            a, b = str(d['age_range']).replace('세', '').split('~')
+            age = f"{int(a)}세~{int(b)}세"
+        except Exception:
+            age = str(d.get('age_range', ''))
+        n1 = _DW_STAGE_NAME.get(get_group_ss(d['ss_gan']), "동료·경쟁")
+        n2 = _DW_STAGE_NAME.get(get_group_ss(d['ss_ji']), "동료·경쟁")
+        _fin = (ord(n2[-1]) - 0xAC00) % 28
+        _ro = "로" if _fin in (0, 8) else "으로"
+        tail = f"{n1}에서 {n2}{_ro}" if n1 != n2 else f"내내 {n1}"
+        mark = ""
+        if i == last:
+            mark = "   ← 마지막 대운: 소제목과 풀이를 쓰지 않습니다"
+        elif d.get('is_current'):
+            mark = "   ← 현재 대운"
+        rows.append(f"({i + 1}) {age} ({d['c_hanja']}{d['j_hanja']}대운), {tail}{mark}")
+    return "\n".join(rows)
 
 
 def get_couple_daewun_overlap_str(m_info, f_info, base_year=None, max_segments=4):
