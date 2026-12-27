@@ -1562,11 +1562,11 @@ if st.session_state.get('app_running', False):
             f"가문적 배경: {w_detail.get('가문적_배경','정보없음')} / "
             f"사회적 공간: {w_detail.get('사회적_공간','정보없음')}"
         ) if w_detail else "60월령 상세 데이터 없음"
-        _ny = choyeon_db.get("nyeonju", {}).get(f"{ys}{yb}".strip(), {})
-        nyeonju_fact = _ny.get("조상_소년기", "해당 없음") if _ny else "해당 없음"
-        _sj = choyeon_db.get("siju", {}).get(f"{hs}{hb}".strip(), {})
-        siju_fact = _sj.get("자식_노년기", "해당 없음") if _sj else "해당 없음"
-        ) if w_detail else "60월령 상세 데이터 없음"
+        # 년주(조상·집안)·시주(자식·노년) 자료: 첫 문장(그 기둥 글자 자체의 12운성)은 일간 기준 풀이와 어긋날 수 있어 빼고 둘째·셋째 문장만 넘김
+        _ny_t = choyeon_db.get("nyeonju", {}).get(f"{ys}{yb}".strip(), {}).get("조상_소년기", "")
+        nyeonju_fact = " ".join(re.split(r'(?<=다\.)\s+', _ny_t)[1:]) or "해당 없음"
+        _sj_t = choyeon_db.get("siju", {}).get(f"{hs}{hb}".strip(), {}).get("자식_노년기", "")
+        siju_fact = " ".join(re.split(r'(?<=다\.)\s+', _sj_t)[1:]) or "해당 없음"
         
         gyukgook, gyukgook_detail = engine.get_gyukgook_detailed(ds, ys, ms, hs, mb, jjis=[hb, db, mb, yb], gans=[hs, ds, ms, ys])
         golden_text_html = html_views.get_golden_text(name, w_val, i_val, struct_data[0], struct_data[1], struct_data[2], mb=mb, gyuk_name=gyukgook)
