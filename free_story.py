@@ -8,6 +8,7 @@ import re
 import engine
 import free_bg
 import free_plain
+import free_ask
 
 GAN_KR = dict(zip("甲乙丙丁戊己庚辛壬癸", "갑을병정무기경신임계"))
 JI_KR = dict(zip("子丑寅卯辰巳午未申酉戌亥", "자축인묘진사오미신유술해"))
@@ -20,6 +21,7 @@ CHIP_GROUPS = [
     ("내 사주", ["사주팔자", "태어난 시기와 성향", "음양·오행", "격국", "일간과 십성",
                 "십이운성", "12신살", "일반신살", "천간지지 관계", "용신"]),
     ("내 운", ["올해 운세", "재물", "연애", "직업", "건강", "학업·진학"]),
+    ("궁금한 날짜", list(free_ask.ASK_CHIPS)),
     ("인연과 날짜", ["배우자 인연", "이름", "이사 택일", "개업 택일", "결혼 택일", "출산 택일"]),
 ]
 ALL_CHIPS = [c for _, cs in CHIP_GROUPS for c in cs]
@@ -46,17 +48,21 @@ CHIP_TITLE = {
     "결혼 택일": "결혼 날짜 (택일)", "출산 택일": "출산 날짜 (택일)",
 }
 CHIP_FROM_LABEL = {CHIP_LABEL.get(c, c): c for c in ALL_CHIPS}
+CHIP_FROM_LABEL.update({v: k for k, v in free_ask.ASK_LABEL.items()})
 
 
 def chip_label(c):
     if c == "올해 운세":   # 12월에는 새해 운세, 그 밖의 달에는 올해 운세
         return "새해 운세" if _today().month == 12 else "올해 운세"
+    if c in free_ask.ASK_CHIPS:   # 질문 칩: 12월에는 '올해'가 '새해'로
+        return free_ask.ask_label(c, _today())
     return CHIP_LABEL.get(c, c)
-
 
 def chip_title(c):
     if c == "올해 운세":
         return "새해 운세 (세운)" if _today().month == 12 else "올해 운세 (세운)"
+    if c in free_ask.ASK_CHIPS:
+        return free_ask.ask_title(c, _today())
     return CHIP_TITLE.get(c, c)
 BASIC_CHIPS = set(CHIP_GROUPS[0][1])   # 내 사주 묶음은 풀이를 끝까지 하고, 상품 안내는 부드러운 한 줄만
 
@@ -1179,6 +1185,17 @@ def _e_taek(F, what):
     return out
 
 
+def _ask_fn(key):
+    def _f(F):
+        paras, q, lock = free_ask.ask_story(key, F, _today().date())
+        return paras, _hook(q, lock)
+    return _f
+
+
+for _k in free_ask.ASK_CHIPS:      # 질문 칩 5개 연결
+    _STORY[_k] = _ask_fn(_k)
+PRODUCT_OF.update(free_ask.ASK_PRODUCT)
+
 _EXTRA = {"사주팔자": e_saju, "태어난 시기와 성향": e_season, "음양·오행": e_eumyang, "격국": e_gyuk, "일간과 십성": e_ilgan,
           "십이운성": e_unsung, "12신살": e_sin12, "일반신살": e_shin, "천간지지 관계": e_rel, "용신": e_yong,
           "올해 운세": e_year, "재물": e_money, "연애": e_love, "직업": e_job, "건강": e_health, "학업·진학": e_study,
@@ -1288,6 +1305,9 @@ _QUOTE = re.compile(r"(?<![\*'])'([^'\n*]{2,60})'(?![\*'])")
 def _boldq(t):
     """작은따옴표 안의 말을 굵게: '곧은 나무' → '**곧은 나무**'  (따옴표는 밖에 두어야 한글 조사 앞에서도 굵게 보임)"""
     return _QUOTE.sub(lambda m: "'**" + m.group(1) + "**'", t)
+
+
+_CLOSE.update(free_ask.ASK_CLOSE)
 
 
 def story(chip, r):
