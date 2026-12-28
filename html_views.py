@@ -11,7 +11,7 @@ import streamlit as st
 def get_global_css():
     """전체 시스템 UI/UX 및 화면/인쇄 듀얼 분리 스타일시트 (나눔명조/스타일 충돌 해결)"""
     return """<link rel="preload" href="https://cdn.jsdelivr.net/gh/lxgw/LxgwSeal@0.001-alpha.7.24/TTF/LXGWSeal-Regular.ttf" as="font" type="font/ttf" crossorigin="anonymous"><style>
-    @import url("https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;900&display=swap");
+    @import url("https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700;900&display=swap");
     @import url('https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800;900&display=swap');
     @import url('https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&display=swap');
     @font-face {
@@ -135,8 +135,8 @@ def format_ai_text_to_html(text, qna_text="", applicant_name="", extra_names=Non
             html_lines.append(f"\n{line}\n")
             continue
         line_formatted = re.sub(r'\*\*(.*?)\*\*', r'<b>\1</b>', line)
-        line_formatted = re.sub(r"'([^'\n]{1,80})'", r"<span style='font-weight:600;'>'\1'</span>", line_formatted)
-        line_formatted = re.sub(r'"([^"\n]{1,80})"', r'<span style="font-weight:600;">"\1"</span>', line_formatted)
+        line_formatted = re.sub(r"'([^'\n]{1,80})'", r"<span style='font-weight:700;'>'\1'</span>", line_formatted)
+        line_formatted = re.sub(r'"([^"\n]{1,80})"', r'<span style="font-weight:700;">"\1"</span>', line_formatted)
         line_formatted = re.sub(r'^#{1,6}\s*', '', line_formatted)
         line_formatted = line_formatted.replace("`", "")
         # 강조기호(◆▶▷)가 번호 제목 앞뒤에 섞여 오면("◆ 1)", "① ◆") 기호를 떼고 번호 제목으로 처리, 기호가 겹치면 하나만 남김
@@ -197,8 +197,8 @@ def format_ai_text_to_html(text, qna_text="", applicant_name="", extra_names=Non
     if qna_text:
         clean_qna = qna_text.replace('💡', '').strip()
         clean_qna = re.sub(r'\*\*(.*?)\*\*', r'<b>\1</b>', clean_qna)
-        clean_qna = re.sub(r"'([^'\n]{1,80})'", r"<span style='font-weight:600;'>'\1'</span>", clean_qna)
-        clean_qna = re.sub(r'"([^"\n]{1,80})"', r'<span style="font-weight:600;">"\1"</span>', clean_qna)
+        clean_qna = re.sub(r"'([^'\n]{1,80})'", r"<span style='font-weight:700;'>'\1'</span>", clean_qna)
+        clean_qna = re.sub(r'"([^"\n]{1,80})"', r'<span style="font-weight:700;">"\1"</span>', clean_qna)
         clean_qna = clean_qna.replace('\n\n', '<br><br>').replace('\n', '<br>')
         qna_html = f"<div style='margin-top:25px; padding:15px 20px; background:#F8F9FA; border-left:4px solid #1A237E; border-radius:4px; font-weight:bold;'>💡 고민 상담 Q&A<br>{clean_qna}</div>"
     return f"<div class='choyeon-premium-report' style='font-family: \"Noto Serif KR\", serif; font-size: 16px; line-height: 1.85; color: #222222;'>{parsed_content}{qna_html}</div>"
