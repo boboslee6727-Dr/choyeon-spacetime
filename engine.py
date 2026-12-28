@@ -3879,7 +3879,7 @@ def get_daewun_heading_str(dw_list):
         _ro = "로" if _fin in (0, 8) else "으로"
         tail = f"{n1}에서 {n2}{_ro}" if n1 != n2 else f"내내 {n1}"
         mark = ""
-        if i == last or i > _cur_i + 2:
+        if i == last:
             mark = "   ← 이 대운은 소제목과 풀이를 쓰지 않습니다"
         elif d.get('is_current'):
             mark = "   ← 현재 대운"
