@@ -1184,6 +1184,23 @@ def render_admin_panel():
                     mime="application/pdf",
                     key=f"pdf_download_{gid}"
                 )
+
+            if st.button("📱 폰용 PDF 미리보기 생성", key=f"pdf_phone_preview_btn_{gid}"):
+                with st.spinner("📱 핸드폰 세로화면용 PDF를 만드는 중... (손님에게는 발송되지 않습니다)"):
+                    try:
+                        st.session_state[f"pdf_phone_preview_{gid}"] = generate_phone_pdf_bytes(st.session_state[f"html_{gid}"])
+                        st.success("✅ 폰용 PDF 생성 완료! 아래 버튼으로 다운로드해서 확인하세요.")
+                    except Exception as e:
+                        st.error(f"🚨 폰용 PDF 미리보기 생성 오류: {e}")
+
+            if f"pdf_phone_preview_{gid}" in st.session_state:
+                st.download_button(
+                    label="⬇️ 폰용 미리보기 PDF 다운로드",
+                    data=st.session_state[f"pdf_phone_preview_{gid}"],
+                    file_name=f"{row['name']}_폰용_미리보기.pdf",
+                    mime="application/pdf",
+                    key=f"pdf_phone_download_{gid}"
+                )
                 
         with st.expander(f"💌 [서랍장 3] 카톡 마케팅 발송소 ({row['name']}님)", expanded=True):
             if f"sms_{gid}" not in st.session_state:
