@@ -3008,6 +3008,7 @@ if st.session_state.get('app_running', False):
                 for _a, _b in (('자리하고 있', '있'), ('자리해 있', '있'), ('자리한', '있는'), ('자리하는', '있는'), ('자리합니다', '있습니다'),
                                ('자리했', '있었'), ('자리하며', '있으며'), ('자리하고', '있고'), ('자리해', '있어'), ('자리하기', '머물기'), ('자리할', '있을'), ('자리하게', '있게'), ('자리하면', '있으면'), ('자리하여', '있어'), ('자리하지', '있지')):
                     text = text.replace(_a, _b)
+                text = text.replace('자리를 옮', '몸을 옮')
                 _pj = {'가': '이', '는': '은', '를': '을', '와': '과', '로': '으로'}
                 text = re.sub(r'의\s*자리(가|는|를|와|로)(?![가-힣])', lambda m: ' 쪽' + _pj[m.group(1)], text)
                 text = re.sub(r'의\s*자리', ' 쪽', text)
@@ -3015,6 +3016,8 @@ if st.session_state.get('app_running', False):
                 text = text.replace('자리', '쪽')
                 text = re.sub(r'쪽(와|를|가|는|로)', lambda m: '쪽' + _pj[m.group(1)], text)
                 text = re.sub(r'쪽\s*쪽', '쪽', text)
+                text = re.sub(r'쪽(?:이)?였', '쪽이었', text)
+                text = re.sub(r'쪽(나|라고|라는)(?![가-힣])', lambda m: '쪽이' + m.group(1), text)
                 for _k, _w in enumerate(_keep):
                     text = text.replace('\uE000%d\uE001' % _k, _w)
                 return text
