@@ -2906,6 +2906,7 @@ if st.session_state.get('app_running', False):
         clean_report_html = re.sub(r'[^.<>]{0,80}별도의 전환기 단락[^.<>]{0,20}않습니다\.?\s*', '', clean_report_html)
         clean_report_html = re.sub(r'천간끼리의 관계를 보면,?\s*', '', clean_report_html)
         clean_report_html = re.sub(r'(?<![가-힣])지지로는\s*', '', clean_report_html)
+        clean_report_html = re.sub(r'(년|월|일|시)?천간\s*기운', lambda m: '기운' if not m.group(1) else m.group(1) + ' 기운', clean_report_html)
 
         # 12월 새해 모드(1-2): 글 속 '올해'는 '새해'로, 그다음 해 '내년'은 '이듬해'로 바꿈
         if 'new_year_mode' in globals() and new_year_mode:
