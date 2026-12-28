@@ -71,6 +71,8 @@ def get_global_css():
     .main-report-title { text-align: center !important; width: 100% !important; box-sizing: border-box !important; border-bottom: 4px double #1A237E !important; padding-bottom: 10px !important; margin: 0 0 12px 0 !important; }
     /* 📄 감명서 페이지 기본 프레임 (A4 규격) */
     .report-page { width: 210mm; max-width: 100%; margin: 20px auto; background-color: #FFF !important; padding: 6mm 10mm; box-sizing: border-box; color: #000; }
+    /* 📱 폰 세로 화면: A4 종이 모양과 VIP 테두리를 없애고 화면 폭에 맞춤 (PDF·인쇄에는 영향 없음) */
+    @media screen and (max-width: 700px) { .report-page { width: 100% !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; } .vip-inset-frame { border: none !important; border-radius: 0 !important; padding: 8px 4px !important; } }
     /* 🖨️ 인쇄 / PDF 저장 전용 규칙 */
     @media print {
         * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
