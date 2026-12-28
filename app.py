@@ -2229,7 +2229,7 @@ if st.session_state.get('app_running', False):
             "hang_un_vaults_str": engine.get_hang_un_vaults_str(dw_j_cur, [ys, ms, ds, hs], [yb, mb, db, hb]),
 
             # ── E. 세운 ──
-            "new_year_note_str": (f"이 풀이는 새해 운세입니다. 풀이의 해는 {curr_year}년이며, 글에서 '올해'라는 말 대신 '새해' 또는 '{curr_year}년'이라고 써 주십시오." if new_year_mode else ""),
+            "new_year_note_str": (f"이 풀이는 새해 운세입니다. 풀이의 해는 {curr_year}년이며, 글에서 '올해'라는 말 대신 '새해' 또는 '{curr_year}년'이라고 써 주십시오. 새해는 아직 시작 전이므로 새해의 전반기와 후반기는 모두 앞으로 다가올 일이며 '지나온'이라고 쓰지 않고 미래형으로 씁니다." if new_year_mode else ""),
             "curr_year": target_year_val, "target_year": target_year_val,
             "next_year": target_year_val + 1,
             "cur_sewun_gan": cur_sewun_gan_val, "cur_sewun_ji": cur_sewun_ji_val,
