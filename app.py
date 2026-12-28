@@ -977,7 +977,7 @@ if st.session_state.get('app_running', False):
             for c in gong:
                 if c in ["-", " "]:
                     continue
-                _gm_mean = {"시지": "시지(말년·자녀 자리)", "일지": "일지(나·배우자 자리)", "월지": "월지(청년기·사회 자리)", "년지": "년지(어린 시절·집안 자리)"}
+                _gm_mean = {"시지": "시지(말년기·자녀 자리)", "일지": "일지(나·배우자 자리)", "월지": "월지(청년기·사회 자리)", "년지": "년지(성장기·집안 자리)"}
                 where = [_gm_mean[_gm_pos_names[i]] for i, j in enumerate(jjis) if j == c]
                 if not where:
                     continue
@@ -1781,7 +1781,7 @@ if st.session_state.get('app_running', False):
         shinsal_str = ", ".join([re.sub(r'<[^>]+>', '', str(s)) for s in shinsal_raw]) if shinsal_raw else "특이 신살 없음"
 
         try:
-            palace_names = {0: "시주(말년·자녀 자리)", 1: "일주(나·배우자 자리)", 2: "월주(청년기·사회 자리)", 3: "년주(어린 시절·집안 자리)"}
+            palace_names = {0: "시주(말년기·자녀 자리)", 1: "일주(나·배우자 자리)", 2: "월주(청년기·사회 자리)", 3: "년주(성장기·집안 자리)"}
             shinsal_by_palace_parts = []
             for p_idx, p_name in palace_names.items():
                 p_raw = engine.get_general_shinsal_for_ai(p_idx, gans, jjis, gender) if hasattr(engine, 'get_general_shinsal_for_ai') else []
@@ -2936,7 +2936,7 @@ if st.session_state.get('app_running', False):
                     return _yy + _pr + {'는': '은', '가': '이', '를': '을', '와': '과', '로': '으로'}.get(_pt, _pt)
                 clean_report_html = re.sub(r'올해(\([^)]{1,8}\))?(는|가|를|와|로)?', _fix_olhae, clean_report_html)
             # 기둥 이름 뒤에 붙은 '자리'(예: 나와 배우자 자리)는 '쪽'으로 바꿈
-            clean_report_html = re.sub(r'(나와 배우자|배우자·일상|초년과 집안|집안의 기반|직장과 부모의 기반|집안·직장|직장과 부모|자녀와 말년|청년기|중년기|초년|말년|배우자)\s*자리(가|는|를|와|로|의|에|도|에서)?', lambda m: m.group(1) + ' 쪽' + {'가': '이', '는': '은', '를': '을', '와': '과', '로': '으로'}.get(m.group(2) or '', m.group(2) or ''), clean_report_html)
+            clean_report_html = re.sub(r'(나와 배우자|배우자·일상|초년과 집안|집안의 기반|직장과 부모의 기반|집안·직장|직장과 부모|자녀와 말년기|자녀와 말년|성장기|중장년기|청년기|중년기|초년|말년기|말년|배우자)\s*자리(가|는|를|와|로|의|에|도|에서)?', lambda m: m.group(1) + ' 쪽' + {'가': '이', '는': '은', '를': '을', '와': '과', '로': '으로'}.get(m.group(2) or '', m.group(2) or ''), clean_report_html)
             clean_report_html = clean_report_html.replace('그 자리에서 바로', '바로')
             # 용어 뜻을 괄호로 되풀이한 것("뜻인 ○○(뜻)")은 한 번만 남김
             clean_report_html = re.sub(r'([가-힣 ,]{6,40}?)인 ([가-힣]{2,8})\(\1\)', r'\2(\1)', clean_report_html)
