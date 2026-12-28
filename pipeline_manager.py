@@ -177,15 +177,31 @@ def generate_pdf_bytes(result_html):
             pass
         return pdf_bytes
 
-def generate_and_upload_pdf(order_id, name, result_html):
+def generate_phone_pdf_bytes(result_html):
+    """감명서를 핸드폰 세로화면 크기(폭 390px)의 PDF로 만듭니다. (A4 PDF와 별도)"""
+    from playwright.sync_api import sync_playwright
+    _ensure_chromium_installed()
+    full_html = build_full_html(result_html)
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page(viewport={"width": 390, "height": 844})
+        page.set_content(full_html, wait_until="networkidle")
+        page.evaluate("document.fonts.ready")
+        page.wait_for_timeout(500)
+        page.emulate_media(media="screen")
+        pdf_bytes = page.pdf(width="390px", height="780px", print_background=True, margin={"top": "8px", "bottom": "8px", "left": "0", "right": "0"})
+        browser.close()
+    return pdf_bytes
+
+def generate_and_upload_pdf(order_id, name, result_html, phone=False):
     """감명서 HTML을 실제 PDF 파일로 변환하여 choyeonsaju.com(GitHub Pages)에 저장하고, 신뢰감 있는 공개 주소를 반환합니다."""
     try:
-        pdf_bytes = generate_pdf_bytes(result_html)
+        pdf_bytes = generate_phone_pdf_bytes(result_html) if phone else generate_pdf_bytes(result_html)
 
         import base64, re
         safe_name = re.sub(r'[^\w가-힣]', '', name)  # 파일명에 위험한 특수문자 제거
         short_id = order_id[:8]
-        file_path = f"report/{safe_name}_{short_id}.pdf"
+        file_path = f"report/{safe_name}_{short_id}_m.pdf" if phone else f"report/{safe_name}_{short_id}.pdf"
 
         repo = st.secrets["GITHUB_PAGES_REPO"]
         token = st.secrets["GITHUB_TOKEN"]
@@ -1212,13 +1228,24 @@ def render_admin_panel():
                 else:
                     st.warning("⚠️ PDF 생성에 실패했습니다. 기존 링크 문자로 발송됩니다.")
 
+                phone_pdf_url = None
+                if pdf_url:
+                    with st.spinner("📱 핸드폰 세로화면용 PDF도 만드는 중..."):
+                        phone_pdf_url = generate_and_upload_pdf(gid, row['name'], st.session_state[f"html_{gid}"], phone=True)
+                        if phone_pdf_url and wait_until_pdf_opens(phone_pdf_url):
+                            st.success(f"📱 폰용 PDF 저장 완료: {phone_pdf_url}")
+                        else:
+                            phone_pdf_url = None
+                            st.warning("⚠️ 폰용 PDF가 열리지 않아 A4 PDF로 발송됩니다.")
+
                 if row['phone']:
                     st.toast("⏳ 발송 중입니다...")
-                    if pdf_url:
-                        final_msg = f"[사주박사] {row['name']}님, 감명서가 완성되었습니다.\n아래 파일을 눌러 바로 확인하세요.\n{pdf_url}"
+                    _send_url = phone_pdf_url if phone_pdf_url else pdf_url
+                    if _send_url:
+                        final_msg = f"[사주박사] {row['name']}님, 감명서가 완성되었습니다.\n아래 파일을 눌러 바로 확인하세요.\n{_send_url}"
                     else:
                         final_msg = st.session_state[f"sms_{gid}"]
-                    _kakao_link = pdf_url if pdf_url else f"{BASE_URL}/?mode=view&code={gid}"
+                    _kakao_link = _send_url if _send_url else f"{BASE_URL}/?mode=view&code={gid}"
                     _ok, _msg = send_solapi_kakao_first(row['phone'], row['name'], _kakao_link, final_msg)
                     st.toast(f"📨 {_msg}")
 
