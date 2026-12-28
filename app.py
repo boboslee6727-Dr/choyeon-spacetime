@@ -2964,6 +2964,17 @@ if st.session_state.get('app_running', False):
             clean_report_html = _DQ_PROT.sub(
                 lambda m: m.group(1) if m.group(1) else '>' + _DQ_RE.sub(_dq_sub, m.group(2)) + '<',
                 clean_report_html)
+            # 그림 선 색깔 말에 색 입히기: ★은 보라, '회색 선' 같은 말은 그 선의 색
+            _COLW = {'초록': '#2E7D32', '빨간': '#C62828', '빨강': '#C62828', '노란': '#B07800', '노랑': '#B07800', '회': '#808080', '검은': '#212121', '검정': '#212121'}
+            _COLRE = re.compile(r'(초록|빨간|빨강|노란|노랑|회|검은|검정)(색)?( 선)')
+            def _col_sub(m):
+                if m.group(1) == '회' and not m.group(2):
+                    return m.group(0)
+                return "<span style='color:%s;font-weight:700;'>%s</span>" % (_COLW[m.group(1)], m.group(0))
+            def _col_text(t):
+                t = _COLRE.sub(_col_sub, t)
+                return t.replace('★', "<span style='color:#7B1FA2;font-weight:900;'>★</span>")
+            clean_report_html = _DQ_PROT.sub(lambda m: m.group(1) if m.group(1) else '>' + _col_text(m.group(2)) + '<', clean_report_html)
             # "~쪽" 정리: 몸(건강) 이야기 외의 '쪽'은 없애고 조사를 맞춤, 하루 앞쪽/뒤쪽은 시각으로 바꿈
             clean_report_html = clean_report_html.replace('하루 앞쪽', '오후 한 시 반 전')
             clean_report_html = re.sub(r'(?:하루 )?뒤쪽은', '그 이후는', clean_report_html)
