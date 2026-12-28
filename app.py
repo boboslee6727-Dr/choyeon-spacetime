@@ -878,7 +878,7 @@ if st.session_state.get('app_running', False):
     # 12월에 접수된 1-2(올해의 운세)는 새해(내년) 운세로 풀이
     _period_sel = (st.session_state.get('order_period', '') if is_admin_mode else (st.session_state.get(f"order_period_sb_{str(u_product)[:3]}") or ''))
     # 고객(또는 연구소)이 '새해'를 골랐으면 새해, '올해'를 골랐으면 올해, 고르지 않은 옛 주문은 예전처럼 12월이면 새해
-    new_year_mode = u_product.startswith("1-2") and (_period_sel == "새해" or (_period_sel == "" and selected_target_date.month == 12))
+    new_year_mode = (u_product.startswith("1-2") and (_period_sel == "새해" or (_period_sel == "" and selected_target_date.month == 12))) or (u_product.startswith("1-1") and selected_target_date.month == 12)
     if new_year_mode:
         curr_year += 1
     curr_m = selected_target_date.month if "1-3" in u_product else (engine.get_jeolgi_month_no(selected_target_date) if hasattr(engine, "get_jeolgi_month_no") else selected_target_date.month)
