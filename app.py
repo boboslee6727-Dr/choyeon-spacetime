@@ -2156,7 +2156,7 @@ if st.session_state.get('app_running', False):
 
             # ── B. 원국 기본 팩트 ──
             "ds": ds, "db": db, "gyukgook_detail": gyukgook_detail,
-            "gyuk_name_fact": gyukgook, "w_val_fact": w_val, "i_val_fact": i_val,
+            "gyuk_name_fact": gyukgook, "w_val_fact": w_val, "i_val_fact": re.sub(r'\(([甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥])\)', lambda _m: '(' + {**{_v: _k for _k, _v in engine.K2H_GAN.items() if _k != _v}, **{_v: _k for _k, _v in engine.K2H_JI.items() if _k != _v}}.get(_m.group(1), _m.group(1)) + ')', str(i_val)),
             "ilju_name_fact": i_key,
             "ilgan_fact": engine.get_ilgan_fact(ds_hanja), "ilji_fact": engine.get_ilji_fact(db), "daewun_heading_str": engine.get_daewun_heading_str(daewun_data_list),
             "ilgwi_fact": engine.get_ilgwi_fact(ds_hanja, db, hb, [hb, db, mb, yb]),
