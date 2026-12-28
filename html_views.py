@@ -1,5 +1,5 @@
 # ==============================================================================
-# html_views.py (ver 90.65 - engine.py와 동일한 기준으로 구조 재정리판)
+# html_views.py (ver 90.70 - engine.py와 동일한 기준으로 구조 재정리판)
 # ==============================================================================
 import re
 import streamlit as st
@@ -72,7 +72,8 @@ def get_global_css():
     /* 📄 감명서 페이지 기본 프레임 (A4 규격) */
     .report-page { width: 210mm; max-width: 100%; margin: 20px auto; background-color: #FFF !important; padding: 6mm 10mm; box-sizing: border-box; color: #000; }
     /* 📱 폰 세로 화면: A4 종이 모양과 VIP 테두리를 없애고 화면 폭에 맞춤 (PDF·인쇄에는 영향 없음) */
-    @media screen and (max-width: 700px) { .report-page { width: 100% !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; } .vip-inset-frame { border: none !important; border-radius: 0 !important; padding: 8px 4px !important; } }
+    @media screen and (max-width: 700px) { .report-page { width: 100% !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } .vip-inset-frame { border: none !important; border-radius: 0 !important; padding: 4px 0 !important; box-shadow: none !important; margin-bottom: 0 !important; } .cover-page { width: 100% !important; height: 700px !important; min-height: 700px !important; max-height: 700px !important; page-break-after: always !important; } .cv-box { border: none !important; box-shadow: none !important; border-radius: 0 !important; width: 100% !important; max-width: none !important; padding: 20px 6px !important; } .cover-page h1, .cover-page p, .mob-wrap { white-space: normal !important; word-break: keep-all !important; } .cover-page h1 { font-size: 22px !important; } .cv-org { font-size: 18px !important; } .cv-day { font-size: 15px !important; margin-top: 18px !important; } .main-report-title h2 { font-size: 20px !important; } .pc-only { display: none !important; } .m-only { display: inline !important; } .dw > div:nth-child(n+9) { display: none !important; } .dw > div, .sw > div { flex: 1 1 0 !important; min-width: 0 !important; } .sw > div div { font-size: 9px !important; letter-spacing: -0.8px; white-space: nowrap !important; } .dw > div div { font-size: 10px !important; letter-spacing: -0.5px; } .dw > div div[class*='oh-'], .dw > div div:nth-child(3), .dw > div div:nth-child(4) { }  .master-bar { flex-wrap: wrap !important; white-space: normal !important; font-size: 11px !important; justify-content: flex-start !important; gap: 2px 10px; } .master-bar > div { white-space: nowrap; } .master-bar > .mb-oh { flex: 0 0 100%; } }
+    .m-only { display: none; }
     /* 🖨️ 인쇄 / PDF 저장 전용 규칙 */
     @media print {
         * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
@@ -221,10 +222,10 @@ def get_personal_cover(version, report_title, u_icon, u_name, u_sol, u_lun, u_ti
  
     return f"""
     <div class='report-page cover-page' style='padding:0; margin:0 auto; width:210mm; height:297mm; min-height:297mm; display:flex; flex-direction:column; justify-content:center; align-items:center; page-break-after: always; box-sizing: border-box; -webkit-print-color-adjust: exact;'>
-        <div style='border: 4px solid #1A237E; padding: 42px 24px; border-radius: 20px; text-align: center; background: #FFFFFF; width: 92%; max-width: 680px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); margin: auto; box-sizing: border-box;'>
+        <div class='cv-box' style='border: 4px solid #1A237E; padding: 42px 24px; border-radius: 20px; text-align: center; background: #FFFFFF; width: 92%; max-width: 680px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); margin: auto; box-sizing: border-box;'>
  
             <div style='border-bottom: 4px double #1A237E; padding-bottom: 16px; margin-bottom: 28px; width: 100%; box-sizing: border-box;'>
-                <h1 style='font-family: "Nanum Myeongjo", serif !important; font-size: 28px !important; font-weight: 900 !important; margin: 0 !important; padding: 0 !important; color: #111111 !important; letter-spacing: -1.2px !important; white-space: nowrap !important; word-break: keep-all !important; line-height: 1.2 !important; text-align: center;'>{clean_title}</h1>
+                <h1 style='font-family: "Nanum Myeongjo", serif !important; font-size: 28px !important; font-weight: 900 !important; margin: 0 !important; padding: 0 !important; color: #111111 !important; letter-spacing: -1.2px !important; white-space: nowrap; word-break: keep-all !important; line-height: 1.2 !important; text-align: center;'>{clean_title}</h1>
                 <div style='text-align: right; margin-top: 8px;'>
                     <span style='font-family: "Nanum Myeongjo", serif; font-size: 14px; font-weight: 700; color: #555555; letter-spacing: 1px;'>{version}</span>
                 </div>
@@ -233,13 +234,13 @@ def get_personal_cover(version, report_title, u_icon, u_name, u_sol, u_lun, u_ti
             <div style='background: #F8F9FA; border: 1px solid #E8EAF6; padding: 22px 20px; border-radius: 14px; margin-bottom: 24px;'>
                 <h2 style='font-family: "Nanum Myeongjo", serif; font-size: 24px; font-weight: 900; color: #1A237E; margin: 0 0 10px 0;'>{u_icon} {clean_u_name} 님</h2>
                 <div style='font-family: "Nanum Myeongjo", serif; font-size: 16px; line-height: 1.8;'>
-                    <p style='margin: 0; white-space: nowrap; color: #000000;'><strong style='font-weight: 900 !important;'>[양력] {u_sol} | [음력] {u_lun}</strong></p>
+                    <p style='margin: 0; white-space: nowrap; color: #000000;'><strong style='font-weight: 900 !important;'>[양력] {u_sol}<span class='pc-only'> | </span><br class='m-only'>[음력] {u_lun}</strong></p>
                     <p style='margin: 4px 0 0 0; white-space: nowrap; font-weight: 800; color: #1A237E;'>태어난 시간 : {u_time}</p>
                 </div>
             </div>
  
-            <p style='font-family: "Nanum Myeongjo", serif; font-size: 18px; margin-top: 35px; margin-bottom: 0; font-weight: 800; color: #000000; letter-spacing: 0.5px;'>{today_str}</p>
-            <p style='font-family: "Nanum Myeongjo", serif; font-size: 24px; font-weight: 900; color: #1A237E; margin-top: 20px; margin-bottom: 0; letter-spacing: 1px;'>초연 시공명리 연구소</p>
+            <p class='cv-day' style='font-family: "Nanum Myeongjo", serif; font-size: 18px; margin-top: 35px; margin-bottom: 0; font-weight: 800; color: #000000; letter-spacing: 0.5px;'>{today_str}</p>
+            <p class='cv-org' style='font-family: "Nanum Myeongjo", serif; font-size: 24px; font-weight: 900; color: #1A237E; margin-top: 20px; margin-bottom: 0; letter-spacing: 1px;'>초연 시공명리 연구소</p>
         </div>
     </div>
     <div class='page-break'></div>
@@ -254,9 +255,9 @@ def get_couple_cover(version="", report_title="", u_icon="♂️", u_name="무�
     clean_p_name = str(p_name or "무명").strip()
     return f"""
     <div class='report-page cover-page' style='padding:0; margin:0 auto; width:210mm; height:297mm; min-height:297mm; display:flex; flex-direction:column; justify-content:center; align-items:center; page-break-after: always; box-sizing: border-box; -webkit-print-color-adjust: exact;'>
-        <div style='border: 4px solid #1A237E; padding: 42px 24px; border-radius: 20px; text-align: center; background: #FFFFFF; width: 92%; max-width: 680px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); margin: auto; box-sizing: border-box;'>
+        <div class='cv-box' style='border: 4px solid #1A237E; padding: 42px 24px; border-radius: 20px; text-align: center; background: #FFFFFF; width: 92%; max-width: 680px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); margin: auto; box-sizing: border-box;'>
             <div style='border-bottom: 4px double #1A237E; padding-bottom: 16px; margin-bottom: 28px; width: 100%; box-sizing: border-box;'>
-                <h1 style='font-family: "Nanum Myeongjo", serif !important; font-size: 28px !important; font-weight: 800 !important; margin: 0 !important; padding: 0 !important; color: #111111 !important; letter-spacing: -1.2px !important; white-space: nowrap !important; word-break: keep-all !important; line-height: 1.2 !important; text-align: center;'>{clean_title}</h1>
+                <h1 style='font-family: "Nanum Myeongjo", serif !important; font-size: 28px !important; font-weight: 800 !important; margin: 0 !important; padding: 0 !important; color: #111111 !important; letter-spacing: -1.2px !important; white-space: nowrap; word-break: keep-all !important; line-height: 1.2 !important; text-align: center;'>{clean_title}</h1>
                 <div style='text-align: right; margin-top: 8px;'>
                     <span style='font-family: "Nanum Myeongjo", serif; font-size: 14px; font-weight: 700; color: #555555; letter-spacing: 1px;'>{version}</span>
                 </div>
@@ -287,15 +288,15 @@ def get_main_title_html(report_title=""):
     clean_title = str(report_title or "").strip()
     return f"""
     <div class='main-report-title' style='text-align: center; margin: 0 0 12px 0; padding: 0 0 10px 0; width: 100%; box-sizing: border-box; border-bottom: 4px double #1A237E;'>
-        <h2 style='font-family: "Nanum Myeongjo", serif !important; font-size: 28px !important; font-weight: 900 !important; color: #1A237E !important; letter-spacing: -0.5px !important; margin: 0 !important; padding: 0 !important; display: block !important;'>{clean_title}</h2>
+        <h2 style='font-family: "Nanum Myeongjo", serif !important; font-size: 28px; font-weight: 900 !important; color: #1A237E !important; letter-spacing: -0.5px !important; margin: 0 !important; padding: 0 !important; display: block !important;'>{clean_title}</h2>
     </div>
     """
  
 def get_info_header(p_icon, name, gender, marital, age, sol_str, lun_str, time_str, p_color="#1A237E"):
     return f"""
     <div style='text-align:center; font-family:"Nanum Gothic", sans-serif; margin-bottom:8px; line-height:1.5;'>
-        <span style='font-size:18px; font-weight:900; color:{p_color}; white-space:nowrap;'>{p_icon} {name}님 ({gender}, {(marital + ", ") if marital and marital not in ("선택 없음", "선택") else ""}{age}세)</span><br>
-        <span style='font-size:14px; font-weight:bold; color:#555; white-space:nowrap;'>[양력: {sol_str} | 음력: {lun_str} {time_str}]</span>
+        <span class='mob-wrap' style='font-size:18px; font-weight:900; color:{p_color}; white-space:nowrap;'>{p_icon} {name}님 ({gender}, {(marital + ", ") if marital and marital not in ("선택 없음", "선택") else ""}{age}세)</span><br>
+        <span class='mob-wrap' style='font-size:14px; font-weight:bold; color:#555; white-space:nowrap;'><span class='pc-only'>[</span>양력: {sol_str}<span class='pc-only'> | </span><br class='m-only'>음력: {lun_str} <br class='m-only'>{time_str}<span class='pc-only'>]</span></span>
     </div>
     """
  
@@ -361,7 +362,7 @@ def generate_saju_table_data(gans, jjis, ds, gender, engine):
             <td style='border:1px solid #444; color:#FFFFFF !important; font-weight:900;'><span style='color:#FFFFFF !important;'>월주</span></td>
             <td style='border:1px solid #444; color:#FFFFFF !important; font-weight:900;'><span style='color:#FFFFFF !important;'>년주</span></td>
         </tr>
-        <tr><td class='header-cell-main' style='border:1px solid #444; background:#f5f5f5; font-weight:900; font-size:14px !important;'><span style='color:inherit !important;'>천간합충극</span></td>{gan_rel}</tr>
+        <tr><td class='header-cell-main' style='border:1px solid #444; background:#f5f5f5; font-weight:900; font-size:14px !important;'><span style='color:inherit !important;'>천간합충<span class='pc-only'>극</span></span></td>{gan_rel}</tr>
         <tr><td class='header-cell-main' style='border:1px solid #444; background:#f5f5f5; font-weight:900; font-size:14px !important;'><span style='color:inherit !important;'>천간십성</span></td>{gan_ss}</tr>
         <tr><td class='header-cell-main' style='border:1px solid #444; background:#E8EAF6; color:#1A237E; font-weight:900; font-size:14px !important;'><span style='color:inherit !important;'>천간</span></td>{gan_row_html}</tr>
         <tr><td class='header-cell-main' style='border:1px solid #444; background:#E8EAF6; color:#1A237E; font-weight:900; font-size:14px !important;'><span style='color:inherit !important;'>지지</span></td>{ji_row_html}</tr>
@@ -373,6 +374,7 @@ def generate_saju_table_data(gans, jjis, ds, gender, engine):
         <tr><td class='header-cell-main' style='border:1px solid #444 !important; background:#f5f5f5; font-weight:900; font-size:14px !important;'><span style='color:inherit !important;'>일반신살</span></td>{gen_shinsal}</tr>
     </table>
     """
+    table_html = table_html.replace('방합(기세)', "방합<span class='pc-only'>(기세)</span>")
     return table_html
  
 def get_master_bar(calc_d, m, f, e, mtl, w, guiin, n_gong, i_gong, samjae_color, cur_samjae, yongshin_text=""):
@@ -397,11 +399,11 @@ def get_master_bar(calc_d, m, f, e, mtl, w, guiin, n_gong, i_gong, samjae_color,
     _gm_oh = {'子': '水', '寅': '木', '辰': '土', '午': '火', '申': '金'}.get(str(i_gong)[:1], '')
     _gm_oh = f" (오행 {_gm_oh})" if _gm_oh else ""
     return f"""
-    <div style='border:2px solid #3E2723; margin-top:8px; padding:8px; display:flex; justify-content:space-between; font-weight:900; font-size:12px; border-radius:8px; white-space:nowrap;'>
-        <div>🔢 대운수: {calc_d}</div>
-        <div>💥 오행: 木({m}) 火({f}) 土({e}) 金({mtl}) 水({w})</div>
+    <div class='master-bar' style='border:2px solid #3E2723; margin-top:8px; padding:8px; display:flex; justify-content:space-between; font-weight:900; font-size:12px; border-radius:8px; white-space:nowrap;'>
+        <div class='pc-only' style='display:block;'>🔢 대운수: {calc_d}</div>
+        <div class='mb-oh'>💥 오행: 木({m}) 火({f}) 土({e}) 金({mtl}) 水({w})</div>
         <div>🌟 천을귀인: {guiin}</div>
-        <div>🎯 공망: {i_gong}{_gm_oh}</div>
+        <div>🎯 공망: {i_gong}<span class='pc-only'>{_gm_oh}</span></div>
         <div>🌪️ 삼재: <span style='color:{samjae_color};'>{cur_samjae}</span></div>
     </div>{_ys_row}
     """
@@ -409,11 +411,31 @@ def get_master_bar(calc_d, m, f, e, mtl, w, guiin, n_gong, i_gong, samjae_color,
 def get_un_layout(title, content):
     return f"""
     <div style='margin-top:5px; margin-bottom:10px; font-size:18px; font-weight:900; color:#1A237E;'>{title}</div>
-    <div style='display:flex; flex-direction:row-reverse; width:100%; border:2px solid #3E2723; background:white; margin-bottom:5px;'>
+    <div class='un-flex dw' style='display:flex; flex-direction:row-reverse; width:100%; border:2px solid #3E2723; background:white; margin-bottom:5px;'>
         {content}
     </div>
     """
  
+def _age_m(t):
+    """폰 화면에서는 '44~53세'를 '44세'(시작 나이만)로 보이게 함"""
+    t = str(t)
+    m = re.match(r"^(\d+)~(\d+)세$", t)
+    if m:
+        return f"{m.group(1)}<span class='pc-only'>~{m.group(2)}</span>세"
+    return t
+
+def _yr_m(t):
+    """폰 화면에서는 '2027년'을 '27년'으로 보이게 함"""
+    t = str(t)
+    return f"<span class='pc-only'>{t[:2]}</span>{t[2:]}" if len(t) == 5 and t.endswith("년") else t
+
+def _sh2(v):
+    """폰 화면에서는 '육해살'→'육해'처럼 끝의 '살'을 숨겨 2글자로 보이게 함 (A4는 그대로)"""
+    v = str(v)
+    if len(v) > 2 and v.endswith("살"):
+        return f"{v[:-1]}<span class='pc-only'>살</span>"
+    return v
+
 def get_un_cell(title_str, ss_gan, gan, gan_cls, ji, ji_cls, ss_ji, unsung, y_shinsal, d_shinsal, bg_col, b_left, is_current=False):
     u_val = unsung if unsung and str(unsung).strip() else "-"
     y_val = y_shinsal if y_shinsal and str(y_shinsal).strip() and str(y_shinsal).strip() != "None" else "-"
@@ -422,14 +444,14 @@ def get_un_cell(title_str, ss_gan, gan, gan_cls, ji, ji_cls, ss_ji, unsung, y_sh
  
     return f"""
     <div style='flex:1; border-left:{b_left}; text-align:center; padding-bottom:3px; background-color:{bg_col};'>
-        <div style='background-color:#3E2723; color:#FFFFFF; font-weight:900; padding:4px 0; font-size:12px; white-space:nowrap; border-bottom:1px solid #ccc;'>{title_str}</div>
+        <div style='background-color:#3E2723; color:#FFFFFF; font-weight:900; padding:4px 0; font-size:12px; white-space:nowrap; border-bottom:1px solid #ccc;'>{_age_m(title_str)}</div>
         <div class='un-sub-text' style='padding:2px; font-size:12px;'>{ss_gan}</div>
         <div class='{gan_cls}' style='font-size:16px; font-weight:900;'>{gan}</div>
         <div class='{ji_cls}' style='font-size:16px; font-weight:900;'>{ji}</div>
         <div class='un-sub-text' style='padding:2px; font-size:12px;'>{ss_ji}</div>
         <div class='un-sub-text' style='font-size:11px; border-top:1px solid #ccc;'>{u_val}</div>
-        <div class='un-sub-text' style='font-size:11px; color:#C62828; border-top:1px solid #ccc;'>{y_val}</div>
-        <div class='un-sub-text' style='font-size:11px; color:#1565C0; border-top:1px solid #ccc;'>{d_val}</div>
+        <div class='un-sub-text' style='font-size:11px; color:#C62828; border-top:1px solid #ccc;'>{_sh2(y_val)}</div>
+        <div class='un-sub-text' style='font-size:11px; color:#1565C0; border-top:1px solid #ccc;'>{_sh2(d_val)}</div>
     </div>
     """
  
@@ -447,14 +469,14 @@ def generate_daewun_layout(daewun_list, direction_str, calc_d, get_oh_class_func
             data["un_sung"], data.get("y_shinsal", "-"), data.get("d_shinsal", "-"), "-", b_left, data.get("is_current", False)
         )
     return ("<div style='page-break-inside: avoid; break-inside: avoid;'>"
-            + get_un_layout(f"[ 대운의 흐름 (대운수: {calc_d}, {direction_str}) ]", un_content)
+            + get_un_layout(f"<span class='pc-only'>[ 대운의 흐름 (대운수: {calc_d}, {direction_str}) ]</span><span class='m-only'>[ 대운의 흐름 ({direction_str}) ]</span>", un_content)
             + "</div>")
  
 def get_sewun_layout(title, content):
     return f"""
     <div style='page-break-inside: avoid; break-inside: avoid;'>
     <div style='margin-top:5px; margin-bottom:10px; font-size:18px; font-weight:900; color:#1A237E; break-after: avoid; page-break-after: avoid;'>{title}</div>
-    <div style='display:flex; flex-direction:row-reverse; width:100%; border:2px solid #3E2723; background:white; margin-bottom:5px;'>
+    <div class='un-flex sw' style='display:flex; flex-direction:row-reverse; width:100%; border:2px solid #3E2723; background:white; margin-bottom:5px;'>
         {content}
     </div>
     </div>
@@ -472,14 +494,14 @@ def get_sewun_cell(title_str, tage, ss_gan, gan, gan_cls, ji, ji_cls, ss_ji, uns
  
     return f"""
     <div style='flex:1; border-left:1px solid #ccc; text-align:center; padding-bottom:3px; background-color:{bg_col};'>
-        <div style='background-color:#3E2723; color:#FFFFFF; font-weight:900; padding:4px 0; font-size:12px; line-height:1.2; border-bottom:1px solid #ccc;'>{title_str}<br>({display_tage})</div>
+        <div style='background-color:#3E2723; color:#FFFFFF; font-weight:900; padding:4px 0; font-size:12px; line-height:1.2; border-bottom:1px solid #ccc;'>{_yr_m(title_str)}<br><span class='pc-only'>(</span>{display_tage}<span class='pc-only'>)</span></div>
         <div class='un-sub-text' style='padding:2px; font-size:12px;'>{ss_gan}</div>
         <div class='{gan_cls}' style='font-size:16px; font-weight:900;'>{gan}</div>
         <div class='{ji_cls}' style='font-size:16px; font-weight:900;'>{ji}</div>
         <div class='un-sub-text' style='padding:2px; font-size:12px;'>{ss_ji}</div>
         <div class='un-sub-text' style='font-size:11px; border-top:1px solid #ccc;'>{u_val}</div>
-        <div class='un-sub-text' style='font-size:11px; color:#C62828; border-top:1px solid #ccc;'>{y_val}</div>
-        <div class='un-sub-text' style='font-size:11px; color:#1565C0; border-top:1px solid #ccc;'>{d_val}</div>
+        <div class='un-sub-text' style='font-size:11px; color:#C62828; border-top:1px solid #ccc;'>{_sh2(y_val)}</div>
+        <div class='un-sub-text' style='font-size:11px; color:#1565C0; border-top:1px solid #ccc;'>{_sh2(d_val)}</div>
     </div>
     """
  
@@ -487,7 +509,7 @@ def get_wolun_layout(title, content):
     return f"""
     <div style='page-break-inside: avoid; break-inside: avoid;'>
     <div style='margin-top:5px; margin-bottom:10px; font-size:18px; font-weight:900; color:#1A237E; break-after: avoid; page-break-after: avoid;'>{title}</div>
-    <div style='display:flex; flex-direction:row-reverse; width:100%; border:2px solid #3E2723; background:white; margin-bottom:5px;'>
+    <div class='un-flex' style='display:flex; flex-direction:row-reverse; width:100%; border:2px solid #3E2723; background:white; margin-bottom:5px;'>
         {content}
     </div>
     </div>
