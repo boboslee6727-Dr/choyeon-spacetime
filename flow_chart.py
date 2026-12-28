@@ -400,7 +400,7 @@ def yong_flow_fact(engine, ds, gans, jjis, by, daewun_list, mode, curr_year, cur
                 _og = {v: k for k, v in els.items()}
                 def _nm(_o):
                     _gr = _og.get(_o)
-                    return f"{GROUP_LABEL[_gr]}의 기운({EL_PLAIN.get(_o, _o)})" if _gr else ""
+                    return f"{GROUP_LABEL[_gr]}의 기운({EL_PLAIN.get(_o, _o)}, 그림에서 {_COL_NAME.get(_o, '')} 선)" if _gr else ""
                 _role = []
                 for _k, _t in (("희신", "도움이 되는 기운을 키워 주는 이로운 기운"), ("기신", "부담이 되는 기운"), ("구신", "부담이 되는 기운"), ("한신", "보통인 기운")):
                     if _el.get(_k) and _nm(_el[_k]):
