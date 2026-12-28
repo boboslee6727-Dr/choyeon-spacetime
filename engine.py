@@ -3866,6 +3866,7 @@ def get_daewun_heading_str(dw_list):
         return "대운 소제목 정보 없음"
     rows = []
     last = len(dw_list) - 1
+    _cur_i = next((k for k, x in enumerate(dw_list) if x.get('is_current')), 0)
     for i, d in enumerate(dw_list):
         try:
             a, b = str(d['age_range']).replace('세', '').split('~')
@@ -3878,8 +3879,8 @@ def get_daewun_heading_str(dw_list):
         _ro = "로" if _fin in (0, 8) else "으로"
         tail = f"{n1}에서 {n2}{_ro}" if n1 != n2 else f"내내 {n1}"
         mark = ""
-        if i == last:
-            mark = "   ← 마지막 대운: 소제목과 풀이를 쓰지 않습니다"
+        if i == last or i > _cur_i + 2:
+            mark = "   ← 이 대운은 소제목과 풀이를 쓰지 않습니다"
         elif d.get('is_current'):
             mark = "   ← 현재 대운"
         rows.append(f"({i + 1}) {age} ({d['c_hanja']}{d['j_hanja']}대운), {tail}{mark}")
