@@ -194,7 +194,7 @@ def generate_phone_pdf_bytes(result_html, order_id=None):
             "</div>"
         )
         full_html = full_html.replace("</body>", _a4_box + "</body>")
-    _margin = {"top": "8px", "bottom": "8px", "left": "0", "right": "0"}
+    _margin = {"top": "0", "bottom": "0", "left": "0", "right": "0"}
     _no_break_css = (
         ".cover-page, [style*='break-before'], [style*='page-break-before'], .page-break-before "
         "{ break-before: auto !important; page-break-before: auto !important; } "
@@ -211,12 +211,14 @@ def generate_phone_pdf_bytes(result_html, order_id=None):
         page.evaluate("document.fonts.ready")
         page.wait_for_timeout(500)
         page.emulate_media(media="screen")
+        page.add_style_tag(content="html, body { background: #E8F5E9 !important; } body { padding-top: 8px !important; padding-bottom: 8px !important; }")
         has_cover = page.evaluate("!!document.querySelector('.cover-page')")
         cover_bytes = None
         if has_cover:
             cover_bytes = page.pdf(width="390px", height="780px", print_background=True, margin=_margin, page_ranges="1")
             page.evaluate("() => { const c = document.querySelector('.cover-page'); if (c) c.style.setProperty('display', 'none', 'important'); }")
         page.add_style_tag(content=_no_break_css)
+        page.add_style_tag(content="body { padding-left: 8px !important; padding-right: 8px !important; }")
         page.wait_for_timeout(200)
         total_h = int(page.evaluate("Math.ceil(document.documentElement.scrollHeight)"))
         _n = max(1, -(-total_h // 15000))
