@@ -1185,6 +1185,12 @@ if st.session_state.get('app_running', False):
                 "y_shinsal": y_shin_val, "d_shinsal": d_shin_val, "is_current": is_active, "is_first": (i == 0)
             })
 
+        # 해마다 그해의 대운 지지 (창고 개고 계산용)
+        _dw_by_year = {}
+        for _d in daewun_data_list:
+            _a0 = int(str(_d['age_range']).split('~')[0])
+            for _k in range(10):
+                _dw_by_year[int(sol_y) + _a0 - 1 + _k] = _d['j_hangul']
         un_html = html_views.generate_daewun_layout(daewun_data_list, direction_str, calc_d, get_oh_class)
 
         # [추가] 십성의 흐름 그래프 (3. 운의 흐름 분석 → 1) 대운의 흐름 자리에 들어감)
@@ -1523,6 +1529,7 @@ if st.session_state.get('app_running', False):
                 return ", ".join((f"{x}년~{y}년" if x != y else f"{x}년") + f" {n}" for x, y, n in _runs)
             _txt = ", ".join((f"{a}년~{b}년" if a != b else f"{a}년") + f" 지지의 {g}[대운 무대: {_stage_txt(a, b)}]" for a, b, g, _h in _bg)
             sewun_che_flow_str += " / [세운 구간 나누기(이 구간을 그대로 쓰고 하나도 빼거나 합치지 않음): " + _txt + "]"
+            sewun_che_flow_str += " / [세운 ◆ 소제목 필수 목록(총 " + str(len(_bg)) + "개, 마지막 것까지 모두 씀): " + " / ".join(f"◆ {a}년~{b}년" if a != b else f"◆ {a}년" for a, b, g, _h in _bg) + "]"
         except Exception:
             pass
         sewun_relation_10y_str = " / ".join(sewun_relation_10y_parts)
@@ -2185,7 +2192,7 @@ if st.session_state.get('app_running', False):
             "spouse_star_facts": engine.get_spouse_star_facts(ds_hanja, [hs, ds_hanja, ms, ys], [hb, db, mb, yb], gender) + engine.get_gwandasinyak_fact(counts, mb, ds, gender, db, ms),
             "dongju_pothae_facts": engine.get_dongju_pothae_facts(ds_hanja, db, [hb, db, mb, yb], gender, dw_j_cur, cur_sewun_ji_val, [hs, ds_hanja, ms, ys]),
             "eumyang_facts": engine.get_eumyang_facts([hs, ds_hanja, ms, ys], [hb, db, mb, yb]),
-            "vault_timing_fact_str": engine.get_vault_timing_fact_str(ds_hanja, [yb, mb, db, hb], [ys, ms, ds_hanja, hs], curr_year, dw_j_cur, cur_sewun_ji_val, _cur_wol_pillar[1], gender),
+            "vault_timing_fact_str": engine.get_vault_timing_fact_str(ds_hanja, [yb, mb, db, hb], [ys, ms, ds_hanja, hs], curr_year, dw_j_cur, cur_sewun_ji_val, _cur_wol_pillar[1], gender, _dw_by_year),
             "cheon_eul": guiin_str, "cheoneul_wonguk_fact": engine.get_cheoneul_wonguk_fact(ds_hanja, [hb, db, mb, yb]), "samjae_str": cur_samjae,
             "year_gongmang": n_gong, "day_gongmang": i_gong,
             "sewun_gongmang_fact": sewun_gongmang_fact,
