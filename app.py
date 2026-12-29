@@ -2954,8 +2954,7 @@ if st.session_state.get('app_running', False):
                     _pt = m.group(2) or ''
                     return _yy + _pr + {'는': '은', '가': '이', '를': '을', '와': '과', '로': '으로'}.get(_pt, _pt)
                 clean_report_html = re.sub(r'올해(\([^)]{1,8}\))?(는|가|를|와|로)?', _fix_olhae, clean_report_html)
-            # 기둥 이름 뒤에 붙은 '자리'(예: 나와 배우자 자리)는 '쪽'으로 바꿈
-            clean_report_html = re.sub(r'(나와 배우자|배우자·일상|초년과 집안|집안의 기반|직장과 부모의 기반|집안·직장|직장과 부모|자녀와 말년기|자녀와 말년|성장기|중장년기|청년기|중년기|초년|말년기|말년|배우자)\s*자리(가|는|를|와|로|의|에|도|에서)?', lambda m: m.group(1) + ' 쪽' + {'가': '이', '는': '은', '를': '을', '와': '과', '로': '으로'}.get(m.group(2) or '', m.group(2) or ''), clean_report_html)
+            
             clean_report_html = clean_report_html.replace('그 자리에서 바로', '바로')
             # 용어 뜻을 괄호로 되풀이한 것("뜻인 ○○(뜻)")은 한 번만 남김
             clean_report_html = re.sub(r'([가-힣 ,]{6,40}?)인 ([가-힣]{2,8})\(\1\)', r'\2(\1)', clean_report_html)
@@ -3030,10 +3029,6 @@ if st.session_state.get('app_running', False):
                     text = text.replace(_a, _b)
                 _pj = {'가': '이', '는': '은', '를': '을', '와': '과', '로': '으로'}
                 text = re.sub(r'(와|과)의\s*자리(가|는|를)?(?![가-힣])', lambda m: m.group(1) + '의 인연' + {None: '', '가': '이', '는': '은', '를': '을'}[m.group(2)], text)
-                text = re.sub(r'의\s*자리(가|는|를|와|로)(?![가-힣])', lambda m: ' 쪽' + _pj[m.group(1)], text)
-                text = re.sub(r'의\s*자리', ' 쪽', text)
-                text = re.sub(r'자리(가|는|를|와|로)(?![가-힣])', lambda m: '쪽' + _pj[m.group(1)], text)
-                text = text.replace('자리', '쪽')
                 text = re.sub(r'쪽(와|를|가|는|로)', lambda m: '쪽' + _pj[m.group(1)], text)
                 text = re.sub(r'쪽\s*쪽', '쪽', text)
                 text = re.sub(r'쪽(예요|이에요)', '쪽이에요', text)
@@ -3043,6 +3038,8 @@ if st.session_state.get('app_running', False):
                     text = text.replace('\uE000%d\uE001' % _k, _w)
                 return text
             clean_report_html = _jari_clean(clean_report_html)
+            clean_report_html = re.sub(r'([木金])\)예요', r'\1)이에요', clean_report_html)
+            clean_report_html = re.sub(r'([火土水])\)이에요', r'\1)예요', clean_report_html)
 
         # 손님 글에 '원국'이 노출되지 않게 '타고난 사주'로 바꿈 (4-x 타 감명서 비교 상품은 제외)
         if not str(u_product).startswith("5-"):
