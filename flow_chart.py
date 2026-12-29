@@ -563,9 +563,9 @@ def _legend(els, COL, ys, extra="", explain=True):
         f"{EL_HANJA.get(els[g], '')} {GROUP_LABEL.get(g, g)}{'<span style=color:#7B1FA2;font-size:min(17px,3.9cqw);font-weight:900> ★</span>' if els[g] in ys else ''}</span>"
         for g in GROUPS) + "</div>"
     if ys and explain:
-        h += f"<div style='font-size:{10 if extra else 11}px; color:#666; margin-top:3px; white-space:normal; letter-spacing:-0.3px; padding:0 6px; line-height:1.5;'>{FLOW_GUIDE_TEXT}{(' · ' + extra) if extra else ''}</div>"
+        h += f"<div style='font-size:{11 if extra else 12}px; color:#333; margin-top:3px; white-space:normal; letter-spacing:-0.3px; padding:0 6px; line-height:1.5;'>{FLOW_GUIDE_TEXT}{(' · ' + extra) if extra else ''}</div>"
     elif extra:
-        h += f"<div style='font-size:10px; color:#666; margin-top:3px;'>{extra}</div>"
+        h += f"<div style='font-size:11px; color:#333; margin-top:3px;'>{extra}</div>"
     return h
 
 # 그림 설명(범례 아래 두 줄): 그림 안이 아니라 풀이 글 맨 앞에 놓습니다
@@ -615,7 +615,7 @@ def build_flow_html(engine, ds, gans, jjis, birth_year, daewun_list, curr_year,
         for gv in range(0, ymax_v + 1, step):
             yy = Y(gv)
             s.append(f"<line x1='{L}' x2='{L + pw}' y1='{yy:.1f}' y2='{yy:.1f}' stroke='#ececec' stroke-width='1'/>")
-            s.append(f"<text x='{L - 6}' y='{yy + 4:.1f}' font-size='11' fill='#6b6458' text-anchor='end'>{gv}</text>")
+            s.append(f"<text x='{L - 6}' y='{yy + 4:.1f}' font-size='11.5' fill='#444' text-anchor='end'>{gv}</text>")
         # 평균 곡선: 그 해 다섯 기운의 평균 (사주+대운+세운에 따라 굴곡)
         _avg = [sum(sm[g][i] for g in GROUPS) / 5.0 for i in range(idx0, idx1 + 1)]
         _ys = _yong_oh(engine, ds, gans, jjis)
@@ -653,19 +653,19 @@ def build_flow_html(engine, ds, gans, jjis, birth_year, daewun_list, curr_year,
         if mode == "daewun":
             for yy_ in range(y0, y1 + 1):
                 _cur = (yy_ == curr_year)
-                s.append(f"<text x='{X(yy_):.1f}' y='{T + ph + 16}' font-size='{11.5 if _cur else 10}' font-weight='{900 if _cur else 500}' fill='{'#8a6a00' if _cur else '#555'}' text-anchor='middle'>{yy_}</text>")
-                s.append(f"<text x='{X(yy_):.1f}' y='{T + ph + 29}' font-size='9.5' fill='#888' text-anchor='middle'>{yy_ - by + 1}세</text>")
+                s.append(f"<text x='{X(yy_):.1f}' y='{T + ph + 16}' font-size='{12 if _cur else 11}' font-weight='{900 if _cur else 700}' fill='{'#8a6a00' if _cur else '#333'}' text-anchor='middle'>{yy_}</text>")
+                s.append(f"<text x='{X(yy_):.1f}' y='{T + ph + 29}' font-size='10.5' fill='#555' text-anchor='middle'>{yy_ - by + 1}세</text>")
                 if _cur:
                     _g, _j = engine.GAN[(yy_ - 4) % 10], engine.JI[(yy_ - 4) % 12]
                     _hk = dict(zip('甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥', list('갑을병정무기경신임계자축인묘진사오미신유술해')))
                     s.append(f"<text x='{X(yy_):.1f}' y='{T + ph + 43}' font-size='12' font-weight='900' fill='#8a6a00' text-anchor='middle'>{_hk.get(_g, _g)}{_hk.get(_j, _j)}</text>")
         else:
             s.append(f"<text x='{X(y0):.1f}' y='{T + ph + 16}' font-size='10.5' fill='#555' text-anchor='middle'>1세</text>")
-            s.append(f"<text x='{X(y0):.1f}' y='{T + ph + 29}' font-size='9.5' fill='#888' text-anchor='middle'>{y0}</text>")
+            s.append(f"<text x='{X(y0):.1f}' y='{T + ph + 29}' font-size='10.5' fill='#555' text-anchor='middle'>{y0}</text>")
         for st_y, en_y, dw in periods:
             if mode != "daewun" and y0 < st_y <= y1:
                 s.append(f"<text x='{X(st_y):.1f}' y='{T + ph + 16}' font-size='10.5' fill='#333' font-weight='700' text-anchor='middle'>{st_y - by + 1}세</text>")
-                s.append(f"<text x='{X(st_y):.1f}' y='{T + ph + 29}' font-size='9.5' fill='#888' text-anchor='middle'>{st_y}</text>")
+                s.append(f"<text x='{X(st_y):.1f}' y='{T + ph + 29}' font-size='10.5' fill='#555' text-anchor='middle'>{st_y}</text>")
         # 대운 간지 (구간 가운데)
         for st_y, en_y, dw in periods:
             a, b = max(st_y, y0), min(en_y + 1, y1)
@@ -765,7 +765,7 @@ def build_flow_month_html(engine, ds, gans, jjis, birth_year, daewun_list, curr_
         for gv in range(lo, hi + 1, step):
             yy = Y(gv)
             s.append(f"<line x1='{L}' x2='{L + pw}' y1='{yy:.1f}' y2='{yy:.1f}' stroke='#ececec' stroke-width='1'/>")
-            s.append(f"<text x='{L - 6}' y='{yy + 4:.1f}' font-size='11' fill='#6b6458' text-anchor='end'>{gv}</text>")
+            s.append(f"<text x='{L - 6}' y='{yy + 4:.1f}' font-size='11.5' fill='#444' text-anchor='end'>{gv}</text>")
         s.append(f"<line x1='{L}' x2='{L + pw}' y1='{Y(0):.1f}' y2='{Y(0):.1f}' stroke='#B8902F' stroke-width='1.2' stroke-dasharray='5,4'/>")
         for g in GROUPS:
             pts = [(X(i), Y(sm[g][i])) for i in range(12)]
@@ -839,7 +839,7 @@ def build_flow_dev_year_html(engine, ds, gans, jjis, birth_year, daewun_list, cu
         for gv in range(lo, hi + 1, step):
             yy = Y(gv)
             s.append(f"<line x1='{L}' x2='{L + pw}' y1='{yy:.1f}' y2='{yy:.1f}' stroke='#ececec' stroke-width='1'/>")
-            s.append(f"<text x='{L - 6}' y='{yy + 4:.1f}' font-size='11' fill='#6b6458' text-anchor='end'>{gv}</text>")
+            s.append(f"<text x='{L - 6}' y='{yy + 4:.1f}' font-size='11.5' fill='#444' text-anchor='end'>{gv}</text>")
         s.append(f"<line x1='{L}' x2='{L + pw}' y1='{Y(0):.1f}' y2='{Y(0):.1f}' stroke='#B8902F' stroke-width='1.2' stroke-dasharray='5,4'/>")
         for g in GROUPS:
             pts = [(X(i), Y(sm[g][i])) for i in range(n)]
@@ -850,7 +850,7 @@ def build_flow_dev_year_html(engine, ds, gans, jjis, birth_year, daewun_list, cu
         for i, y in enumerate(ys):
             cur = (y == curr_year)
             s.append(f"<text x='{X(i):.1f}' y='{T + ph + 16}' font-size='{11.5 if cur else 10}' font-weight='{900 if cur else 500}' fill='{'#8a6a00' if cur else '#555'}' text-anchor='middle'>{y}</text>")
-            s.append(f"<text x='{X(i):.1f}' y='{T + ph + 29}' font-size='9.5' fill='#888' text-anchor='middle'>{y - by + 1}세</text>")
+            s.append(f"<text x='{X(i):.1f}' y='{T + ph + 29}' font-size='10.5' fill='#555' text-anchor='middle'>{y - by + 1}세</text>")
             if cur:
                 sg, sj = engine.GAN[(y - 4) % 10], engine.JI[(y - 4) % 12]
                 s.append(f"<text x='{X(i):.1f}' y='{T + ph + 43}' font-size='12' font-weight='900' fill='#8a6a00' text-anchor='middle'>{hk.get(sg, sg)}{hk.get(sj, sj)}</text>")
@@ -932,7 +932,7 @@ def build_flow_month_html(engine, ds, gans, jjis, birth_year, daewun_list, curr_
         for gv in range(0, ymax_v + 1, step):
             yy = Y(gv)
             s.append(f"<line x1='{L}' x2='{L + pw}' y1='{yy:.1f}' y2='{yy:.1f}' stroke='#ececec' stroke-width='1'/>")
-            s.append(f"<text x='{L - 6}' y='{yy + 4:.1f}' font-size='11' fill='#6b6458' text-anchor='end'>{gv}</text>")
+            s.append(f"<text x='{L - 6}' y='{yy + 4:.1f}' font-size='11.5' fill='#444' text-anchor='end'>{gv}</text>")
         _avg = [sum(sm[g][i] for g in GROUPS) / 5.0 for i in range(12)]
         _ys = _yong_oh(engine, ds, gans, jjis)
         for g in GROUPS:
@@ -1027,7 +1027,7 @@ def build_flow_week_html(engine, ds, gans, jjis, birth_year, daewun_list, target
         for gv in range(0, ymax_v + 1, step):
             yy = Y(gv)
             s.append(f"<line x1='{L}' x2='{L + pw}' y1='{yy:.1f}' y2='{yy:.1f}' stroke='#ececec' stroke-width='1'/>")
-            s.append(f"<text x='{L - 6}' y='{yy + 4:.1f}' font-size='11' fill='#6b6458' text-anchor='end'>{gv}</text>")
+            s.append(f"<text x='{L - 6}' y='{yy + 4:.1f}' font-size='11.5' fill='#444' text-anchor='end'>{gv}</text>")
         _avg = [sum(sm[g][i] for g in GROUPS) / 5.0 for i in range(7)]
         _ys = _yong_oh(engine, ds, gans, jjis)
         for g in GROUPS:
