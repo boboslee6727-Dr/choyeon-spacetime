@@ -977,7 +977,7 @@ if st.session_state.get('app_running', False):
             for c in gong:
                 if c in ["-", " "]:
                     continue
-                _gm_mean = {"시지": "시지(말년기·자녀 자리)", "일지": "일지(나·배우자 자리)", "월지": "월지(청년기·사회 자리)", "년지": "년지(성장기·집안 자리)"}
+                _gm_mean = {"시지": "시지(말년기·자녀)", "일지": "일지(나·배우자)", "월지": "월지(청년기·사회)", "년지": "년지(성장기·집안)"}
                 where = [_gm_mean[_gm_pos_names[i]] for i, j in enumerate(jjis) if j == c]
                 if not where:
                     continue
@@ -1788,7 +1788,7 @@ if st.session_state.get('app_running', False):
         shinsal_str = ", ".join([re.sub(r'<[^>]+>', '', str(s)) for s in shinsal_raw]) if shinsal_raw else "특이 신살 없음"
 
         try:
-            palace_names = {0: "시주(말년기·자녀 자리)", 1: "일주(나·배우자 자리)", 2: "월주(청년기·사회 자리)", 3: "년주(성장기·집안 자리)"}
+            palace_names = {0: "시주(말년기·자녀)", 1: "일주(나·배우자)", 2: "월주(청년기·사회)", 3: "년주(성장기·집안)"}
             shinsal_by_palace_parts = []
             for p_idx, p_name in palace_names.items():
                 p_raw = engine.get_general_shinsal_for_ai(p_idx, gans, jjis, gender) if hasattr(engine, 'get_general_shinsal_for_ai') else []
@@ -2000,10 +2000,10 @@ if st.session_state.get('app_running', False):
                 for _who, _g, _j in (("남명", m_gans_val, m_jjis_val), ("여명", f_gans_val, f_jjis_val)):
                     _gm_day = str(engine.calculate_gongmang(_g[1], _j[1]) or "-")
                     if str(_j[1]) in _gm_day:
-                        _gm_facts.append(f"{_who}: 배우자 자리(일지 {_j[1]})가 일 기준 공망에 걸림")
-                couple_gongmang_str = " / ".join(_gm_facts) if _gm_facts else "배우자 자리 공망 없음"
+                        _gm_facts.append(f"{_who}: 배우자궁(일지 {_j[1]})이 일 기준 공망에 걸림")
+                couple_gongmang_str = " / ".join(_gm_facts) if _gm_facts else "배우자궁 공망 없음"
             except Exception:
-                couple_gongmang_str = "배우자 자리 공망 없음"
+                couple_gongmang_str = "배우자궁 공망 없음"
             # 🆕 두 사람 용신 (3-1 · 5-2 용)
             _yong_lines = []
             for _who, _g, _j in (("남명", m_gans_val, m_jjis_val), ("여명", f_gans_val, f_jjis_val)):
@@ -2026,7 +2026,7 @@ if st.session_state.get('app_running', False):
                     for _lbl, _gg, _jj in (("일 기준", _g[1], _j[1]),):
                         _gm = str(engine.calculate_gongmang(_gg, _jj) or "-")
                         _hit = [f"{_pos[i]}({_j[i]})" for i in range(4) if _j[i] and str(_j[i]) not in ("?", "-") and str(_j[i]) in _gm]
-                        _txt += f" {_lbl} 공망 {_gm}" + (f", 걸린 자리 {', '.join(_hit)}" if _hit else ", 원국에 걸린 자리 없음") + ";"
+                        _txt += f" {_lbl} 공망 {_gm}" + (f", 걸린 곳 {', '.join(_hit)}" if _hit else ", 원국에 걸린 곳 없음") + ";"
                     _gm_full.append(_txt)
                 except Exception:
                     _gm_full.append(f"{_who}: 공망 정보 없음")
@@ -3070,7 +3070,7 @@ if st.session_state.get('app_running', False):
             clean_report_html = re.sub(r'용신으로 볼 때\s*', '', clean_report_html)
             clean_report_html = re.sub(r'쌓아 둔 기운의 곳간', '쌓아 둔 기운의 곳간', clean_report_html)
             clean_report_html = re.sub(r"'?나 자신'?\s*자신", '나 자신', clean_report_html)
-            clean_report_html = re.sub(r"'시간'의 기운", '말년 자리의 기운', clean_report_html)
+            clean_report_html = re.sub(r"'시간'의 기운", '말년기의 기운', clean_report_html)
             clean_report_html = re.sub(r"((?:월운|일운|세운)|'[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥](?:월|일|년)')의 천간 기운", r'\1의 기운', clean_report_html)
             clean_report_html = re.sub(r'천간(?:으로|에서|에)\s*', '겉으로 ', clean_report_html)
             clean_report_html = re.sub(r'오늘\s*일진', '오늘의 기운', clean_report_html)
