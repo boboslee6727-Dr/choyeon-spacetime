@@ -6258,7 +6258,7 @@ def get_jaeseong_status_fact_str(ds_hanja, gans, jjis, yb, year_gongmang_sipseon
     result += f" / 삼재 여부: {curr_samjae}"
     return result
 
-def get_vault_timing_fact_str(ds, jjis, gans, curr_year, dw_j, sewun_j, wolun_j, gender="남성"):
+def get_vault_timing_fact_str(ds, jjis, gans, curr_year, dw_j, sewun_j, wolun_j, gender="남성", dw_by_year=None):
     """창고(辰戌丑未) 개고·입고 사실문 — 안태옥 박사 이론(일지 기준, 삼형은 연지 제외).
     jjis=[년지,월지,일지,시지], gans=[년간,월간,일간,시간]"""
     # 한글로 넘어와도 한자로 맞춤 (천간과 지지는 한글 '신'이 겹치므로 따로 변환)
@@ -6354,7 +6354,7 @@ def get_vault_timing_fact_str(ds, jjis, gans, curr_year, dw_j, sewun_j, wolun_j,
             why = None
             if '충' in modes and br == CHUNG[b]:
                 why = f"{b}{br}충"
-            elif '형' in modes and br in HYUNG[b] and SAMHYUNG <= (set(jjis) | {dw_j, br}):
+            elif '형' in modes and br in HYUNG[b] and SAMHYUNG <= (set(jjis) | {_j((dw_by_year or {}).get(y, dw_j)), br}):
                 why = "축술미 삼형 성립"
             if why:
                 hits.append(f"{y}년({br}, {why}, 절기상 {br}월 즉 {MONTH_OF[br]} 무렵에 실행)")
