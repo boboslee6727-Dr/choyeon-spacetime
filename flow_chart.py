@@ -1027,9 +1027,9 @@ def build_flow_week_html(engine, ds, gans, jjis, birth_year, daewun_list, target
         legend = _legend(els, COL, _ys)
         ti = next((k for k, x in enumerate(days) if x[4]), 0)
         cv = days[ti][3]
-        cur_vals = (f"<div style='text-align:center; font-size:min(13px,2.9cqw); white-space:nowrap; color:#3E2723; margin-top:4px;'>"
-                    f"<b>{days[ti][0].month}월 {days[ti][0].day}일</b> &nbsp; "
-                    + " &nbsp; ".join(f"<span style='color:{COL[g] if els[g] != '토' else '#B07800'}; font-weight:700;'>{GROUP_LABEL.get(g, g)} {int(round(cv[g]))}</span>" for g in GROUPS)
+        cur_vals = (f"<div style='text-align:center; font-size:min(10.5px,2.7cqw); white-space:nowrap; color:#3E2723; margin-top:4px;'>"
+                    f"<b>{days[ti][0].month}월 {days[ti][0].day}일</b><br>"
+                    + "&nbsp;&nbsp;".join(f"<span style='color:{COL[g] if els[g] != '토' else '#B07800'}; font-weight:700;'>{GROUP_LABEL.get(g, g)} {int(round(cv[g]))}</span>" for g in GROUPS)
                     + "</div>")
         note = ("<div style='text-align:center; font-size:11px; color:#888; margin-top:3px;'>"
                 "※ 점수 = 사주 + 큰 흐름 + 올해·이달 흐름 + 그날의 기운 · 보라색 점선 = 다섯 기운의 평균 점수</div>")
