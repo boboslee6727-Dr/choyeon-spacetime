@@ -221,8 +221,7 @@ def generate_phone_pdf_bytes(result_html, order_id=None):
         page.add_style_tag(content="body { padding-left: 8px !important; padding-right: 8px !important; }")
         page.wait_for_timeout(200)
         total_h = int(page.evaluate("Math.ceil(document.documentElement.scrollHeight)"))
-        _n = max(1, -(-total_h // 15000))
-        _page_h = min(19000, -(-total_h // _n) + 500)
+        _page_h = total_h + 60   # 표지 말고는 쪽을 나누지 않고 한 장으로 길게 만듭니다
         body_bytes = page.pdf(width="390px", height=f"{_page_h}px", print_background=True, margin=_margin)
         browser.close()
     if not cover_bytes:
@@ -230,8 +229,23 @@ def generate_phone_pdf_bytes(result_html, order_id=None):
     import io
     from pypdf import PdfReader, PdfWriter
     writer = PdfWriter()
+    def _blank_page(_p):
+        # 글자도 그림도 없는 빈 쪽인지 확인
+        try:
+            if (_p.extract_text() or "").strip():
+                return False
+            _res = _p.get("/Resources")
+            _res = _res.get_object() if _res is not None else {}
+            _xo = _res.get("/XObject")
+            _xo = _xo.get_object() if _xo is not None else {}
+            return len(_xo) == 0
+        except Exception:
+            return False
     for _pdf in (cover_bytes, body_bytes):
-        for _pg in PdfReader(io.BytesIO(_pdf)).pages:
+        _pages = list(PdfReader(io.BytesIO(_pdf)).pages)
+        for _pg in _pages:
+            if _pdf is body_bytes and len(_pages) > 1 and _blank_page(_pg):
+                continue   # 본문의 빈 쪽은 넣지 않음
             writer.add_page(_pg)
     _buf = io.BytesIO()
     writer.write(_buf)
