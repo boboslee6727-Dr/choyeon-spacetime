@@ -961,7 +961,7 @@ def get_couple_link_facts(m_gans, m_jjis, f_gans, f_jjis, m_marital="", f_marita
             who = "남명" if m_marital == "돌싱" else "여명"
             out.append(f"{who}께서 지난 인연을 겪은 분이라, 지난 일을 비교하거나 캐묻지 말고 천천히 속도를 맞추며 새 약속을 쌓아 가는 것이 중요")
 
-        # 2) 일지 합: 한 사람의 배우자궁와 합이 되는 글자가 상대 사주에 있는가
+        # 2) 일지 합: 한 사람의 배우자궁과 합이 되는 글자가 상대 사주에 있는가
         hf = _JI_HAP.get(fj[1])
         hm = _JI_HAP.get(mj[1])
         if hf:
@@ -973,7 +973,7 @@ def get_couple_link_facts(m_gans, m_jjis, f_gans, f_jjis, m_marital="", f_marita
             if pos:
                 out.append(f"남명의 배우자궁({mj[1]})와 합이 되는 글자({hm})가 여명 사주의 {', '.join(pos)}에 있어, 남명 쪽에서 여명에게 마음이 끌리고 묶이기 쉬운 근거 [{_pwtxt(pos)}]")
 
-        # 2-2) 일지 삼합(반합): 한 사람의 배우자궁와 상대 지지가 같은 삼합의 두 글자를 이루는가
+        # 2-2) 일지 삼합(반합): 한 사람의 배우자궁과 상대 지지가 같은 삼합의 두 글자를 이루는가
         _SAMHAP = (("申子辰", "물"), ("亥卯未", "나무"), ("寅午戌", "불"), ("巳酉丑", "금속"))
         for who, me_ji, other_ji, other_nm in (("여명", fj[1], mj, "남명"), ("남명", mj[1], fj, "여명")):
             for grp, elem in _SAMHAP:
@@ -1272,7 +1272,7 @@ def get_child_daewun_balance_facts(ds, gans, jjis, gender="남", daewun_list=Non
             if not tag:
                 continue
             if cj and js[1] == cj:
-                tag += "(배우자궁와 같은 글자가 대운에 겹쳐 부부 관계의 변화가 더 크게 느껴지기 쉬움)"
+                tag += "(배우자궁과 같은 글자가 대운에 겹쳐 부부 관계의 변화가 더 크게 느껴지기 쉬움)"
             tag += "(이혼·별거는 언급하지 말고 '부부 관계의 변화·거리감'으로만 쓸 것)"
             mark = "현재 대운" if dw.get("is_current") else "대운"
             out.append(f"{dw.get('age_range', '')} {mark}: {tag}")
@@ -5474,7 +5474,7 @@ def get_yeonin_wolun_flow_str(year0, ds, db, gender, today=None, span=10, max_ye
                 picks.append((y, sg, sj, why))
         picks = picks[:max_years]
         if not picks:
-            return "앞으로 10년 안에 이성 인연의 별이 들어오거나 배우자궁와 합이 되는 해는 사실문에 없음"
+            return "앞으로 10년 안에 이성 인연의 별이 들어오거나 배우자궁과 합이 되는 해는 사실문에 없음"
         out = []
         for y, sg, sj, why in picks:
             months = []
@@ -6518,7 +6518,7 @@ def analyze_love_and_marriage_patterns(bazi_dict):
     if ('卯' in branches) and ('戌' in branches):
         results["fact_summary_text"].append("[卯·戌 합(合) 파동 감지]: 서로 끌리는 합이 있어 인연이 가까워지기 쉬운 구조. 상대의 나이나 혼인 상태 등은 사주만으로 단정하지 말 것.")
     if dj == '戌':
-        results["fact_summary_text"].append("[일지 戌土 배우자궁 감지]: 배우자궁가 불의 기운을 갈무리하는 마감의 땅이라, 부부 사이에 열정이 겉으로 드러나기보다 안으로 갈무리되어 표현이 조심스럽거나 서로 온도 차가 생기기 쉬운 구조. 배우자의 건강·성 기능 등은 사주만으로 단정하지 말 것.")
+        results["fact_summary_text"].append("[일지 戌土 배우자궁 감지]: 배우자궁이 불의 기운을 갈무리하는 마감의 땅이라, 부부 사이에 열정이 겉으로 드러나기보다 안으로 갈무리되어 표현이 조심스럽거나 서로 온도 차가 생기기 쉬운 구조. 배우자의 건강·성 기능 등은 사주만으로 단정하지 말 것.")
  
     results["summary_output"] = "\n".join(results["fact_summary_text"]) if results["fact_summary_text"] else "특이 애정 리스크 없음."
     return results
