@@ -2970,8 +2970,8 @@ if st.session_state.get('app_running', False):
                 if re.search(r'\(\d{1,2}\) $', m.string[max(0, m.start() - 6):m.start()]):
                     return m.group(0)
                 if m.group('date'):
-                    return "<span style='font-weight:700;'>'" + re.sub(r'(?<=[\d일])\s?([월화수목금토일])요일', r'(\1)', m.group('date')) + "'</span>"
-                return "<span style='font-weight:700;'>'" + m.group(0) + "'</span>"
+                    return "<span style='font-weight:600;'>'" + re.sub(r'(?<=[\d일])\s?([월화수목금토일])요일', r'(\1)', m.group('date')) + "'</span>"
+                return "<span style='font-weight:600;'>'" + m.group(0) + "'</span>"
             _DQ_PROT = re.compile(r'(<(?:h[1-6]|table|svg|style|script)\b.*?</(?:h[1-6]|table|svg|style|script)>)|>([^<]+)<', re.S)
             clean_report_html = _DQ_PROT.sub(
                 lambda m: m.group(1) if m.group(1) else '>' + _DQ_RE.sub(_dq_sub, m.group(2)) + '<',
