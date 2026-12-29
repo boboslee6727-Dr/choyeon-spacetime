@@ -77,6 +77,20 @@ def _group_elements(engine, ds):
     return m   # {그룹: 오행(한글)}
 
 
+def _life_last_year(daewun_list, birth_year, max_age=100):
+    """그림 가로축의 끝 해: 9번째 대운이 끝나는 해 + 3년 (최대 100세). 대운이 9개 미만이면 100세까지"""
+    by = int(birth_year)
+    last = by + int(max_age) - 1
+    ends = []
+    for dw in daewun_list or []:
+        m = re.match(r"\s*(\d+)", str(dw.get("age_range", "")))
+        if m:
+            ends.append(by + int(m.group(1)) - 1 + 9)
+    if len(ends) >= 9:
+        last = min(last, ends[8] + 3)
+    return last
+
+
 def compute_series(engine, ds, gans, jjis, birth_year, daewun_list, y_from, y_to):
     """해마다 5그룹 점수. 반환: {연도: {그룹: 점수}} (8자 기준 눈금)"""
     scale = 100.0 / (SCALE_CHARS / 5.0)
@@ -297,6 +311,7 @@ def yong_flow_fact(engine, ds, gans, jjis, by, daewun_list, mode, curr_year, cur
         if mode == "life":
             # 그림(1~100세)과 같은 기준: 앞뒤 4년을 더해 계산하고 부드럽게 이은 값으로 나이대·대운별 기복을 구함
             _pad = 4
+            _ly = _life_last_year(daewun_list, by)   # 그림 가로축의 끝 해(9대운 조금 넘게까지)
             _yrs = list(range(by - _pad, by + 99 + _pad + 1))
             _data, _periods = compute_series(engine, ds, gans, jjis, by, daewun_list, _yrs[0], _yrs[-1])
             _sm = {gr: _smooth([_data[y][gr] for y in _yrs]) for gr in GROUPS}
@@ -339,9 +354,9 @@ def yong_flow_fact(engine, ds, gans, jjis, by, daewun_list, mode, curr_year, cur
             dw_lines = []
             _dwm = []
             for _st, _en, _dw in _periods:
-                if _st < by or _st > by + 99:
+                if _st < by or _st > _ly:
                     continue
-                _e = min(_en, by + 99)
+                _e = min(_en, _ly)
                 _ys = list(range(_st, _e + 1))
                 _m = sum(_val(y) for y in _ys) / len(_ys)
                 _pk = max(_ys, key=_val)
@@ -349,7 +364,7 @@ def yong_flow_fact(engine, ds, gans, jjis, by, daewun_list, mode, curr_year, cur
                 dw_lines.append(f"{_dw.get('age_range', '')} {_gj}대운: {_TIER_TXT[_tier(_m - own)]}(이 대운에서 가장 센 때는 {_pk - by + 1}세 무렵)")
                 _dwm.append((_m, f"{_dw.get('age_range', '')} {_gj}대운"))
             if dw_lines:
-                base_txt = base_txt[:-1] + " 대운별 기복(그림과 같은 기준, 100세까지): " + " / ".join(dw_lines) + "]"
+                base_txt = base_txt[:-1] + " 대운별 기복(그림과 같은 기준, 그림 끝까지): " + " / ".join(dw_lines) + "]"
             if len(_dwm) >= 2:
                 _hi2 = max(_dwm, key=lambda t: t[0])
                 _lo2 = min(_dwm, key=lambda t: t[0])
@@ -370,15 +385,15 @@ def yong_flow_fact(engine, ds, gans, jjis, by, daewun_list, mode, curr_year, cur
                 base_txt = base_txt[:-1] + " 타고난 출발점(태어날 때, 사주 여덟 글자만으로 본 다섯 기운): " + ", ".join(_nt) + " — 사람마다 출발점이 다르고, 이후 흐르는 시간(대운·세운)이 바뀌면서 다섯 기운의 크기가 달라집니다.]"
             except Exception:
                 pass
-            # 다섯 기운 각각이 어느 대운에서 평소보다 강하고 약한지 (각 기운 자신의 100세 평균과 견줌)
-            _own5 = {gr: sum(_sm[gr][y - _yrs[0]] for y in range(by, by + 100)) / 100.0 for gr in GROUPS}
+            # 다섯 기운 각각이 어느 대운에서 평소보다 강하고 약한지 (각 기운 자신의 그림 전체 평균과 견줌)
+            _own5 = {gr: sum(_sm[gr][y - _yrs[0]] for y in range(by, _ly + 1)) / float(_ly - by + 1) for gr in GROUPS}
             _MEAN = {"비겁": "동료·친구·자립심", "식상": "표현·재능·활동", "재성": "재물·실행", "관성": "직장·책임·명예", "인성": "배움·문서·도움받는 힘"}
             _SH = {2: "뚜렷하게 강함", 1: "조금 강함", -1: "조금 약함", -2: "뚜렷하게 약함"}
             dw5 = []
             for _st, _en, _dw in _periods:
-                if _st < by or _st > by + 99:
+                if _st < by or _st > _ly:
                     continue
-                _ys = list(range(_st, min(_en, by + 99) + 1))
+                _ys = list(range(_st, min(_en, _ly) + 1))
                 _gj = f"{_dw.get('c_hanja', '')}{_dw.get('j_hanja', '')}"
                 _items = []
                 for gr in GROUPS:
@@ -483,16 +498,22 @@ def yong_flow_fact(engine, ds, gans, jjis, by, daewun_list, mode, curr_year, cur
         return ""
     return ""
 
-def _legend(els, COL, ys, extra=""):
-    """그림 위 범례 (용신 오행에는 ⭐, 칠 설명 한 줄)"""
-    h = "".join(
-        f"<span style='margin:0 8px; white-space:nowrap; font-size:13px; font-weight:700; color:{COL[g] if els[g] != '토' else '#B07800'};'>"
-        f"<span style='display:inline-block; width:10px; height:10px; background:{COL[g]}; margin-right:4px;'></span>"
-        f"{'<span style=color:#7B1FA2;font-size:17px;font-weight:900>★</span>' if els[g] in ys else ''}{EL_HANJA.get(els[g], '')} {GROUP_LABEL.get(g, g)}</span>"
-        for g in GROUPS)
-    if ys:
-        h += f"<div style='font-size:{10 if extra else 11}px; color:#666; margin-top:3px; white-space:normal; letter-spacing:-0.3px; padding:0 6px; line-height:1.5;'>※ 색깔 선은 다섯 기운의 변화이고, 보라색 별(<span style='color:#7B1FA2; font-size:15px; font-weight:900;'>★</span>)이 붙은 선은 나를 도와주는 기운(용신)입니다.<br>※ 보라색 굵은 점선은 다섯 기운의 평균값, 가는 점선은 용신 운의 평균값입니다. 용신 운이 평균값보다 높으면 초록, 낮으면 분홍색입니다.{(' · ' + extra) if extra else ''}</div>"
+def _legend(els, COL, ys, extra="", explain=True):
+    """그림 위 범례: 다섯 기운 이름을 한 줄로(폰에서는 글자 크기가 화면 폭에 맞춰 줄어듦). 용신 오행에는 이름 뒤에 ★"""
+    h = "<div style='white-space:nowrap;'>" + "".join(
+        f"<span style='margin:0 min(8px,0.9vw); white-space:nowrap; font-size:min(13px,2.25vw); font-weight:700; color:{COL[g] if els[g] != '토' else '#B07800'};'>"
+        f"<span style='display:inline-block; width:min(10px,2vw); height:min(10px,2vw); background:{COL[g]}; margin-right:3px;'></span>"
+        f"{EL_HANJA.get(els[g], '')} {GROUP_LABEL.get(g, g)}{'<span style=color:#7B1FA2;font-size:min(17px,3.4vw);font-weight:900> ★</span>' if els[g] in ys else ''}</span>"
+        for g in GROUPS) + "</div>"
+    if ys and explain:
+        h += f"<div style='font-size:{10 if extra else 11}px; color:#666; margin-top:3px; white-space:normal; letter-spacing:-0.3px; padding:0 6px; line-height:1.5;'>{FLOW_GUIDE_TEXT}{(' · ' + extra) if extra else ''}</div>"
+    elif extra:
+        h += f"<div style='font-size:10px; color:#666; margin-top:3px;'>{extra}</div>"
     return h
+
+# 그림 설명(범례 아래 두 줄): 그림 안이 아니라 풀이 글 맨 앞에 놓습니다
+FLOW_GUIDE_TEXT = ("※ 색깔 선은 다섯 기운의 변화이고, 보라색 별(<span style='color:#7B1FA2; font-size:15px; font-weight:900;'>★</span>)이 붙은 선은 나를 도와주는 기운(용신)입니다.<br>"
+                   "※ 보라색 굵은 점선은 다섯 기운의 평균값, 가는 점선은 용신 운의 평균값입니다. 용신 운이 평균값보다 높으면 초록, 낮으면 분홍색입니다.")
 
 def build_flow_html(engine, ds, gans, jjis, birth_year, daewun_list, curr_year,
                     title="[ 다섯 기운의 흐름 ]", max_age=100, mode="life", width=760, focus=None, sub=None, contra=None, height=430):
@@ -501,6 +522,8 @@ def build_flow_html(engine, ds, gans, jjis, birth_year, daewun_list, curr_year,
         by = int(birth_year)
         y0 = by                      # 1세
         y1 = by + int(max_age) - 1   # 100세
+        if mode == "life":
+            y1 = min(y1, _life_last_year(daewun_list, by, max_age))   # 9대운 조금 넘게까지만 표시
         if mode == "daewun":         # 현재 대운 10년만 크게 (1-2 올해 운세용)
             for _st, _en, _dw in compute_series(engine, ds, gans, jjis, by, daewun_list, by, by)[1]:
                 if _st <= curr_year <= _en:
@@ -598,24 +621,27 @@ def build_flow_html(engine, ds, gans, jjis, birth_year, daewun_list, curr_year,
                 s.append(f"<text x='{mid:.1f}' y='{T + ph + 90}' font-size='9' fill='#999' text-anchor='middle'>{st_y}~{en_y}년</text>")
         s.append("</svg>")
 
-        legend = _legend(els, COL, _ys, "┅ 점선 = 방해가 되는 기운" if (contra and _ys) else "")
+        legend = _legend(els, COL, _ys, "┅ 점선 = 방해가 되는 기운" if (contra and _ys) else "", explain=False)
         if contra and not _ys:
             legend += "<span style='margin:0 8px; white-space:nowrap; font-size:12px; color:#555;'>┅ 점선 = 방해가 되는 기운</span>"
 
         cur_vals = ""
         if y0 <= curr_year <= y1:
             i = ys.index(curr_year)
-            cur_vals = (f"<div style='text-align:center; font-size:13px; color:#3E2723; margin-top:4px;'>"
+            cur_vals = (f"<div style='text-align:center; font-size:min(13px,2.5vw); white-space:nowrap; color:#3E2723; margin-top:4px;'>"
                         f"<b>{curr_year}년 · {curr_year - by + 1}세</b> &nbsp; "
                         + " &nbsp; ".join(f"<span style='color:{COL[g] if els[g] != "토" else "#B07800"}; font-weight:700;'>{g} {int(round(data[curr_year][g]))}</span>" for g in GROUPS)
                         + "</div>")
         no_hs = (gans and gans[0] in BLANK) or (jjis and jjis[0] in BLANK)
-        note = ("<div style='text-align:center; font-size:11px; color:#888; margin-top:3px;'>"
-                "※ 점수 = 타고난 사주 + 10년마다 바뀌는 큰 흐름 + 해마다의 흐름을 합친 값입니다. 점선 100 = 기준선"
+        note = ("<div style='text-align:center; font-size:11px; color:#888; margin-top:3px; line-height:1.6;'>"
+                "※ 각 기운의 세기 = 타고난 사주 + 10년 대운 + 1년 세운을 더한 값<br>"
+                "※ 보라색 굵은 점선 = 다섯 기운의 평균값"
+                + ("<br>※ 가는 점선 = 나를 도와주는 기운(용신)의 평균값" if _ys else "")
                 + "</div>")
         return (f"<div style='margin-top:12px; margin-bottom:10px; font-size:18px; font-weight:900; color:#1A237E;'>{title}</div>"
                 f"<div style='width:{'100%' if width == 760 else str(width) + 'px'}; max-width:100%; margin:0 auto 8px auto; border:2px solid #3E2723; background:white; padding:8px 6px 6px 6px; box-sizing:border-box; page-break-inside:avoid;'>"
-                f"<div style='text-align:center; margin-bottom:4px;'>{legend}</div>{''.join(s)}{cur_vals}{note}</div>")
+                f"<div style='text-align:center; margin-bottom:4px;'>{legend}</div>{''.join(s)}{cur_vals}{note}</div>"
+                + (f"<div style='font-size:13px; color:#555; line-height:1.7; margin:2px 4px 12px 4px;'>{FLOW_GUIDE_TEXT}</div>" if _ys else ""))
     except Exception:
         return ""
 
@@ -701,7 +727,7 @@ def build_flow_month_html(engine, ds, gans, jjis, birth_year, daewun_list, curr_
         s.append("</svg>")
         legend = _legend(els, COL, _ys)
         cv = months[curr_month - 1][3]
-        cur_vals = (f"<div style='text-align:center; font-size:13px; color:#3E2723; margin-top:4px;'><b>{curr_year}년 {curr_month}월</b> &nbsp; "
+        cur_vals = (f"<div style='text-align:center; font-size:min(13px,2.5vw); white-space:nowrap; color:#3E2723; margin-top:4px;'><b>{curr_year}년 {curr_month}월</b> &nbsp; "
                     + " &nbsp; ".join(f"<span style='color:{COL[g] if els[g] != '토' else '#B07800'}; font-weight:700;'>{g} {int(round(cv[g])):+d}</span>" for g in GROUPS) + "</div>")
         note = ("<div style='text-align:center; font-size:11px; color:#888; margin-top:3px;'>"
                 "※ 타고난 사주 위에서 달마다 들어오는 기운에 따른 오르내림입니다. 점선 0 = 올해 평균, 위로 갈수록 그 달에 그 기운이 강해집니다.</div>")
@@ -784,7 +810,7 @@ def build_flow_dev_year_html(engine, ds, gans, jjis, birth_year, daewun_list, cu
         s.append("</svg>")
         legend = _legend(els, COL, _ys)
         cv = dev[curr_year]
-        cur_vals = (f"<div style='text-align:center; font-size:13px; color:#3E2723; margin-top:4px;'><b>{curr_year}년 · {curr_year - by + 1}세</b> &nbsp; "
+        cur_vals = (f"<div style='text-align:center; font-size:min(13px,2.5vw); white-space:nowrap; color:#3E2723; margin-top:4px;'><b>{curr_year}년 · {curr_year - by + 1}세</b> &nbsp; "
                     + " &nbsp; ".join(f"<span style='color:{COL[g] if els[g] != '토' else '#B07800'}; font-weight:700;'>{g} {int(round(cv[g])):+d}</span>" for g in GROUPS) + "</div>")
         note = ("<div style='text-align:center; font-size:11px; color:#888; margin-top:3px;'>"
                 "※ 타고난 사주와 지금의 큰 흐름 위에서, 해마다 들어오는 기운에 따른 오르내림입니다. 점선 0 = 10년 평균, 위로 갈수록 그 해에 그 기운이 강해집니다.</div>")
@@ -872,7 +898,7 @@ def build_flow_month_html(engine, ds, gans, jjis, birth_year, daewun_list, curr_
 
         legend = _legend(els, COL, _ys)
         cm = months[min(max(curr_month, 1), 12) - 1][3]
-        cur_vals = (f"<div style='text-align:center; font-size:13px; color:#3E2723; margin-top:4px;'>"
+        cur_vals = (f"<div style='text-align:center; font-size:min(13px,2.5vw); white-space:nowrap; color:#3E2723; margin-top:4px;'>"
                     f"<b>{curr_year}년 {curr_month}월</b> &nbsp; "
                     + " &nbsp; ".join(f"<span style='color:{COL[g] if els[g] != '토' else '#B07800'}; font-weight:700;'>{g} {int(round(cm[g]))}</span>" for g in GROUPS)
                     + "</div>")
@@ -969,7 +995,7 @@ def build_flow_week_html(engine, ds, gans, jjis, birth_year, daewun_list, target
         legend = _legend(els, COL, _ys)
         ti = next((k for k, x in enumerate(days) if x[4]), 0)
         cv = days[ti][3]
-        cur_vals = (f"<div style='text-align:center; font-size:13px; color:#3E2723; margin-top:4px;'>"
+        cur_vals = (f"<div style='text-align:center; font-size:min(13px,2.5vw); white-space:nowrap; color:#3E2723; margin-top:4px;'>"
                     f"<b>{days[ti][0].month}월 {days[ti][0].day}일</b> &nbsp; "
                     + " &nbsp; ".join(f"<span style='color:{COL[g] if els[g] != '토' else '#B07800'}; font-weight:700;'>{g} {int(round(cv[g]))}</span>" for g in GROUPS)
                     + "</div>")
