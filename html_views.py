@@ -11,7 +11,7 @@ import streamlit as st
 def get_global_css():
     """전체 시스템 UI/UX 및 화면/인쇄 듀얼 분리 스타일시트 (나눔명조/스타일 충돌 해결)"""
     return """<link rel="preload" href="https://cdn.jsdelivr.net/gh/lxgw/LxgwSeal@0.001-alpha.7.24/TTF/LXGWSeal-Regular.ttf" as="font" type="font/ttf" crossorigin="anonymous"><style>
-    @import url("https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700;900&display=swap");
+    @import url("https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700;900&display=swap");
     @import url('https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800;900&display=swap');
     @import url('https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&display=swap');
     @font-face {
@@ -53,7 +53,9 @@ def get_global_css():
     .vip-inset-frame { border: 2px solid #3E2723 !important; border-radius: 12px !important; padding: 20px 25px !important; background-color: #FFFFFF !important; box-shadow: 0 4px 10px rgba(0,0,0,0.05); margin-bottom: 20px; }
     .content-box-loose { margin-bottom: 25px !important; }
     /* 🛡️ 본문 p태그와 표지 p태그 충돌 방지 */
-    .ai-body-p, .report-page:not(.cover-page) p { font-size: 16px !important; font-weight: 400 !important; line-height: 1.85 !important; color: #222222 !important; text-align: justify !important; text-justify: inter-character !important; text-indent: 1.0em !important; margin-bottom: 12px !important; word-break: break-all !important; }
+    .ai-body-p, .report-page:not(.cover-page) p { font-size: 16px !important; font-weight: 500 !important; line-height: 1.85 !important; color: #1A1A1A !important; text-align: var(--body-align, justify) !important; text-justify: inter-word !important; text-indent: 1.0em !important; margin-bottom: 12px !important; word-break: keep-all !important; overflow-wrap: break-word !important; }
+    /* 그림 속 작은 글자는 명조체보다 또렷한 고딕체로 (표·본문은 그대로 명조체) */
+    .report-page:not(.cover-page) svg text { font-family: 'Nanum Gothic', sans-serif !important; }
     .color-목 { background: #2E7D32 !important; color: #FFF !important; }
     .color-화 { background: #C62828 !important; color: #FFF !important; }
     .color-토 { background: #F9A825 !important; color: #000 !important; }
@@ -73,6 +75,7 @@ def get_global_css():
     .report-page { width: 210mm; max-width: 100%; margin: 20px auto; background-color: #FFF !important; padding: 6mm 10mm; box-sizing: border-box; color: #000; }
     /* 📱 폰 세로 화면: A4 종이 모양과 VIP 테두리를 없애고 화면 폭에 맞춤 (PDF·인쇄에는 영향 없음) */
     @media screen and (max-width: 700px) { .report-page { width: 100% !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } .vip-inset-frame { border: none !important; border-radius: 0 !important; padding: 4px 0 !important; box-shadow: none !important; margin-bottom: 0 !important; } .cover-page { width: 100% !important; height: 700px !important; min-height: 700px !important; max-height: 700px !important; page-break-after: always !important; } .cv-box { border: none !important; box-shadow: none !important; border-radius: 0 !important; width: 100% !important; max-width: none !important; padding: 20px 6px !important; } .cover-page h1, .cover-page p, .mob-wrap { white-space: normal !important; word-break: keep-all !important; } .cover-page h1 { font-size: 22px !important; } .cv-org { font-size: 18px !important; } .cv-day { font-size: 15px !important; margin-top: 18px !important; } .main-report-title h2 { font-size: 20px !important; } .pc-only { display: none !important; } .m-only { display: inline !important; } .dw > div:nth-child(n+9) { display: none !important; } .dw > div, .sw > div { flex: 1 1 0 !important; min-width: 0 !important; } .sw > div div { font-size: 9px !important; letter-spacing: -0.8px; white-space: nowrap !important; } .dw > div div { font-size: 10px !important; letter-spacing: -0.5px; } .dw > div div[class*='oh-'], .dw > div div:nth-child(3), .dw > div div:nth-child(4) { }  .master-bar { flex-wrap: wrap !important; white-space: normal !important; font-size: 11px !important; justify-content: flex-start !important; gap: 2px 10px; } .master-bar > div { white-space: nowrap; } .master-bar > .mb-oh { flex: 0 0 100%; } }
+    @media screen and (max-width: 700px) { .report-page { --body-align: left; } }
     .m-only { display: none; }
     @media screen and (max-width: 700px) { .report-page, .vip-inset-frame, .choyeon-premium-report { background: transparent !important; background-color: transparent !important; } .block-container, div[data-testid="stAppViewBlockContainer"], div[data-testid="stMainBlockContainer"] { padding-left: 2px !important; padding-right: 2px !important; max-width: 100% !important; } }
     /* 🖨️ 인쇄 / PDF 저장 전용 규칙 */
@@ -194,6 +197,7 @@ def format_ai_text_to_html(text, qna_text="", applicant_name="", extra_names=Non
     parsed_content = re.sub(r"<div style='(font-size: (?:17\.5|17|16)px !important; font-weight: (?:700|600|500) !important;)", r"<div style='break-after: avoid; page-break-after: avoid; \1", parsed_content)
     parsed_content = re.sub(r"<div style='(font-size: (?:17\.5|17|16)px !important; font-weight: (?:700|600|500) !important;)", r"<div style='break-after: avoid; page-break-after: avoid; \1", parsed_content)
     parsed_content = re.sub(r"연애\s*[·ㆍ/,]\s*결혼운\s*\(?\s*궁합\s*\)?\s*풀이", "결혼운 (궁합) 풀이", parsed_content)
+    parsed_content = parsed_content.replace("text-align: justify !important;", "text-align: var(--body-align, justify) !important;")   # 폰에서는 왼쪽 정렬로 글자 사이가 벌어지지 않게
     parsed_content = parsed_content.replace("재물운 특화 분석", "재물운 특성화 풀이")
     qna_html = ""
     if qna_text:
