@@ -6270,7 +6270,7 @@ def get_jaeseong_status_fact_str(ds_hanja, gans, jjis, yb, year_gongmang_sipseon
     result += f" / 삼재 여부: {curr_samjae}"
     return result
 
-def get_vault_timing_fact_str(ds, jjis, gans, curr_year, dw_j, sewun_j, wolun_j, gender="남성", dw_by_year=None, birth_year=None, lifetime=False):
+def get_vault_timing_fact_str(ds, jjis, gans, curr_year, dw_j, sewun_j, wolun_j, gender="남성", dw_by_year=None, birth_year=None, lifetime=False, life_from_age=20, life_to_age=80):
     """창고(辰戌丑未) 개고·입고 사실문 — 안태옥 박사 이론(일지 기준, 삼형은 연지 제외).
     jjis=[년지,월지,일지,시지], gans=[년간,월간,일간,시간]"""
     # 한글로 넘어와도 한자로 맞춤 (천간과 지지는 한글 '신'이 겹치므로 따로 변환)
@@ -6365,7 +6365,8 @@ def get_vault_timing_fact_str(ds, jjis, gans, curr_year, dw_j, sewun_j, wolun_j,
         if lifetime and dw_by_year:
             _y0, _y1 = min(dw_by_year), max(dw_by_year)
             if birth_year:
-                _y1 = min(_y1, birth_year + 99)
+                _y0 = max(_y0, birth_year + life_from_age - 1)
+                _y1 = min(_y1, birth_year + life_to_age - 1)
         for y in range(_y0, _y1 + 1):
             br = _j(JI[(y - 1984) % 12])
             why = None
