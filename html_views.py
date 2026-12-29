@@ -53,7 +53,7 @@ def get_global_css():
     .vip-inset-frame { border: 2px solid #3E2723 !important; border-radius: 12px !important; padding: 20px 25px !important; background-color: #FFFFFF !important; box-shadow: 0 4px 10px rgba(0,0,0,0.05); margin-bottom: 20px; }
     .content-box-loose { margin-bottom: 25px !important; }
     /* 🛡️ 본문 p태그와 표지 p태그 충돌 방지 */
-    .ai-body-p, .report-page:not(.cover-page) p { font-size: 16px !important; font-weight: 500 !important; line-height: 1.85 !important; color: #1A1A1A !important; text-align: var(--body-align, justify) !important; text-justify: inter-word !important; text-indent: 1.0em !important; margin-bottom: 12px !important; word-break: keep-all !important; overflow-wrap: break-word !important; }
+    .ai-body-p, .report-page:not(.cover-page) p { font-size: 16px !important; font-weight: 500 !important; line-height: 1.85 !important; color: #1A1A1A !important; text-align: var(--body-align, justify) !important; text-justify: inter-character !important; text-indent: 1.0em !important; margin-bottom: 12px !important; word-break: break-all !important; }
     /* 그림 속 작은 글자는 명조체보다 또렷한 고딕체로 (표·본문은 그대로 명조체) */
     .report-page:not(.cover-page) svg text { font-family: 'Nanum Gothic', sans-serif !important; }
     .color-목 { background: #2E7D32 !important; color: #FFF !important; }
