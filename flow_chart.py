@@ -297,6 +297,49 @@ def _gibok_fact(unit, scope, labels, vals, avg5, cur_i, g, el):
             f"가장 강한 {unit}{_jo(unit)} {hi}, 가장 약한 {unit}{_jo(unit)} {lo}입니다.{flat}{cur}]")
 
 
+def _extra_fact(engine, ds, gans, jjis, g, el, els, unit, scope, labels, vals5):
+    """1-2·1-3·1-4용 덧붙임 글감: 타고난 순위(많은 순서)·도움이 되는 기운의 순위와 글자 위치·다른 기운의 큰 변화. vals5 = {기운: 구간별 값 목록}"""
+    out = ""
+    try:
+        _nat = {gr: 0.0 for gr in GROUPS}
+        for _ch in gans:
+            _add(_nat, _grp(engine, ds, _ch), W_CHAR)
+        for _i, _ch in enumerate(jjis):
+            _add_ji(_nat, engine, ds, _ch, W_WOLJI if _i == 2 else W_CHAR)
+        _sc = 100.0 / (SCALE_CHARS / 5.0)
+        _NW = {2: "매우 많음", 1: "많은 편", 0: "보통", -1: "적은 편", -2: "매우 적음"}
+        _it = sorted(((_nat[gr] * _sc, gr) for gr in GROUPS), key=lambda t: -t[0])
+        _nt = [f"{gr}({GROUP_LABEL[gr]}) {_NW[_tier(v - 100.0, 50.0, 20.0)]}" for v, gr in _it]
+        _rk = [t[1] for t in _it].index(g) + 1
+        _rk_txt = "가장 많은" if _rk == 1 else ("가장 적은" if _rk == len(_it) else f"{_rk}번째로 많은")
+        _pn = ("태어난 시간", "태어난 날", "태어난 달", "태어난 해")
+        _pos = [f"{n}의 글자 {c}" for n, c in list(zip(_pn, gans)) + list(zip(_pn, jjis)) if engine.get_color(c) == el]
+        _pos_txt = ", ".join(_pos) if _pos else "사주 여덟 글자의 겉에는 없음(풀이에서 이 기운이 겉에 없다고 말하지 말고 '속에 약하게 있다'는 다른 자료가 있을 때만 그렇게 말함)"
+        out += (" 타고난 출발점(태어날 때, 사주 여덟 글자만으로 본 다섯 기운, 많은 순서): " + " > ".join(_nt)
+                + f" — 도움이 되는 기운({GROUP_LABEL[g]})은 이 중 {_rk_txt} 기운이고, 이 기운의 글자는 {_pos_txt}.")
+    except Exception:
+        pass
+    try:
+        _sw = []
+        for gr in GROUPS:
+            if gr == g or gr not in vals5:
+                continue
+            v = list(vals5[gr])
+            _hi = max(range(len(v)), key=lambda i: v[i])
+            _lo = min(range(len(v)), key=lambda i: v[i])
+            _sw.append((max(v) - min(v), gr, labels[_hi], labels[_lo]))
+        _sw.sort(key=lambda t: -t[0])
+        _big = [t for t in _sw if t[0] >= 12][:2]
+        if _big:
+            out += (f" 다른 기운의 큰 변화(그림과 같은 기준, {scope}): " + " / ".join(
+                f"{gr}({GROUP_LABEL[gr]})은 {a}에 가장 높고 {b}에 가장 낮음" for _w, gr, a, b in _big) + ".")
+        else:
+            out += f" 다른 기운은 {scope} 큰 오르내림 없이 고른 흐름입니다(억지로 변화를 만들어 말하지 말 것)."
+    except Exception:
+        pass
+    return out
+
+
 def yong_flow_fact(engine, ds, gans, jjis, by, daewun_list, mode, curr_year, curr_month=None, target_date=None, weekly_days_data=None):
     """mode: 'life'(1-1 나이대별) / 'daewun'(1-2 현재 대운 10년) / 'month'(1-3 올해 월별) / 'week'(1-4 이번 주). 계산이 안 되면 빈 글."""
     try:
@@ -451,7 +494,8 @@ def yong_flow_fact(engine, ds, gans, jjis, by, daewun_list, mode, curr_year, cur
             avg5 = [sum(sm[gr][i] for gr in GROUPS) / 5.0 for i in range(len(yrs))][sl]
             labels = [f"{y}년({y - by + 1}세)" for y in yrs[sl]]
             cur_i = (curr_year - y0) if y0 <= curr_year <= y1 else None
-            return _gibok_fact("해", "현재 대운 10년", labels, vals, avg5, cur_i, g, el)
+            _t = _gibok_fact("해", "현재 대운 10년", labels, vals, avg5, cur_i, g, el)
+            return (_t[:-1] + _extra_fact(engine, ds, gans, jjis, g, el, els, "해", "현재 대운 10년", labels, {gr: sm[gr][sl] for gr in GROUPS}) + "]") if _t else _t
         if mode == "month":
             base = compute_series(engine, ds, gans, jjis, by, daewun_list, curr_year, curr_year)[0][curr_year]
             scale = 100.0 / (SCALE_CHARS / 5.0)
@@ -471,7 +515,8 @@ def yong_flow_fact(engine, ds, gans, jjis, by, daewun_list, mode, curr_year, cur
             vals = sm[g]
             avg5 = [sum(sm[gr][i] for gr in GROUPS) / 5.0 for i in range(12)]
             labels = [f"{m}월" for m in range(1, 13)]
-            return _gibok_fact("달", f"{curr_year}년 월별", labels, vals, avg5, (curr_month or 1) - 1, g, el)
+            _t = _gibok_fact("달", f"{curr_year}년 월별", labels, vals, avg5, (curr_month or 1) - 1, g, el)
+            return (_t[:-1] + _extra_fact(engine, ds, gans, jjis, g, el, els, "달", f"{curr_year}년 월별", labels, sm) + "]") if _t else _t
         if mode == "week":
             import datetime as _dt
             scale = 100.0 / (SCALE_CHARS / 5.0)
@@ -504,7 +549,8 @@ def yong_flow_fact(engine, ds, gans, jjis, by, daewun_list, mode, curr_year, cur
             avg5 = [sum(sm[gr][i] for gr in GROUPS) / 5.0 for i in range(7)]
             labels = [f"{d.month}월 {d.day}일({wk_kr[i]})" for i, (d, _) in enumerate(days)]
             cur_i = next((i for i, (d, _) in enumerate(days) if d.date() == tdt.date()), None)
-            return _gibok_fact("날", "이번 주", labels, vals, avg5, cur_i, g, el)
+            _t = _gibok_fact("날", "이번 주", labels, vals, avg5, cur_i, g, el)
+            return (_t[:-1] + _extra_fact(engine, ds, gans, jjis, g, el, els, "날", "이번 주", labels, sm) + "]") if _t else _t
     except Exception:
         return ""
     return ""
