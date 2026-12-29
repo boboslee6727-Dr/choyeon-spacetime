@@ -3016,6 +3016,8 @@ if st.session_state.get('app_running', False):
                                ('자리했', '있었'), ('자리하며', '있으며'), ('자리하고', '있고'), ('자리해', '있어'), ('자리하기', '머물기'), ('자리할', '있을'), ('자리하게', '있게'), ('자리하면', '있으면'), ('자리하여', '있어'), ('자리하지', '있지')):
                     text = text.replace(_a, _b)
                 text = text.replace('자리를 옮', '몸을 옮')
+                for _a, _b in (('자리하던', '있던'), ('자리했던', '있었던'), ('자리 변화', '입지 변화'), ('자리를 다져', '기반을 다져'), ('자리를 만들', '입지를 만들'), ('소통 자리를', '소통 시간을'), ('소통 자리', '소통 시간'), ('모임 자리를', '모임을'), ('모임 자리', '모임'), ('잠자리에 드', '잠에 드'), ('잠자리', '잠')):
+                    text = text.replace(_a, _b)
                 _pj = {'가': '이', '는': '은', '를': '을', '와': '과', '로': '으로'}
                 text = re.sub(r'의\s*자리(가|는|를|와|로)(?![가-힣])', lambda m: ' 쪽' + _pj[m.group(1)], text)
                 text = re.sub(r'의\s*자리', ' 쪽', text)
@@ -3039,6 +3041,9 @@ if st.session_state.get('app_running', False):
             clean_report_html = re.sub(r'(?<![가-힣])일간(?!지)', '나 자신', clean_report_html)
             clean_report_html = re.sub(r'나 자신\s*본인', '나 자신', clean_report_html)
             clean_report_html = re.sub(r'동료과', '동료와', clean_report_html)
+            if str(u_marital) != "기혼":
+                clean_report_html = re.sub(r'(?:장모|처가|시댁|시부모)(?:님|댁)?(?:\s*쪽)?', '배우자 쪽 가족', clean_report_html)
+                clean_report_html = re.sub(r'배우자 쪽 가족(가|는|를|와|로)(?![가-힣])', lambda m: '배우자 쪽 가족' + {'가': '이', '는': '은', '를': '을', '와': '과', '로': '으로'}[m.group(1)], clean_report_html)
             clean_report_html = re.sub(r'재물 창고', '재물 곳간', clean_report_html)
             for _a, _b in (('가', '이'), ('는', '은'), ('를', '을'), ('와', '과'), ('로', '으로')):
                 clean_report_html = re.sub(r'(?:창고|금고)' + _a, '곳간' + _b, clean_report_html)
