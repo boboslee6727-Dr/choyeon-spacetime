@@ -378,16 +378,27 @@ def yong_flow_fact(engine, ds, gans, jjis, by, daewun_list, mode, curr_year, cur
                     _add_ji(_nat, engine, ds, _ch, W_WOLJI if _i == 2 else W_CHAR)
                 _sc = 100.0 / (SCALE_CHARS / 5.0)
                 _NW = {2: "매우 많음", 1: "많은 편", 0: "보통", -1: "적은 편", -2: "매우 적음"}
-                _nt = []
+                _nt_items = []
                 for gr in GROUPS:
                     _nv = _nat[gr] * _sc
-                    _nt.append(f"{gr}({GROUP_LABEL[gr]}) {_NW[_tier(_nv - 100.0, 50.0, 20.0)]}")
-                base_txt = base_txt[:-1] + " 타고난 출발점(태어날 때, 사주 여덟 글자만으로 본 다섯 기운): " + ", ".join(_nt) + " — 사람마다 출발점이 다르고, 이후 흐르는 시간(대운·세운)이 바뀌면서 다섯 기운의 크기가 달라집니다.]"
+                    _nt_items.append((_nv, gr, _NW[_tier(_nv - 100.0, 50.0, 20.0)]))
+                _nt_items.sort(key=lambda t: -t[0])
+                _nt = [f"{gr}({GROUP_LABEL[gr]}) {w}" for _v, gr, w in _nt_items]
+                _rk = [t[1] for t in _nt_items].index(g) + 1
+                _rk_txt = "가장 많은" if _rk == 1 else ("가장 적은" if _rk == len(_nt_items) else f"{_rk}번째로 많은")
+                _pos = []
+                for _pn, _ch in list(zip(("태어난 시간", "태어난 날", "태어난 달", "태어난 해"), gans)) + list(zip(("태어난 시간", "태어난 날", "태어난 달", "태어난 해"), jjis)):
+                    if engine.get_color(_ch) == el:
+                        _pos.append(f"{_pn}의 글자 {_ch}")
+                _pos_txt = ", ".join(_pos) if _pos else "사주 여덟 글자의 겉에는 없음(풀이에서 이 기운이 겉에 없다고 말하지 말고 '속에 약하게 있다'는 다른 자료가 있을 때만 그렇게 말함)"
+                base_txt = (base_txt[:-1] + " 타고난 출발점(태어날 때, 사주 여덟 글자만으로 본 다섯 기운, 많은 순서): " + " > ".join(_nt)
+                            + f" — 도움이 되는 기운({GROUP_LABEL[g]})은 이 중 {_rk_txt} 기운이고, 이 기운의 글자는 {_pos_txt}. "
+                            + "사람마다 출발점이 다르고, 이후 흐르는 시간(대운·세운)이 바뀌면서 다섯 기운의 크기가 달라집니다.]")
             except Exception:
                 pass
             # 다섯 기운 각각이 어느 대운에서 평소보다 강하고 약한지 (각 기운 자신의 그림 전체 평균과 견줌)
             _own5 = {gr: sum(_sm[gr][y - _yrs[0]] for y in range(by, _ly + 1)) / float(_ly - by + 1) for gr in GROUPS}
-            _MEAN = {"비겁": "동료·친구·자립심", "식상": "표현·재능·활동", "재성": "재물·실행", "관성": "직장·책임·명예", "인성": "배움·문서·도움받는 힘"}
+            _MEAN = {"비겁": "동료·친구·자립심", "식상": "표현·재능·활동", "재성": "재물·실행", "관성": "직장·책임·명예", "인성": "배움·문서·남에게 받는 도움"}
             _SH = {2: "뚜렷하게 강함", 1: "조금 강함", -1: "조금 약함", -2: "뚜렷하게 약함"}
             dw5 = []
             for _st, _en, _dw in _periods:
