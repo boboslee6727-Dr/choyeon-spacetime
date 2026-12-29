@@ -183,6 +183,17 @@ def generate_phone_pdf_bytes(result_html):
     from playwright.sync_api import sync_playwright
     _ensure_chromium_installed()
     full_html = build_full_html(result_html)
+    if order_id:
+        _a4_url = f"{BASE_URL}/?mode=a4&code={order_id}"
+        _a4_box = (
+            f"<div style='margin:30px 12px 20px 12px; break-inside: avoid;'>"
+            f"<a href='{_a4_url}' style='display:block; padding:18px 10px; background:#1A237E; border-radius:12px; text-align:center; "
+            "font-family:\"Noto Serif KR\", serif; font-size:18px; font-weight:900; color:#FFFFFF; text-decoration:none;'>"
+            "PDF로 저장하기 (A4 크기)</a>"
+            "<div style='font-size:12px; color:#666; text-align:center; margin-top:8px;'>위 파란 칸을 누르면 저장 화면이 열립니다.</div>"
+            "</div>"
+        )
+        full_html = full_html.replace("</body>", _a4_box + "</body>")
     _margin = {"top": "8px", "bottom": "8px", "left": "0", "right": "0"}
     _no_break_css = (
         ".cover-page, [style*='break-before'], [style*='page-break-before'], .page-break-before "
