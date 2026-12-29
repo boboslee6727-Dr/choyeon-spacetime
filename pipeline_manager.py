@@ -1230,7 +1230,7 @@ def render_admin_panel():
             if st.button("📱 폰용 PDF 미리보기 생성", key=f"pdf_phone_preview_btn_{gid}"):
                 with st.spinner("📱 핸드폰 세로화면용 PDF를 만드는 중... (손님에게는 발송되지 않습니다)"):
                     try:
-                        st.session_state[f"pdf_phone_preview_{gid}"] = generate_phone_pdf_bytes(st.session_state[f"html_{gid}"])
+                        st.session_state[f"pdf_phone_preview_{gid}"] = generate_phone_pdf_bytes(st.session_state[f"html_{gid}"], gid)
                         st.success("✅ 폰용 PDF 생성 완료! 아래 버튼으로 다운로드해서 확인하세요.")
                     except Exception as e:
                         st.error(f"🚨 폰용 PDF 미리보기 생성 오류: {e}")
