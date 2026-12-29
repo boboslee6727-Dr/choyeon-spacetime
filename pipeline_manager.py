@@ -177,7 +177,7 @@ def generate_pdf_bytes(result_html):
             pass
         return pdf_bytes
 
-def generate_phone_pdf_bytes(result_html):
+def generate_phone_pdf_bytes(result_html, order_id=None):
     """감명서를 핸드폰 세로화면 크기(폭 390px)의 PDF로 만듭니다. (A4 PDF와 별도)
     표지만 한 쪽으로 두고, 나머지는 쪽 나눔 없이 길게 이어지게 만듭니다. (아주 길면 큰 덩어리 몇 쪽으로 나뉨)"""
     from playwright.sync_api import sync_playwright
@@ -238,7 +238,7 @@ def generate_phone_pdf_bytes(result_html):
 def generate_and_upload_pdf(order_id, name, result_html, phone=False):
     """감명서 HTML을 실제 PDF 파일로 변환하여 choyeonsaju.com(GitHub Pages)에 저장하고, 신뢰감 있는 공개 주소를 반환합니다."""
     try:
-        pdf_bytes = generate_phone_pdf_bytes(result_html) if phone else generate_pdf_bytes(result_html)
+        pdf_bytes = generate_phone_pdf_bytes(result_html, order_id) if phone else generate_pdf_bytes(result_html)
 
         import base64, re
         safe_name = re.sub(r'[^\w가-힣]', '', name)  # 파일명에 위험한 특수문자 제거
@@ -1272,34 +1272,24 @@ def render_admin_panel():
                 save_report_to_db(gid, st.session_state[f"html_{gid}"])
                 update_order_status(gid, "분석완료")
 
-                pdf_url = None
-                with st.spinner("📄 PDF 파일을 만들어 저장고에 안전하게 저장하는 중..."):
-                    pdf_url = generate_and_upload_pdf(gid, row['name'], st.session_state[f"html_{gid}"])
-                if pdf_url:
+                phone_pdf_url = None
+                with st.spinner("📱 핸드폰 세로화면용 PDF를 만들어 저장고에 안전하게 저장하는 중..."):
+                    phone_pdf_url = generate_and_upload_pdf(gid, row['name'], st.session_state[f"html_{gid}"], phone=True)
+                if phone_pdf_url:
                     with st.spinner("⏳ PDF 주소가 열릴 때까지 확인 중입니다 (최대 4분)..."):
-                        pdf_ready = wait_until_pdf_opens(pdf_url)
-                    if pdf_ready:
-                        save_pdf_url_to_db(gid, pdf_url)
-                        st.success(f"📄 PDF 저장 완료: {pdf_url}")
+                        _phone_ready = wait_until_pdf_opens(phone_pdf_url)
+                    if _phone_ready:
+                        save_pdf_url_to_db(gid, phone_pdf_url)
+                        st.success(f"📱 폰용 PDF 저장 완료: {phone_pdf_url}")
                     else:
-                        st.error(f"🚨 PDF 주소가 4분이 지나도 열리지 않습니다. 이 주소를 박사님께서 확인해 주세요: {pdf_url}")
-                        pdf_url = None
+                        st.error(f"🚨 PDF 주소가 4분이 지나도 열리지 않습니다. 이 주소를 박사님께서 확인해 주세요: {phone_pdf_url}")
+                        phone_pdf_url = None
                 else:
                     st.warning("⚠️ PDF 생성에 실패했습니다. 기존 링크 문자로 발송됩니다.")
 
-                phone_pdf_url = None
-                if pdf_url:
-                    with st.spinner("📱 핸드폰 세로화면용 PDF도 만드는 중..."):
-                        phone_pdf_url = generate_and_upload_pdf(gid, row['name'], st.session_state[f"html_{gid}"], phone=True)
-                        if phone_pdf_url and wait_until_pdf_opens(phone_pdf_url):
-                            st.success(f"📱 폰용 PDF 저장 완료: {phone_pdf_url}")
-                        else:
-                            phone_pdf_url = None
-                            st.warning("⚠️ 폰용 PDF가 열리지 않아 A4 PDF로 발송됩니다.")
-
                 if row['phone']:
                     st.toast("⏳ 발송 중입니다...")
-                    _send_url = phone_pdf_url if phone_pdf_url else pdf_url
+                    _send_url = phone_pdf_url
                     if _send_url:
                         final_msg = f"[사주박사] {row['name']}님, 감명서가 완성되었습니다.\n아래 파일을 눌러 바로 확인하세요.\n{_send_url}"
                     else:
@@ -1330,7 +1320,7 @@ def render_admin_panel():
                 st.session_state.pop('ai_feedback_prompt', None)
                 st.session_state.pop('admin_proc_id', None)
                 st.success(f"✅ [{row['name']}]님 발송 완료!")
-                time.sleep(4 if (pdf_url and _fm_ok) else 25)
+                time.sleep(4 if (phone_pdf_url and _fm_ok) else 25)
                 st.rerun()
 
     # ----- [서랍장 4] 완료된 주문 이메일 재발송 -----
@@ -1397,6 +1387,34 @@ def render_view_page(order_id):
     st.markdown(str(row['result_html']).strip(), unsafe_allow_html=True)
 
 # ------------------------------------------------------------------------------
+# 📄 [손님이 직접 누르는 A4 PDF 저장 화면]  (폰용 PDF 맨 끝의 [PDF로 저장하기] 글자가 여기로 연결)
+# ------------------------------------------------------------------------------
+def render_a4_page(order_id):
+    resp = get_supabase_client().table("orders").select("*").eq("order_id", order_id).execute()
+    df = pd.DataFrame(resp.data)
+    if df.empty:
+        st.error("존재하지 않거나 만료된 링크입니다.")
+        return
+    row = df.iloc[0]
+    if row.get('status', '') != "분석완료" or not row.get('result_html', ''):
+        st.warning("아직 감명서가 완성되지 않았습니다. 완성 후 다시 눌러 주세요.")
+        return
+    st.markdown("<div style='text-align:center; font-size:20px; font-weight:900; color:#1A237E; margin:20px 0 8px 0;'>📄 A4 크기 PDF로 저장하기</div>", unsafe_allow_html=True)
+    st.markdown("<div style='text-align:center; font-size:14px; color:#444; line-height:1.7; margin-bottom:16px;'>아래 [A4 PDF 만들기]를 누르고 10~20초만 기다려 주세요.<br>다 만들어지면 [내려받기] 버튼이 나옵니다.</div>", unsafe_allow_html=True)
+    _key = f"a4_pdf_{order_id}"
+    if _key not in st.session_state:
+        if st.button("📄 A4 PDF 만들기", type="primary", use_container_width=True, key=f"a4_make_{order_id}"):
+            with st.spinner("📄 A4 크기에 맞춰 PDF를 만드는 중입니다..."):
+                try:
+                    st.session_state[_key] = generate_pdf_bytes(str(row['result_html']).strip())
+                except Exception as e:
+                    st.error(f"🚨 PDF를 만들지 못했습니다. 잠시 후 다시 눌러 주세요. ({type(e).__name__})")
+            if _key in st.session_state:
+                st.rerun()
+    if _key in st.session_state:
+        st.download_button("⬇️ A4 PDF 내려받기", data=st.session_state[_key], file_name="사주박사_감명서_A4.pdf", mime="application/pdf", use_container_width=True, key=f"a4_dl_{order_id}")
+
+# ------------------------------------------------------------------------------
 # 💡 최상위 라우터
 # ------------------------------------------------------------------------------
 def get_safe_query_param(key):
@@ -1429,5 +1447,9 @@ def run_pipeline_router():
         st.stop()
     elif mode == "view": 
         if code: render_view_page(code)
+        else: st.warning("⚠️ 올바른 링크로 접속해 주세요.")
+        st.stop()
+    elif mode == "a4": 
+        if code: render_a4_page(code)
         else: st.warning("⚠️ 올바른 링크로 접속해 주세요.")
         st.stop()
