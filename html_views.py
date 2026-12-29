@@ -137,8 +137,8 @@ def format_ai_text_to_html(text, qna_text="", applicant_name="", extra_names=Non
             html_lines.append(f"\n{line}\n")
             continue
         line_formatted = re.sub(r'\*\*(.*?)\*\*', r'<b>\1</b>', line)
-        line_formatted = re.sub(r"'([^'\n]{1,80})'", r"<span style='font-weight:700;'>'\1'</span>", line_formatted)
-        line_formatted = re.sub(r'"([^"\n]{1,80})"', r'<span style="font-weight:700;">"\1"</span>', line_formatted)
+        line_formatted = re.sub(r"'([^'\n]{1,80})'", r"<span style='font-weight:600;'>'\1'</span>", line_formatted)
+        line_formatted = re.sub(r'"([^"\n]{1,80})"', r'<span style="font-weight:600;">"\1"</span>', line_formatted)
         line_formatted = re.sub(r'^#{1,6}\s*', '', line_formatted)
         line_formatted = line_formatted.replace("`", "")
         # 강조기호(◆▶▷)가 번호 제목 앞뒤에 섞여 오면("◆ 1)", "① ◆") 기호를 떼고 번호 제목으로 처리, 기호가 겹치면 하나만 남김
@@ -161,12 +161,12 @@ def format_ai_text_to_html(text, qna_text="", applicant_name="", extra_names=Non
             split = _split_title_body(line_formatted)
             if split:
                 title, body = split.group(1), split.group(2)
-                html_lines.append(f"<div style='font-size: 16px !important; font-weight: 700 !important; color: #222222 !important; margin-top: 10px !important; margin-bottom: 5px !important; font-family: \"Noto Serif KR\", serif !important; display: block !important;'>{title}</div>")
+                html_lines.append(f"<div style='font-size: 16px !important; font-weight: 700 !important; color: #1A237E !important; margin-top: 10px !important; margin-bottom: 5px !important; font-family: \"Noto Serif KR\", serif !important; display: block !important;'>{title}</div>")
                 html_lines.append(f"<p class='ai-body-p' style='font-size: 16px !important; font-weight: 400 !important; line-height: 1.85 !important; color: #222222 !important; text-align: justify !important; text-indent: 1.0em !important; margin-bottom: 12px !important; margin-top: 0 !important; font-family: \"Noto Serif KR\", serif !important;'>{body}</p>")
             elif len(re.sub(r'<[^>]*>', '', line_formatted)) > 60:
                 html_lines.append(f"<p class='ai-body-p' style='font-size: 16px !important; font-weight: 400 !important; line-height: 1.85 !important; color: #222222 !important; text-align: justify !important; text-indent: 1.0em !important; margin-bottom: 12px !important; margin-top: 0 !important; font-family: \"Noto Serif KR\", serif !important;'>{line_formatted}</p>")
             else:
-                html_lines.append(f"<div style='font-size: 16px !important; font-weight: 700 !important; color: #222222 !important; margin-top: 10px !important; margin-bottom: 5px !important; font-family: \"Noto Serif KR\", serif !important; display: block !important;'>{line_formatted}</div>")
+                html_lines.append(f"<div style='font-size: 16px !important; font-weight: 700 !important; color: #1A237E !important; margin-top: 10px !important; margin-bottom: 5px !important; font-family: \"Noto Serif KR\", serif !important; display: block !important;'>{line_formatted}</div>")
 
         elif re.match(r'^[①②③④⑤⑥⑦⑧⑨⑩]\s*', line_formatted):
             split = _split_title_body(line_formatted)
@@ -199,8 +199,8 @@ def format_ai_text_to_html(text, qna_text="", applicant_name="", extra_names=Non
     if qna_text:
         clean_qna = qna_text.replace('💡', '').strip()
         clean_qna = re.sub(r'\*\*(.*?)\*\*', r'<b>\1</b>', clean_qna)
-        clean_qna = re.sub(r"'([^'\n]{1,80})'", r"<span style='font-weight:700;'>'\1'</span>", clean_qna)
-        clean_qna = re.sub(r'"([^"\n]{1,80})"', r'<span style="font-weight:700;">"\1"</span>', clean_qna)
+        clean_qna = re.sub(r"'([^'\n]{1,80})'", r"<span style='font-weight:600;'>'\1'</span>", clean_qna)
+        clean_qna = re.sub(r'"([^"\n]{1,80})"', r'<span style="font-weight:600;">"\1"</span>', clean_qna)
         clean_qna = clean_qna.replace('\n\n', '<br><br>').replace('\n', '<br>')
         qna_html = f"<div style='margin-top:25px; padding:15px 20px; background:#F8F9FA; border-left:4px solid #1A237E; border-radius:4px; font-weight:bold;'>💡 고민 상담 Q&A<br>{clean_qna}</div>"
     return f"<div class='choyeon-premium-report' style='font-family: \"Noto Serif KR\", serif; font-size: 16px; line-height: 1.85; color: #222222;'>{parsed_content}{qna_html}</div>"
