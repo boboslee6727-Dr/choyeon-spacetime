@@ -4895,7 +4895,7 @@ def get_unun_relation_facts(jjis, u_j, u_type="일운", gans=None, u_g=None, yon
     parts = [t for t in (gan_txt, ih_txt, ji_txt) if t]
     return " / ".join(parts) if parts else f"{u_type}({u})과 원국 사이에 특이한 충·합 없음"
 
-def get_jaeseong_fact(ds, gans, jjis, gender="여성"):
+def get_jaeseong_fact(ds, gans, jjis, gender="여성", marital=""):
     """재성(정재·편재)이 원국에 있는지와 관련 육친(아버지·아내 등)을 팩트로 만듭니다.
     gans=[시간, 월간, 년간], jjis=[시지, 일지, 월지, 년지]. 천간과 지지 본기 기준."""
     dm = get_color(ds)
@@ -4909,8 +4909,15 @@ def get_jaeseong_fact(ds, gans, jjis, gender="여성"):
             continue
         if get_ss(ds, h) in ("정재", "편재"):
             jae.append(f"{nm}({h}, {get_ss(ds, h)})")
-    rel = "아버지(편재)·아내(정재)" if str(gender).startswith("남") else "아버지(편재)·시어머니(정재)"
+    _wife = "아내" if marital == "기혼" else "이성 인연"
+    rel = f"아버지(편재)·{_wife}(정재)" if str(gender).startswith("남") else "아버지(편재)·시어머니(정재)"
     if jae:
+        _has_p = any("편재" in x for x in jae)
+        _has_j = any("정재" in x for x in jae)
+        if _has_p and not _has_j:
+            rel = "아버지(편재)"
+        elif _has_j and not _has_p:
+            rel = f"{_wife}(정재)" if str(gender).startswith("남") else "시어머니(정재)"
         return f"재성(정재·편재)이 원국에 있음: {', '.join(jae)} — 재물(수입·재산을 만드는 힘)과 관련 육친({rel}). 괄호에 적힌 정재·편재 구분대로 해당하는 육친만 말하고, 아버지와 아내를 한 문장에 섞어 쓰지 말 것"
     # 겉(천간·지지 본기)에는 없지만 지장간 속에 숨어 있는지 확인
     hidden = []
@@ -5834,15 +5841,16 @@ def _vault_opens(vj, oj):
     if vj in _VAULT_HYUNG and oj in _VAULT_HYUNG and oj != vj: return "형"
     return ""
  
-def _yukchin_of(gender, ss):
+def _yukchin_of(gender, ss, marital=""):
     if ss in ("비견", "겁재"): return "형제·동료"
     if ss in ("정인", "편인"): return "어머니·학업"
-    if ss in ("식신", "상관"): return "자녀·표현" if gender == "여성" else "표현·장모"
-    if ss in ("정재", "편재"): return "아버지·재물" if gender == "여성" else "아내·재물"
-    if ss in ("정관", "편관"): return "남편·직장" if gender == "여성" else "자녀·직장"
+    _m = (marital == "기혼")
+    if ss in ("식신", "상관"): return "자녀·표현" if gender == "여성" else ("표현·장모" if _m else "표현·재능")
+    if ss in ("정재", "편재"): return "아버지·재물" if gender == "여성" else ("아내·재물" if _m else "재물·이성 인연")
+    if ss in ("정관", "편관"): return ("남편·직장" if _m else "직장·이성 인연") if gender == "여성" else "자녀·직장"
     return "해당 육친"
  
-def get_hapban_warning_facts(gans, jjis, ds, gender, haeng_list=None):
+def get_hapban_warning_facts(gans, jjis, ds, gender, haeng_list=None, marital=""):
     """창고가 열릴 때(충·형) 창고 속 글자가 천간과 합으로 묶여 있으면(합반) 육친·처신 경고 팩트를 만듭니다."""
     try:
         gs = [_to_hanja(g) for g in gans]
@@ -5891,7 +5899,7 @@ def get_hapban_warning_facts(gans, jjis, ds, gender, haeng_list=None):
             if vlabel not in d["vl"]: d["vl"].append(vlabel)
             if who not in d["who"]: d["who"].append(who)
         for (tag, how_text, x, ss, partner), d in merged.items():
-            lines.append(f"[합반 경고·{tag}] {'·'.join(d['vl'])} 창고가 {how_text} 열리는데, 창고 속 {x}({ss})이 {'·'.join(d['who'])} {partner}과 합으로 묶여 있음 — {_yukchin_of(gender, ss)} 쪽 인연이 흔들리거나 처신에 어려움이 생기기 쉬움")
+            lines.append(f"[합반 경고·{tag}] {'·'.join(d['vl'])} 창고가 {how_text} 열리는데, 창고 속 {x}({ss})이 {'·'.join(d['who'])} {partner}과 합으로 묶여 있음 — {_yukchin_of(gender, ss, marital)} 쪽 인연이 흔들리거나 처신에 어려움이 생기기 쉬움")
         lines = list(dict.fromkeys(lines))
         return "\n".join(lines) if lines else "합반 경고 해당 없음"
     except Exception:
