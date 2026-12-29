@@ -2918,6 +2918,13 @@ if st.session_state.get('app_running', False):
         clean_report_html = re.sub(r'천간끼리의 관계를 보면,?\s*', '', clean_report_html)
         clean_report_html = re.sub(r'(?<![가-힣])지지로는\s*', '', clean_report_html)
         clean_report_html = re.sub(r'(년|월|일|시)?천간\s*기운', lambda m: '기운' if not m.group(1) else m.group(1) + ' 기운', clean_report_html)
+        # 일주 형상 글귀: AI가 괄호 속 한자를 빼고 써도 자료(DB) 원문 그대로 되돌림
+        try:
+            _shape_plain = re.sub(r'\([^)]*\)', '', i_val)
+            if _shape_plain != i_val and len(_shape_plain) > 6:
+                clean_report_html = clean_report_html.replace(_shape_plain, i_val)
+        except Exception:
+            pass
 
         # 12월 새해 모드(1-2): 글 속 '올해'는 '새해'로, 그다음 해 '내년'은 '이듬해'로 바꿈
         if 'new_year_mode' in globals() and new_year_mode:
@@ -3029,6 +3036,7 @@ if st.session_state.get('app_running', False):
                 text = text.replace('자리', '쪽')
                 text = re.sub(r'쪽(와|를|가|는|로)', lambda m: '쪽' + _pj[m.group(1)], text)
                 text = re.sub(r'쪽\s*쪽', '쪽', text)
+                text = re.sub(r'쪽(예요|이에요)', '쪽이에요', text)
                 text = re.sub(r'쪽(?:이)?였', '쪽이었', text)
                 text = re.sub(r'쪽(나|라고|라는)(?![가-힣])', lambda m: '쪽이' + m.group(1), text)
                 for _k, _w in enumerate(_keep):
