@@ -163,12 +163,12 @@ def format_ai_text_to_html(text, qna_text="", applicant_name="", extra_names=Non
             split = _split_title_body(line_formatted)
             if split:
                 title, body = split.group(1), split.group(2)
-                html_lines.append(f"<div style='font-size: 16px !important; font-weight: 700 !important; color: #1A237E !important; margin-top: 10px !important; margin-bottom: 5px !important; font-family: \"Noto Serif KR\", serif !important; display: block !important;'>{title}</div>")
+                html_lines.append(f"<div style='font-size: 17px !important; font-weight: 800 !important; color: #1A237E !important; -webkit-text-stroke: 0.4px #1A237E; margin-top: 10px !important; margin-bottom: 5px !important; font-family: \"Noto Serif KR\", serif !important; display: block !important;'>{title}</div>")
                 html_lines.append(f"<p class='ai-body-p' style='font-size: 16px !important; font-weight: 400 !important; line-height: 1.85 !important; color: #222222 !important; text-align: justify !important; text-indent: 1.0em !important; margin-bottom: 12px !important; margin-top: 0 !important; font-family: \"Noto Serif KR\", serif !important;'>{body}</p>")
             elif len(re.sub(r'<[^>]*>', '', line_formatted)) > 60:
                 html_lines.append(f"<p class='ai-body-p' style='font-size: 16px !important; font-weight: 400 !important; line-height: 1.85 !important; color: #222222 !important; text-align: justify !important; text-indent: 1.0em !important; margin-bottom: 12px !important; margin-top: 0 !important; font-family: \"Noto Serif KR\", serif !important;'>{line_formatted}</p>")
             else:
-                html_lines.append(f"<div style='font-size: 16px !important; font-weight: 700 !important; color: #1A237E !important; margin-top: 10px !important; margin-bottom: 5px !important; font-family: \"Noto Serif KR\", serif !important; display: block !important;'>{line_formatted}</div>")
+                html_lines.append(f"<div style='font-size: 17px !important; font-weight: 800 !important; color: #1A237E !important; -webkit-text-stroke: 0.4px #1A237E; margin-top: 10px !important; margin-bottom: 5px !important; font-family: \"Noto Serif KR\", serif !important; display: block !important;'>{line_formatted}</div>")
 
         elif re.match(r'^[①②③④⑤⑥⑦⑧⑨⑩]\s*', line_formatted):
             split = _split_title_body(line_formatted)
@@ -193,8 +193,8 @@ def format_ai_text_to_html(text, qna_text="", applicant_name="", extra_names=Non
 
     parsed_content = "\n".join(html_lines)
     # 소제목(1)·①·◆ 이 쪽 맨 아래에 홀로 남지 않도록 다음 글과 붙여 둠
-    parsed_content = re.sub(r"<div style='(font-size: (?:17\.5|17|16)px !important; font-weight: (?:700|600|500) !important;)", r"<div style='break-after: avoid; page-break-after: avoid; \1", parsed_content)
-    parsed_content = re.sub(r"<div style='(font-size: (?:17\.5|17|16)px !important; font-weight: (?:700|600|500) !important;)", r"<div style='break-after: avoid; page-break-after: avoid; \1", parsed_content)
+    parsed_content = re.sub(r"<div style='(font-size: (?:17\.5|17|16)px !important; font-weight: (?:900|800|700|600|500) !important;)", r"<div style='break-after: avoid; page-break-after: avoid; \1", parsed_content)
+    parsed_content = re.sub(r"<div style='(font-size: (?:17\.5|17|16)px !important; font-weight: (?:900|800|700|600|500) !important;)", r"<div style='break-after: avoid; page-break-after: avoid; \1", parsed_content)
     parsed_content = re.sub(r"연애\s*[·ㆍ/,]\s*결혼운\s*\(?\s*궁합\s*\)?\s*풀이", "결혼운 (궁합) 풀이", parsed_content)
     parsed_content = parsed_content.replace("text-align: justify !important;", "text-align: var(--body-align, justify) !important;")   # 폰에서는 왼쪽 정렬로 글자 사이가 벌어지지 않게
     parsed_content = parsed_content.replace("재물운 특화 분석", "재물운 특성화 풀이")
