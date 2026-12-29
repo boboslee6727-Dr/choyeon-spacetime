@@ -6015,11 +6015,15 @@ def get_hang_un_vaults_str(dw_j, base_gans, base_jjis):
     return f"[{dw_j}대운 - {vault_name}] " + " / ".join(details)
 
 def get_won_guk_vaults_str(jjis):
-    jjis_clean = [_to_hanja(j) for j in jjis if j not in ["?", "-", " "]]
-    vaults = [j for j in jjis_clean if j in ['辰', '戌', '丑', '未']]
-    if not vaults:
+    _nm = ["태어난 시", "태어난 날", "태어난 달", "태어난 해"]
+    _items = []
+    for _n, _j in zip(_nm, jjis):
+        _h = _to_hanja(_j) if _j not in ["?", "-", " ", None, ""] else ""
+        if _h in ['辰', '戌', '丑', '未']:
+            _items.append(f"{_n}의 글자 {_h}" + ("(열림 판정에서는 제외)" if _n == "태어난 해" else ""))
+    if not _items:
         return "원국 내 진술축미(묘고) 글자 없음 (특수 입고 작용 미미함)"
-    return f"원국 내 묘고 글자 보유: {', '.join(vaults)} (강력한 입고 및 개고 잠재력 내재)"
+    return f"원국 곳간 글자: {', '.join(_items)} (강력한 입고 및 개고 잠재력 내재)"
 
 # ---- 2-E. [1-1] 종합 · 좌법/인종법 · 일주 마스터 DB 연동 ----
 
