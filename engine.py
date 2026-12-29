@@ -51,7 +51,7 @@ def _has_amhap(a, b):
 
 def get_amyeonghap_list(gans, jjis):
     """암명합은 일주(일간+일지)만 본다. 임오·무자·정해·신사(본기합), 갑오·기해·계사(중기·여기합) 7개 일주.
-    반환: [(지지칸 번호, 천간 글자, 천간 자리 이름, 지장간 글자), ...]"""
+    반환: [(지지칸 번호, 천간 글자, 천간 위치 이름, 지장간 글자), ...]"""
     out = []
     if len(gans) < 2 or len(jjis) < 2:
         return out
@@ -376,9 +376,9 @@ def get_gosin_gwasook_wonguk_fact(ds, db, jjis, gender):
             if is_m and ss in ("비견", "겁재", "편인", "정인"):
                 ln += " → 비겁·인성이 고신이면 결혼이 늦어지거나 해로가 어려운 흐름"
             elif is_m and ss in ("편재", "정재") and us in ("사", "절"):
-                ln += " → 재성이 사·절 자리의 고신이면 결혼이 어려운 흐름"
+                ln += " → 재성이 사·절에 놓인 고신이면 결혼이 어려운 흐름"
             elif (not is_m) and ss in ("편관", "정관") and us in ("사", "절"):
-                ln += " → 관성이 사·절 자리의 과숙이면 해로가 어려운 흐름"
+                ln += " → 관성이 사·절에 놓인 과숙이면 해로가 어려운 흐름"
             out.append(ln)
         if not out:
             return ""
@@ -398,7 +398,7 @@ def get_ilgwi_fact(ds, db, hb, jjis):
         kind = {"丁酉": "夜", "丁亥": "夜", "癸卯": "晝", "癸巳": "晝"}.get(gj)
         if not kind:
             return ""
-        base = f"일귀(日貴): 태어난 날의 일주({gj}) 자체가 천을귀인임. 내가 앉은 자리가 곧 귀인의 자리라서 후원성이 강하고, 어려울 때 뜻밖의 도움(천우신조)이 따르는 길한 기운"
+        base = f"일귀(日貴): 태어난 날의 일주({gj}) 자체가 천을귀인임. 내가 선 바탕이 곧 귀인의 바탕이라서 후원성이 강하고, 어려울 때 뜻밖의 도움(천우신조)이 따르는 길한 기운"
         J = [_to_hanja_ji(x) for x in jjis if x not in ("-", "?", "", " ", None)]
         h = _to_hanja_ji(hb) if hb not in ("-", "?", "", " ", None) else ""
         if not h:
@@ -617,9 +617,9 @@ def get_12shinsal_book_facts(ds, yb, db, jjis, dw_j=None, sewun_j=None, gender="
         if not d: continue
         ss = get_ss(ds, jh)
         grp = _s12_ss_group(ss)
-        line = f"원국 {n}({jh})는 일지 기준 '{nm}'이며 이 자리의 십성은 {ss}: {d['뜻']}"
+        line = f"원국 {n}({jh})는 일지 기준 '{nm}'이며 이 글자의 십성은 {ss}: {d['뜻']}"
         pil = d['기둥'].get(key)
-        if pil: line += f" / 이 자리에서는 → {_fx(pil)}"
+        if pil: line += f" / 이 글자에서는 → {_fx(pil)}"
         sip = d['십성'].get(grp)
         if sip and key != "일":
             if nm == "년살" and grp in ("관성", "인성"):
@@ -651,7 +651,7 @@ _GM_GAN_OH = {'甲': '木', '乙': '木', '丙': '火', '丁': '火', '戊': '�
 _GM_JI_OH = {'子': '水', '丑': '土', '寅': '木', '卯': '木', '辰': '土', '巳': '火', '午': '火', '未': '土', '申': '金', '酉': '金', '戌': '土', '亥': '水'}
 _GM_POS_GAN = {0: ("시간", "이상과 꿈에 비해 결과가 늦게 드러나는 흐름(자식·노년 쪽)"), 1: ("일간", "채우고 싶은 마음은 큰데 스스로 채워 가야 하는 허전함(나 자신)"),
                2: ("월간", "형제·가까운 육친과 거리감이 생기기 쉬운 흐름"), 3: ("연간", "윗대·조상의 도움이 약해 스스로 서야 하는 흐름")}
-_GM_POS_JI = {0: ("시지", "자식·말년 인연이 정해진 틀 없이 열려 있어, 자녀·후배·제자처럼 마음을 쏟을 대상을 폭넓게 두게 되는 흐름"), 1: ("일지", "배우자 자리(나의 터전)가 허전해 마음이 불안하기 쉬운 흐름"),
+_GM_POS_JI = {0: ("시지", "자식·말년 인연이 정해진 틀 없이 열려 있어, 자녀·후배·제자처럼 마음을 쏟을 대상을 폭넓게 두게 되는 흐름"), 1: ("일지", "배우자궁(나의 터전)이 허전해 마음이 불안하기 쉬운 흐름"),
               2: ("월지", "성장 환경이 넉넉하지 않고 육친 인연이 엷게 느껴지는, 사회·직업 바탕이 흔들리기 쉬운 흐름"), 3: ("연지", "일찍 고향을 떠나 스스로 일어서야 하는 흐름(부모 덕이 약함)")}
 _GM_SS_MEAN = {'비견': "겉은 밝아도 속이 허한", '겁재': "자신감이 앞서 부딪히기 쉬운", '식신': "편안함에 안주하기 쉬운", '상관': "다재다능하나 성패의 굴곡이 있는",
                '편재': "재물 욕심에 비해 결실이 더딘", '정재': "마음이 작아지고 소심해지기 쉬운", '편관': "영민하나 압박감을 느끼기 쉬운", '정관': "명예와 인정이 한 박자 늦게 오는",
@@ -665,7 +665,7 @@ _GM_GANHAP = [{'甲', '己'}, {'乙', '庚'}, {'丙', '辛'}, {'丁', '壬'}, {'
 
 
 def get_gongmang_book_facts(gans, jjis):
-    """태어난 날(일주) 기준 순중공망·오행공망을 원국 여덟 자리에 적용한 사실문. gans·jjis는 [시, 일, 월, 연] 순서.
+    """태어난 날(일주) 기준 순중공망·오행공망을 원국 여덟 글자에 적용한 사실문. gans·jjis는 [시, 일, 월, 연] 순서.
     지지 공망은 진공망/반공망(음양)과 해공(충·형·해·파·삼합/방합 합국, 천간은 천간합)을 판정한다."""
     try:
         G = [_to_hanja(x) for x in gans]; J = [_to_hanja_ji(x) for x in jjis]
@@ -679,8 +679,8 @@ def get_gongmang_book_facts(gans, jjis):
         _grp = ["비겁", "식상", "재성", "관성", "인성"][(_oi - _gi) % 5]
         _gm = {"비겁": "주체성·형제·동료 인연의 허전함", "식상": "표현력·재능·자식 인연이 늦게 꽃피는 흐름", "재성": "재물·아버지·(남자는) 아내 인연의 결실이 더딘 흐름", "관성": "직장·명예·(여자는) 남편 인연의 인정이 늦게 오는 흐름", "인성": "배움·어머니·문서 인연의 인정이 늦게 오는 흐름"}[_grp]
         _jo = "은" if oh in ("木", "金") else "는"
-        head = f"태어난 날 기준(일주 {ds}{db}) 순중공망은 {pair[0]}·{pair[1]}" + (f", 오행공망은 {oh}이고 일간 {ds}에게 {oh}{_jo} {_grp}이므로 '{_grp}공망'({_gm}) — 오행공망은 이 한 줄로만 풀이하고 천간·지지 자리별로 나누어 풀이하지 않음" if oh else "")
-        oh = None   # 이 아래 자리별 풀이는 순중공망(子·丑 같은 글자)만 사용
+        head = f"태어난 날 기준(일주 {ds}{db}) 순중공망은 {pair[0]}·{pair[1]}" + (f", 오행공망은 {oh}이고 일간 {ds}에게 {oh}{_jo} {_grp}이므로 '{_grp}공망'({_gm}) — 오행공망은 이 한 줄로만 풀이하고 천간·지지 위치별로 나누어 풀이하지 않음" if oh else "")
+        oh = None   # 이 아래 위치별 풀이는 순중공망(子·丑 같은 글자)만 사용
         yang_gan = ds in "甲丙戊庚壬"
         lines = []
         for i in range(4):                       # 천간
@@ -692,7 +692,7 @@ def get_gongmang_book_facts(gans, jjis):
             line = f"{nm} {g}{ss}: 오행공망 → {mean}"
             if i != 1 and ss:
                 m2 = _GM_SS_MEAN.get(get_ss(ds, g))
-                if m2: line += f", 이 자리의 기운이 '{m2}' 성향"
+                if m2: line += f", 이 글자의 기운이 '{m2}' 성향"
             hap = any({g, G[k]} in _GM_GANHAP for k in range(4) if k != i and G[k] not in ("-", "?", "", " "))
             line += " / 천간합으로 풀림(해공): 공망의 허전함이 크게 줄어듦" if hap else " / 풀어 주는 합이 없어 그대로 작용"
             lines.append(line)
@@ -710,7 +710,7 @@ def get_gongmang_book_facts(gans, jjis):
             ss = get_ss(ds, j)
             line = f"{nm} {j}({ss}): {kind} → {mean}"
             m2 = _GM_SS_MEAN.get(ss)
-            if m2: line += f", 이 자리의 기운이 '{m2}' 성향"
+            if m2: line += f", 이 글자의 기운이 '{m2}' 성향"
             if in_pair:
                 yang_j = j in "子寅辰午申戌"
                 line += " / 진공망(일간과 음양이 같아 공망의 영향이 큰 편)" if yang_j == yang_gan else " / 반공망(일간과 음양이 달라 영향이 약한 편)"
@@ -728,7 +728,7 @@ def get_gongmang_book_facts(gans, jjis):
             line += (" / 해공: " + "·".join(dict.fromkeys(reasons)) + "로 풀려 공망의 허전함이 크게 줄어듦") if reasons else " / 풀어 주는 글자가 원국에 없어 그대로 작용(훗날 운에서 풀리면 오히려 힘이 살아남)"
             lines.append(line)
         if not lines:
-            return head + " || 원국에 순중공망이 걸린 자리 없음(자리별 공망 풀이는 하지 않음)"
+            return head + " || 원국에 순중공망이 걸린 곳 없음(위치별 공망 풀이는 하지 않음)"
         return head + " || " + " || ".join(lines)
     except Exception:
         return "공망 정보 없음"
@@ -737,7 +737,7 @@ def get_gongmang_book_facts(gans, jjis):
 _DONGJU = {
     '동주욕': {
         'list': ['甲子', '乙巳', '庚午', '辛亥'],
-        'head': "일간이 일지에서 목욕(씻고 옷을 갈아입는 자리)에 앉은 일주. 사교성과 매력이 좋고 변화·이동·새로운 만남을 즐김. 마음이 쉽게 바뀌고 시작에 비해 마무리가 약해지기 쉬우니 꾸준함이 열쇠. 허영과 이성에 대한 호기심은 절제하면 좋음",
+        'head': "일간이 일지에서 목욕(씻고 옷을 갈아입는 단계)에 앉은 일주. 사교성과 매력이 좋고 변화·이동·새로운 만남을 즐김. 마음이 쉽게 바뀌고 시작에 비해 마무리가 약해지기 쉬우니 꾸준함이 열쇠. 허영과 이성에 대한 호기심은 절제하면 좋음",
         'ss': {'식상': "표현력·말솜씨·미각·예술 감각이 뛰어나고 멋을 즐기는 기질", '관성': "정관이면 단정하고 원칙적, 편관이면 외향적이고 활동적임", '인성': "다정다감하나 주변에 휩쓸려 주체성이 약해지기 쉽고, 어머니가 미인이거나 정이 깊음"},
         'extra': {'충': "일지가 충을 받으면 부부 사이에 변화가 생기기 쉬우니 서로 배려와 대화가 필요함", '합': "일지가 합을 이루면 이성 인연이 풍성하나 유혹에 흔들리지 않도록 절제가 필요함"},
     },
@@ -750,13 +750,13 @@ _DONGJU = {
     },
     '동주절': {
         'list': ['甲申', '乙酉', '庚寅', '辛卯'],
-        'head': "일간이 일지에서 절(끊어졌다 다시 시작하는 자리)에 앉은 일주. 환경 변화에 민감하고 분위기에 쉽게 동화되며, 마음먹은 일이 중간에 끊겼다 다시 이어지기 쉬움. 거절을 잘 못하고 고집과 변덕이 섞여 있으니, 일을 시작할 때 끝까지 이어갈 구조를 만들어 두면 좋음. 새롭게 거듭나는 힘도 큼",
+        'head': "일간이 일지에서 절(끊어졌다 다시 시작하는 단계)에 앉은 일주. 환경 변화에 민감하고 분위기에 쉽게 동화되며, 마음먹은 일이 중간에 끊겼다 다시 이어지기 쉬움. 거절을 잘 못하고 고집과 변덕이 섞여 있으니, 일을 시작할 때 끝까지 이어갈 구조를 만들어 두면 좋음. 새롭게 거듭나는 힘도 큼",
         'ss': {'비겁': "비겁 절: 애써도 얻는 것이 적다고 느끼기 쉬우니 동업은 신중히", '식상': "식상 절: 안으로 가라앉는 시기가 있어 재능이 늦게 꽃핌", '재성': "재성 절: 얻는 것보다 쓰는 것이 많을 수 있으니 지출 관리가 중요", '관성': "관성 절: 한 길만 고집하는 외골수 기질이 있음. 융통성을 가지면 직장운이 좋아짐", '인성': "인성 절: 어머니와 정이 담담할 수 있고, 학문은 끈기 있게 이어가면 곤곤함이 풀림"},
         'extra': {'일지': "일지가 절이므로 배우자를 인정하고 치켜세워 주면 오히려 어려워질 수 있으니 서로 존중하는 균형이 필요함. 남명은 중년 이후 아내에게 양보하는 모습이 늘 수 있음"},
     },
     '동주사': {
         'list': ['甲午', '乙亥', '庚子', '辛巳'],
-        'head': "일간이 일지에서 사(힘이 다 빠져 멈추는 자리)에 앉은 일주. 몸을 쓰는 일보다 머리·전문 영역에서 빛나며, 고집과 자기 방식이 강해 논쟁에서 물러서기 어려움. 일이 멈추거나 끊기고 사람과 갈라지는 일이 있을 수 있으나, 전문가의 길을 걸으면 오히려 빛남",
+        'head': "일간이 일지에서 사(힘이 다 빠져 멈추는 단계)에 앉은 일주. 몸을 쓰는 일보다 머리·전문 영역에서 빛나며, 고집과 자기 방식이 강해 논쟁에서 물러서기 어려움. 일이 멈추거나 끊기고 사람과 갈라지는 일이 있을 수 있으나, 전문가의 길을 걸으면 오히려 빛남",
         'ss': {'식상': "식상 사: 자식과 이별하거나 자식 보기가 어려울 수 있고, 건록을 놓은 상관(갑오·경자)은 직장 상사와 부딪히기 쉬움(관성을 밀어냄). 전문 분야로 나아가면 좋음", '인성': "인성 사: 부모와 일찍 떨어지거나 학업이 순탄치 않을 수 있고, 고부 사이 마음을 쓸 일이 있을 수 있음", '관성': "관성 사: 남명은 자식과 거리가 생기기 쉽고, 여명은 남편과 떨어지는 일을 살필 것. 건강과 인연을 소중히 하면 좋음"},
         'extra': {},
     },
@@ -882,7 +882,7 @@ def get_remarriage_facts(ds, gans, jjis, gender, marital, dw_g=None, dw_j=None):
     elif tot >= 3:
         out.append(f"{star_nm}이 {tot}개로 많아 인연의 무게와 부담이 큰 구조. 상대에게 기대는 마음이 커지지 않도록 균형을 잡는 것이 중요")
     else:
-        out.append(f"{star_nm}이 {tot}개로 적당히 자리해 인연의 줄기는 갖춘 구조")
+        out.append(f"{star_nm}이 {tot}개로 적당히 있어 인연의 줄기는 갖춘 구조")
     # 2) 배우자성 공망
     try:
         gm_set = set()
@@ -894,9 +894,9 @@ def get_remarriage_facts(ds, gans, jjis, gender, marital, dw_g=None, dw_j=None):
             if jh[i] and jh[i] in gm_set and get_ss(ds_h, jh[i]) in star:
                 hit.append(f"{names[i]}지({jh[i]})")
         if hit:
-            out.append(f"{star_nm}이 인연의 빈자리에 놓인 곳: {', '.join(hit)}. 마음의 기대에 비해 인연이 허전하게 느껴지기 쉬우니, 그 빈자리가 채워지는 운(해당 글자가 들어오는 때)에 새 인연이 실속 있게 맺히기 쉬움(이미 채워졌다고 단정하지 말 것. 아래 띠 항목과 이어서 쓰지 말 것)")
+            out.append(f"{star_nm}이 인연이 비어 있는 곳에 놓인 글자: {', '.join(hit)}. 마음의 기대에 비해 인연이 허전하게 느껴지기 쉬우니, 그 빈 곳이 채워지는 운(해당 글자가 들어오는 때)에 새 인연이 실속 있게 맺히기 쉬움(이미 채워졌다고 단정하지 말 것. 아래 띠 항목과 이어서 쓰지 말 것)")
         if dj in gm_set:
-            out.append(f"배우자궁(일지 {dj}) 자체가 인연의 빈자리에 놓여 인연이 늦거나 허전함을 느끼기 쉬운 구조")
+            out.append(f"배우자궁(일지 {dj}) 자체가 인연이 비어 있는 곳에 놓여 인연이 늦거나 허전함을 느끼기 쉬운 구조")
     except Exception:
         pass
     # 3) 일지의 특수 기운 (간여지동·백호·합충)
@@ -949,7 +949,7 @@ def get_couple_link_facts(m_gans, m_jjis, f_gans, f_jjis, m_marital="", f_marita
         if len(mg) < 4 or len(fg) < 4 or len(mj) < 4 or len(fj) < 4:
             return "두 분 연결 정보가 부족함"
         names = ["시지", "일지", "월지", "년지"]
-        _PW = {"일지": "일지는 배우자 자리끼리 맞닿아 가장 강한 근거", "월지": "월지는 생활·사회 속에서 맞닿는 보조 근거",
+        _PW = {"일지": "일지는 배우자궁끼리 맞닿아 가장 강한 근거", "월지": "월지는 생활·사회 속에서 맞닿는 보조 근거",
                "시지": "시지는 말년·자녀 쪽에서 맞닿는 보조 근거", "년지": "년지는 집안·뿌리 쪽에서 맞닿는 보조 근거"}
         def _pwtxt(pos):
             return " / ".join(_PW[p] for p in pos)
@@ -961,26 +961,26 @@ def get_couple_link_facts(m_gans, m_jjis, f_gans, f_jjis, m_marital="", f_marita
             who = "남명" if m_marital == "돌싱" else "여명"
             out.append(f"{who}께서 지난 인연을 겪은 분이라, 지난 일을 비교하거나 캐묻지 말고 천천히 속도를 맞추며 새 약속을 쌓아 가는 것이 중요")
 
-        # 2) 일지 합: 한 사람의 배우자 자리와 합이 되는 글자가 상대 사주에 있는가
+        # 2) 일지 합: 한 사람의 배우자궁와 합이 되는 글자가 상대 사주에 있는가
         hf = _JI_HAP.get(fj[1])
         hm = _JI_HAP.get(mj[1])
         if hf:
             pos = [names[i] for i in range(4) if mj[i] == hf]
             if pos:
-                out.append(f"여명의 배우자 자리({fj[1]})와 합이 되는 글자({hf})가 남명 사주의 {', '.join(pos)}에 있어, 여명 쪽에서 남명에게 마음이 끌리고 묶이기 쉬운 근거 [{_pwtxt(pos)}]")
+                out.append(f"여명의 배우자궁({fj[1]})와 합이 되는 글자({hf})가 남명 사주의 {', '.join(pos)}에 있어, 여명 쪽에서 남명에게 마음이 끌리고 묶이기 쉬운 근거 [{_pwtxt(pos)}]")
         if hm:
             pos = [names[i] for i in range(4) if fj[i] == hm]
             if pos:
-                out.append(f"남명의 배우자 자리({mj[1]})와 합이 되는 글자({hm})가 여명 사주의 {', '.join(pos)}에 있어, 남명 쪽에서 여명에게 마음이 끌리고 묶이기 쉬운 근거 [{_pwtxt(pos)}]")
+                out.append(f"남명의 배우자궁({mj[1]})와 합이 되는 글자({hm})가 여명 사주의 {', '.join(pos)}에 있어, 남명 쪽에서 여명에게 마음이 끌리고 묶이기 쉬운 근거 [{_pwtxt(pos)}]")
 
-        # 2-2) 일지 삼합(반합): 한 사람의 배우자 자리와 상대 지지가 같은 삼합의 두 글자를 이루는가
+        # 2-2) 일지 삼합(반합): 한 사람의 배우자궁와 상대 지지가 같은 삼합의 두 글자를 이루는가
         _SAMHAP = (("申子辰", "물"), ("亥卯未", "나무"), ("寅午戌", "불"), ("巳酉丑", "금속"))
         for who, me_ji, other_ji, other_nm in (("여명", fj[1], mj, "남명"), ("남명", mj[1], fj, "여명")):
             for grp, elem in _SAMHAP:
                 if me_ji in grp:
                     pos = [names[i] for i in range(4) if other_ji[i] in grp and other_ji[i] != me_ji]
                     if pos:
-                        out.append(f"{who}의 배우자 자리({me_ji})와 {other_nm} 사주의 {', '.join(pos)}({'·'.join(other_ji[names.index(p)] for p in pos)})가 서로 끌어당겨 {elem}의 기운을 이루어, {who} 쪽에서 {other_nm}에게 끌리고 하나로 묶이기 쉬운 근거 [{_pwtxt(pos)}]")
+                        out.append(f"{who}의 배우자궁({me_ji})와 {other_nm} 사주의 {', '.join(pos)}({'·'.join(other_ji[names.index(p)] for p in pos)})가 서로 끌어당겨 {elem}의 기운을 이루어, {who} 쪽에서 {other_nm}에게 끌리고 하나로 묶이기 쉬운 근거 [{_pwtxt(pos)}]")
 
         # 3) 상대 일간이 나의 배우자별인가
         if get_ss(fg[1], mg[1]) in ("정관", "편관"):
@@ -1145,11 +1145,11 @@ def get_child_star_facts(ds, gans, jjis, gender="남", marital=""):
             # 1) 위치
             main_pos = {i for i, _ in gan_hit + ji_hit}
             if 0 in main_pos:
-                out.append(f"자녀 자리(시주)에 {star}이 또렷이 있어 자녀와의 인연이 직접적")
+                out.append(f"자녀궁(시주)에 {star}이 또렷이 있어 자녀와의 인연이 직접적")
             if 1 in main_pos:
-                out.append(f"내 곁의 자리(일지)에 {star}이 있어 마음이 자녀에게 가까이 놓이는 구조")
+                out.append(f"내 곁(일지)에 {star}이 있어 마음이 자녀에게 가까이 놓이는 구조")
             if main_pos & {2, 3}:
-                out.append(f"앞쪽 자리(년·월)에 {star}이 있어 자녀 일이 일찍부터 마음에 자리하기 쉬움(나이를 단정하지 말 것)")
+                out.append(f"앞쪽 기둥(년·월)에 {star}이 있어 자녀 일이 일찍부터 마음에 남기 쉬움(나이를 단정하지 말 것)")
 
             # 2) 겉·속
             if gan_hit and ji_hit:
@@ -1182,13 +1182,13 @@ def get_child_star_facts(ds, gans, jjis, gender="남", marital=""):
         # 4) 자녀궁(시지) 에너지 — 12운성 이름은 글에 쓰지 않는다
         u = get_unsung(ds, js[0])
         if get_ss(ds, js[0]) not in pair:
-            out.append("자녀 자리(시지)에는 자녀별이 아닌 다른 기운이 앉아 있으므로, 자녀 자리의 힘이나 덕을 좋게 말하는 문장은 쓰지 말 것(십성 이름은 글에 쓰지 말 것)")
+            out.append("자녀궁(시지)에는 자녀별이 아닌 다른 기운이 앉아 있으므로, 자녀궁의 힘이나 덕을 좋게 말하는 문장은 쓰지 말 것(십성 이름은 글에 쓰지 말 것)")
         elif u in ("장생", "건록", "제왕", "관대"):
-            out.append("자녀 자리(시지)의 에너지가 강한 편이라 자녀 인연의 바탕이 든든한 구조('건강'이라는 낱말과 운성 이름은 글에 쓰지 말 것)")
+            out.append("자녀궁(시지)의 에너지가 강한 편이라 자녀 인연의 바탕이 든든한 구조('건강'이라는 낱말과 운성 이름은 글에 쓰지 말 것)")
         elif u in ("쇠", "병", "사", "묘", "절"):
-            out.append("자녀 자리(시지)의 에너지가 잔잔한 편이라 정성에 비해 보람이 늦게 느껴질 수 있으나 마음을 나눌수록 깊어지는 구조(약하다·늦다·없다고 쓰지 말 것)")
+            out.append("자녀궁(시지)의 에너지가 잔잔한 편이라 정성에 비해 보람이 늦게 느껴질 수 있으나 마음을 나눌수록 깊어지는 구조(약하다·늦다·없다고 쓰지 말 것)")
         else:
-            out.append("자녀 자리(시지)의 에너지가 보통이라 자녀 인연의 바탕은 무난한 구조")
+            out.append("자녀궁(시지)의 에너지가 보통이라 자녀 인연의 바탕은 무난한 구조")
 
         # 5) 자녀별을 누르는 기운
         if g == "여":
@@ -1272,7 +1272,7 @@ def get_child_daewun_balance_facts(ds, gans, jjis, gender="남", daewun_list=Non
             if not tag:
                 continue
             if cj and js[1] == cj:
-                tag += "(배우자 자리와 같은 글자가 대운에 겹쳐 부부 관계의 변화가 더 크게 느껴지기 쉬움)"
+                tag += "(배우자궁와 같은 글자가 대운에 겹쳐 부부 관계의 변화가 더 크게 느껴지기 쉬움)"
             tag += "(이혼·별거는 언급하지 말고 '부부 관계의 변화·거리감'으로만 쓸 것)"
             mark = "현재 대운" if dw.get("is_current") else "대운"
             out.append(f"{dw.get('age_range', '')} {mark}: {tag}")
@@ -1440,7 +1440,7 @@ def _ih_ji_bongi(ch):
 
 def _ih_judge(g, j, ds, partner, others):
     """성합(통근 없음 + 방해 없음)과 합화(월지 본기가 합화 오행 + 합화 오행을 치는 기운 없음) 판정.
-    g=[년,월,일,시] 천간, j=[년,월,일,시] 지지, others=합 자리를 뺀 나머지 천간 자리 번호"""
+    g=[년,월,일,시] 천간, j=[년,월,일,시] 지지, others=합 글자를 뺀 나머지 천간 번호"""
     pr = frozenset((ds, partner))
     why = []
     bon = _ih_ji_bongi(j[2])
@@ -1777,7 +1777,7 @@ def _bang_flow(brs, mem, ds):
         if ds and brs[0] in mem:
             grp = _SS_GROUP.get(get_ss(ds, brs[0]))
             if grp in ("비겁", "인성"):
-                out.append("[진기] 연지가 방합에 들고 일간과 비겁·인성 관계라 앞길이 비교적 순조로워 조직 안에서 자리 잡기 쉬운 편(단정 금지)")
+                out.append("[진기] 연지가 방합에 들고 일간과 비겁·인성 관계라 앞길이 비교적 순조로워 조직 안에서 안정되기 쉬운 편(단정 금지)")
             elif grp:
                 out.append("[퇴기] 연지가 방합에 들지만 일간과 비겁·인성 관계가 아니라 스스로 길을 열어야 하는 자립형이라 자격·전문 분야에 유리한 편(단정 금지)")
     except Exception:
@@ -2055,7 +2055,7 @@ _CHUNG_TRAIT = {
                               "사람 관계의 신뢰를 점검할 때. 무리하지 말고 쉬어 갈 것", "흉화"),
     frozenset(('辰', '戌')): ("고집이 세고 속내를 잘 드러내지 않음. 시비·구설에 휘말리기 쉽고 업무 변동이 많은 편",
                               "말이 많아지고 따지기 쉬운 때. 구설·서류·시비 조심", "흉화"),
-    frozenset(('丑', '未')): ("꼼꼼하고 인정이 많지만 호불호가 뚜렷하고 감정의 굴곡이 있음. 이것저것 손대지만 흥미 붙이기 어렵고 한번 자리 잡으면 오래 머묾. 정신세계·교육·봉사 쪽 관심",
+    frozenset(('丑', '未')): ("꼼꼼하고 인정이 많지만 호불호가 뚜렷하고 감정의 굴곡이 있음. 이것저것 손대지만 흥미 붙이기 어렵고 한번 정착하면 오래 머묾. 정신세계·교육·봉사 쪽 관심",
                               "호흡기·소화기 관리. 子午 운이 오면 충이 풀려 숨통이 트이는 때", "발복"),
 }
 _CHUNG_TEND = {"발복": "충운에 변화가 기회·발복으로 이어지기도 하는 쌍", "흉화": "충운에 흉화가 더해지기 쉬운 쌍이라 조심이 필요"}
@@ -2097,7 +2097,7 @@ def get_jiji_chung_fact(yb, mb, db, hb):
     except Exception:
         return "지지 충 정보 없음"
 
-# ── 지지형 (합충형해파 책 92~108쪽): 삼형(인사신·축술미) 성격, 자리별 의미, 이웃한 자묘형·병존 자형 ──
+# ── 지지형 (합충형해파 책 92~108쪽): 삼형(인사신·축술미) 성격, 위치별 의미, 이웃한 자묘형·병존 자형 ──
 _HYUNG_SETS = {"인사신": {'寅', '巳', '申'}, "축술미": {'丑', '戌', '未'}}
 _HYUNG_PAIRS = {frozenset(p) for p in ("寅巳", "巳申", "寅申", "丑戌", "戌未", "丑未")}
 _HYUNG_TRAIT = {
@@ -2116,7 +2116,7 @@ _JAHYUNG_TRAIT = {
 _HYUNG_GUIDE = "사주 전체의 흐름과 균형에 따라 길흉이 크게 달라질 수 있으니 한쪽으로 단정하지 말 것"
 
 def get_jiji_hyung_fact(yb, mb, db, hb, ds=None):
-    """지지 형 사실문: 인사신·축술미(위치 무관, 자리별 의미), 이웃한 자묘형, 병존 자형(辰午酉亥)만 인정"""
+    """지지 형 사실문: 인사신·축술미(위치 무관, 위치별 의미), 이웃한 자묘형, 병존 자형(辰午酉亥)만 인정"""
     try:
         names = ["년지", "월지", "일지", "시지"]
         brs = [_to_hanja(b) if b is not None else "-" for b in (yb, mb, db, hb)]
@@ -2138,7 +2138,7 @@ def get_jiji_hyung_fact(yb, mb, db, hb, ds=None):
                 for i in range(3):
                     a, b = brs[i], brs[i + 1]
                     if a in T and b in T and a != b:
-                        lines.append(f"[형 자리] {names[i]} {a}과 {names[i + 1]} {b}이 이웃해 형을 이룸 — {_HYUNG_POS[(i, i + 1)]}")
+                        lines.append(f"[형 위치] {names[i]} {a}과 {names[i + 1]} {b}이 이웃해 형을 이룸 — {_HYUNG_POS[(i, i + 1)]}")
         for i in range(4):
             for j in range(i + 1, 4):
                 a, b = brs[i], brs[j]
@@ -2161,7 +2161,7 @@ def get_jiji_hyung_fact(yb, mb, db, hb, ds=None):
     except Exception:
         return "지지 형 정보 없음"
 
-# ── 지지해 (합충형해파 책 109~114쪽): 이웃한 해만 인정, 자리별 의미, 6쌍 성격, 방해받는 육합 상대의 십성 ──
+# ── 지지해 (합충형해파 책 109~114쪽): 이웃한 해만 인정, 위치별 의미, 6쌍 성격, 방해받는 육합 상대의 십성 ──
 _HAE_PAIRS = {frozenset(p) for p in ("寅巳", "卯辰", "申亥", "子未", "丑午", "酉戌")}
 _YH_PARTNER = {'子': '丑', '丑': '子', '寅': '亥', '亥': '寅', '卯': '戌', '戌': '卯', '辰': '酉', '酉': '辰', '巳': '申', '申': '巳', '午': '未', '未': '午'}
 _HAE_COMMON = "합으로 이어질 인연이 가로막혀 일이 늦어지고 막판에 포기하고 싶어지기 쉬운 어긋남. 충이나 형보다 약하지만 가볍게 볼 수 없음"
@@ -2191,7 +2191,7 @@ def _ss_plain(ds, ch):
         return ""
 
 def get_jiji_hae_fact(yb, mb, db, hb, ds=None):
-    """지지 해 사실문: 이웃한 해만 인정, 자리별 의미, 6쌍 성격, 방해받는 육합 상대(십성은 일간이 있을 때)"""
+    """지지 해 사실문: 이웃한 해만 인정, 위치별 의미, 6쌍 성격, 방해받는 육합 상대(십성은 일간이 있을 때)"""
     try:
         names = ["년지", "월지", "일지", "시지"]
         brs = [_to_hanja(b) if b is not None else "-" for b in (yb, mb, db, hb)]
@@ -2246,7 +2246,7 @@ def _ss_list_plain(ds, letters):
 
 
 def get_jiji_pa_fact(yb, mb, db, hb, ds=None):
-    """지지 파 사실문: 이웃한 파만 인정, 자리별 의미, 왕지 십성·협파 지지(십성은 일간이 있을 때)"""
+    """지지 파 사실문: 이웃한 파만 인정, 위치별 의미, 왕지 십성·협파 지지(십성은 일간이 있을 때)"""
     try:
         names = ["년지", "월지", "일지", "시지"]
         brs = [_to_hanja(b) if b is not None else "-" for b in (yb, mb, db, hb)]
@@ -2389,8 +2389,8 @@ def get_ji_rel_set(me, target):
     return ", ".join(list(dict.fromkeys(r))) if r else "-"
 
 def get_ji_rel_cell(me, target, me_idx, ci):
-    """표시용(합충형파해 표 한 칸): 이웃한 자리끼리는 모든 관계를 보여주고,
-    떨어진 자리는 육합은 '격합', 충은 '격충'으로 약하게 표시하며 해·파·자형·자묘형은 숨깁니다.
+    """표시용(합충형파해 표 한 칸): 이웃한 글자끼리는 모든 관계를 보여주고,
+    떨어진 글자는 육합은 '격합', 충은 '격충'으로 약하게 표시하며 해·파·자형·자묘형은 숨깁니다.
     삼합 양끝(공합)과 방합 양끝(공협)도 약한 합으로 표시합니다. me_idx, ci는 [시, 일, 월, 년] 순서 번호(0~3)."""
     r = get_ji_rel_set(me, target)
     _s = {_to_hanja(me), _to_hanja(target)}
@@ -2534,7 +2534,7 @@ def get_general_shinsal_filtered(idx, gans, jjis, gender="남성"):
     ordered_evil = must_evil + rest_evil
 
     MAX_TOTAL = 7
-    remain = max(2, MAX_TOTAL - len(shown_good))  # 흉살은 최소 3개 자리 보장
+    remain = max(2, MAX_TOTAL - len(shown_good))  # 흉살은 최소 3개 보장
     rest_slots = max(0, remain - len(must_evil))
     shown_evil = must_evil + rest_evil[:rest_slots]
 
@@ -2779,7 +2779,7 @@ def _yongshin_analysis_core(counts, mb, ds, db=None, mg=None):
     winter, summer = {'亥', '子', '丑'}, {'巳', '午', '未'}
     johu_yongshin = '화' if mb in winter else ('수' if mb in summer else None)
 
-    johu_bojo = None  # 조후 보충 기운: 용신이 아니라 '희신' 자리에 넣는 계절 한난 기운 (2026-12-04: 겸용 용신 폐지)
+    johu_bojo = None  # 조후 보충 기운: 용신이 아니라 '희신'으로 넣는 계절 한난 기운 (2026-12-04: 겸용 용신 폐지)
 
     # 조후 우선: 겨울(亥·子·丑)이면 火, 여름(巳·午·未)이면 水가 조후 필요 오행입니다.
     # 단, 壬癸(수) 일간이 겨울에, 丙丁(화) 일간이 여름에 태어나고 그 오행이 1개 이하일 때만 조후용신을 먼저 세웁니다.
@@ -2837,7 +2837,7 @@ def _yongshin_analysis_core(counts, mb, ds, db=None, mg=None):
     gushin = _oh_prev(gishin)
 
     if johu_bojo:
-        # 조후 보충 기운이 있을 때: 그 기운(계절의 한난을 맞추는 기운)이 희신 자리, 기신으로는 삼지 않습니다.
+        # 조후 보충 기운이 있을 때: 그 기운(계절의 한난을 맞추는 기운)이 희신이며, 기신으로는 삼지 않습니다.
         # 기신 = 용신을 극하는 오행(조후 기운과 겹치면 건너뜀) → 신약이면 일간을 극하거나 빼가는 오행, 신강이면 일간을 더 키우는 오행
         used = {final_yongshin, johu_bojo}
         huishin = johu_bojo
@@ -2935,7 +2935,7 @@ def get_yongshin_realness_note(base, gans, jjis):
         if in_gan:
             kind, txt = "원국에 있음(천간에 드러남)", f"필요한 기운({yong})이 사주 천간에 드러나 있어 타고난 힘으로 스스로 꺼내 쓸 수 있는 기운으로 서술"
         elif in_ji:
-            kind, txt = "원국에 있음(지지에 자리함)", f"필요한 기운({yong})이 사주 지지에 자리하고 있어 타고난 바탕은 있으나 겉으로 드러나려면 계기나 운의 도움이 필요한 기운으로 서술"
+            kind, txt = "원국에 있음(지지에 있음)", f"필요한 기운({yong})이 사주 지지에 있어 타고난 바탕은 있으나 겉으로 드러나려면 계기나 운의 도움이 필요한 기운으로 서술"
         elif in_hid:
             kind, txt = "원국에 있음(지지 속에 숨음, 약함)", f"필요한 기운({yong})이 지지 속에 숨어 있어 씨앗은 있으나 아직 힘이 약한 기운으로, 운에서 같은 기운이 들어올 때 살아난다고 서술"
         else:
@@ -3611,7 +3611,7 @@ def update_partner_gender(): st.session_state["f_g"] = get_opposite_gender(st.se
 def update_user_gender(): st.session_state["u_g"] = get_opposite_gender(st.session_state.get("f_g", "여성"))
 
 def get_cheoneul_wonguk_fact(day_gan, jjis):
-    """천을귀인 두 글자 가운데 이 사주(원국)에 실제로 있는 글자와 그 자리를 알려 주는 사실문.
+    """천을귀인 두 글자 가운데 이 사주(원국)에 실제로 있는 글자와 그 위치를 알려 주는 사실문.
     day_gan = 일간 한자, jjis = [시지, 일지, 월지, 년지] 순서의 지지 글자 목록."""
     _map = {'甲': '丑未', '乙': '子申', '丙': '酉亥', '丁': '酉亥', '戊': '丑未', '己': '子申', '庚': '丑未', '辛': '寅午', '壬': '卯巳', '癸': '卯巳'}
     _ddi = {'子': '쥐띠', '丑': '소띠', '寅': '호랑이띠', '卯': '토끼띠', '辰': '용띠', '巳': '뱀띠', '午': '말띠', '未': '양띠', '申': '원숭이띠', '酉': '닭띠', '戌': '개띠', '亥': '돼지띠'}
@@ -3624,7 +3624,7 @@ def get_cheoneul_wonguk_fact(day_gan, jjis):
     for ch in pair:
         spots = [i for i, j in enumerate(jjis) if j == ch]
         if spots:
-            have.append(f"{ch}({_ddi[ch]})는 " + ", ".join(f"{_when[i]}의 자리({_where[i]})" for i in spots) + "에 있음")
+            have.append(f"{ch}({_ddi[ch]})는 " + ", ".join(f"{_when[i]}({_where[i]})" for i in spots) + "에 있음")
         else:
             miss.append(f"{ch}({_ddi[ch]})")
     head = f"천을귀인 글자는 {pair[0]}({_ddi[pair[0]]})와 {pair[1]}({_ddi[pair[1]]})입니다. "
@@ -4228,7 +4228,7 @@ def get_couple_shinsal_compare_str(m_gans, m_jjis, f_gans, f_jjis, idx=1):
             f"여명에만 있는 신살: {', '.join(only_f) or '없음'}")
 
 def get_couple_pillars_fact_str(m_gans, m_jjis, f_gans, f_jjis):
-    """남명·여명의 네 기둥(년·월·일·시)을 자리 순서까지 고정한 사실문으로 돌려줍니다.
+    """남명·여명의 네 기둥(년·월·일·시)을 위치 순서까지 고정한 사실문으로 돌려줍니다.
     목록 순서: 0=시, 1=일, 2=월, 3=년 (앱 전체 공통). 비어 있는 기둥은 '미상'으로 표시합니다."""
     def _one(g, j):
         def _p(i):
@@ -4866,7 +4866,7 @@ def get_unun_relation_facts(jjis, u_j, u_type="일운", gans=None, u_g=None, yon
                     elif kind == "방합" and (_hgw or u == trio[0]):
                         _m = "[일원신국·흉화] 일간이 더 한쪽으로 쏠리거나 모인 기운을 거스르는 기운이 운에서 와 힘이 지나치게 몰리거나 부딪치기 쉬운 때"
                     elif kind == "방합" and u == trio[2]:
-                        _m = "[일원신국·무익] 모인 기운이 쇠하는 자리의 운이라 도움이 되지 않는 때"
+                        _m = "[일원신국·무익] 모인 기운이 쇠하는 때의 운이라 도움이 되지 않는 때"
                     elif kind == "삼합" and _hgw:
                         _m = "[일원신국·온전] 일간을 눌러 주는 기운이 운에서 와 직장·명예·배우자 쪽 역할이 온전해지는 때"
                     elif _hm:
@@ -5061,7 +5061,7 @@ def get_yongshin_elements(yongshin_text):
         if m:
             out[key] = m.group(1)
     if out.get("조후희신") and not out.get("겸용"):
-        out["겸용"] = out["조후희신"]   # 작명 등 옛 부품이 '겸용' 자리로 읽어도 되도록 같은 값을 넣어 둠(용신이 아니라 조후 보충 희신)
+        out["겸용"] = out["조후희신"]   # 작명 등 옛 부품이 '겸용' 항목으로 읽어도 되도록 같은 값을 넣어 둠(용신이 아니라 조후 보충 희신)
     return out
 
 def get_unun_yongshin_status(yongshin_text, wolun_g, wolun_j, ilun_g, ilun_j):
@@ -5096,8 +5096,8 @@ def get_unun_yongshin_status(yongshin_text, wolun_g, wolun_j, ilun_g, ilun_j):
             "도움 기운이 겹치면 좋은 키워드를 그대로 살려 쓰고, 부담 기운이 겹치면 좋은 키워드도 '기회는 오지만 무리하면 부담이 따를 수 있다'는 조건부로 서술할 것.")
 
 def _gan_rel_score(gans, u_gan, u_label):
-    """운(월운·일진)의 천간이 원국 천간(시간·일간·월간·년간) 어느 자리와든 맺는 합·충을 점수와 짧은 메모로 돌려줍니다.
-    합 +1 / 충: 일간 -2(무겁게), 그 밖의 자리 -1. 합화·합거로 단정하지 않고 사실만 적습니다."""
+    """운(월운·일진)의 천간이 원국 천간(시간·일간·월간·년간) 어느 글자와든 맺는 합·충을 점수와 짧은 메모로 돌려줍니다.
+    합 +1 / 충: 일간 -2(무겁게), 그 밖의 글자 -1. 합화·합거로 단정하지 않고 사실만 적습니다."""
     u = _to_hanja(str(u_gan).strip()[-1]) if u_gan else ""
     if not gans or not u or u in ("?", "-", " "):
         return 0, [], False
@@ -5151,13 +5151,13 @@ def _bokeum_score(jjis, gans, u_gan, u_ji):
         sc -= 1; notes.append("같은 글자가 겹치는 자형")
     return sc, notes, severe
 
-# ---- 택일 점수용 도우미: 궁위(자리)별 가중치 · 원진/귀문 · 천라지망 · 월덕귀인 ----
+# ---- 택일 점수용 도우미: 궁위(위치)별 가중치 · 원진/귀문 · 천라지망 · 월덕귀인 ----
 _GUNGWI_W = {"일지": 1.5, "월지": 1.0, "시지": 0.5, "년지": 0.5}   # 일지가 가장 무겁고 시지·년지가 가장 가볍습니다
 
 def _gungwi_pick(rel, pattern, base):
-    """운 관계 사실문(rel)에서 '원국 ○지(글자)와 <관계>'를 찾아, 기본 점수(base)에 자리별 가중치를 곱한 값 중
-    가장 큰 하나만 돌려줍니다(여러 자리가 겹쳐도 한 번만 셈). 반환: (점수 0 이상, [(자리, 글자), ...]).
-    자리 표시가 없는 문장만 있으면 가중치 1로 셉니다."""
+    """운 관계 사실문(rel)에서 '원국 ○지(글자)와 <관계>'를 찾아, 기본 점수(base)에 위치별 가중치를 곱한 값 중
+    가장 큰 하나만 돌려줍니다(여러 위치가 겹쳐도 한 번만 셈). 반환: (점수 0 이상, [(위치, 글자), ...]).
+    위치 표시가 없는 문장만 있으면 가중치 1로 셉니다."""
     hits = re.findall(r"원국 (시지|일지|월지|년지)\(([^)]*)\)와 " + pattern, rel)
     if hits:
         return base * max(_GUNGWI_W[n] for n, _ in hits), hits
@@ -5169,7 +5169,7 @@ def _gungwi_note(label, hits):
     return ("원국 " + "·".join(f"{n}({c})" for n, c in hits) + "와 " + label) if hits else ("원국과 " + label)
 
 def _wonjin_gwimun_score(jjis, u_ji):
-    """운의 지지가 원국 지지와 맺는 원진·귀문 감점. 원진 -1.5, 귀문 -1(둘이 겹치면 -2.5)에 자리별 가중치를 곱한 최댓값 하나.
+    """운의 지지가 원국 지지와 맺는 원진·귀문 감점. 원진 -1.5, 귀문 -1(둘이 겹치면 -2.5)에 위치별 가중치를 곱한 최댓값 하나.
     반환: (점수 0 이상, 메모 또는 '')"""
     best = (0, "")
     for nm, j in zip(("시지", "일지", "월지", "년지"), jjis):
@@ -5469,12 +5469,12 @@ def get_yeonin_wolun_flow_str(year0, ds, db, gender, today=None, span=10, max_ye
             if get_ss(ds, sj) in star:
                 why.append(f"세운 뒷부분(8월 초~다음 해 2월 초)에 이성 인연의 별({get_ss(ds, sj)}) 기운이 들어옴")
             if hap and sj == hap:
-                why.append(f"세운 뒷부분(8월 초~다음 해 2월 초)에 배우자 자리({ilji})와 합이 되는 글자({sj})가 들어옴")
+                why.append(f"세운 뒷부분(8월 초~다음 해 2월 초)에 배우자궁({ilji})와 합이 되는 글자({sj})가 들어옴")
             if why:
                 picks.append((y, sg, sj, why))
         picks = picks[:max_years]
         if not picks:
-            return "앞으로 10년 안에 이성 인연의 별이 들어오거나 배우자 자리와 합이 되는 해는 사실문에 없음"
+            return "앞으로 10년 안에 이성 인연의 별이 들어오거나 배우자궁와 합이 되는 해는 사실문에 없음"
         out = []
         for y, sg, sj, why in picks:
             months = []
@@ -5491,7 +5491,7 @@ def get_yeonin_wolun_flow_str(year0, ds, db, gender, today=None, span=10, max_ye
                     if get_ss(ds, w_ji) in star:
                         mw.append(f"월 뒷부분에 이성 인연의 별({get_ss(ds, w_ji)})")
                     if hap and w_ji == hap:
-                        mw.append(f"월 뒷부분에 배우자 자리({ilji})와 합")
+                        mw.append(f"월 뒷부분에 배우자궁({ilji})와 합")
                     if mw:
                         months.append(f"{tm}월 {w_gan}{w_ji}월({', '.join(mw)})")
                 except Exception:
@@ -5799,13 +5799,13 @@ def get_sanggwan_gyeongwan_facts(gans, jjis, ds, gender, haeng_list=None):
             g, j = gs[i], js[i]
             if g in ("?", "-", " ") or j in ("?", "-", " "): continue
             if is_sanggwan_gyeongwan_pillar(ds, g, j):
-                lines.append(f"[원국 상관견관 성립] {_PALACE4[i]} {g}{j}: 천간 {g}({get_ss(ds, g)})과 지지 {j}의 기운 {_BONGI_BOOK[j]}({get_ss(ds, _BONGI_BOOK[j])})이 한 기둥에서 만남 — {_PALACE_MEAN[_PALACE4[i]]} 자리")
+                lines.append(f"[원국 상관견관 성립] {_PALACE4[i]} {g}{j}: 천간 {g}({get_ss(ds, g)})과 지지 {j}의 기운 {_BONGI_BOOK[j]}({get_ss(ds, _BONGI_BOOK[j])})이 한 기둥에서 만남 — {_PALACE_MEAN[_PALACE4[i]]}와 관련")
             else:
                 jg = [x for x in JIJANGGAN.get(j, []) if x != "-"]
                 sg = [x for x in jg if get_ss(ds, x) == "상관"]
                 gw = [x for x in jg if get_ss(ds, x) == "정관"]
                 if sg and gw:
-                    lines.append(f"[원국 상관견관 형태] {_PALACE4[i]} {j}의 지장간 속에 상관({sg[0]})과 정관({gw[0]})이 함께 들어 있음 — {_PALACE_MEAN[_PALACE4[i]]} 자리(속으로 품은 형태라 구조 성립보다 약함)")
+                    lines.append(f"[원국 상관견관 형태] {_PALACE4[i]} {j}의 지장간 속에 상관({sg[0]})과 정관({gw[0]})이 함께 들어 있음 — {_PALACE_MEAN[_PALACE4[i]]}와 관련(속으로 품은 형태라 구조 성립보다 약함)")
         for (hn, hg, hj) in (haeng_list or []):
             if is_sanggwan_gyeongwan_pillar(ds, hg, hj):
                 lines.append(f"[{hn} 상관견관] {hn} 간지 {_to_hanja(hg)}{_to_hanja(hj)}가 상관견관 기둥 — 그 시기에 구조가 건드려짐")
@@ -5819,7 +5819,7 @@ def get_sanggwan_gyeongwan_facts(gans, jjis, ds, gender, haeng_list=None):
         if gender == "여성":
             lines.append("※ 여명의 상관견관 풀이 방향: 배우자 인연이 흔들리거나 혼인·자녀 인연의 시기가 어긋나기 쉬우므로 서로 존중하는 대화로 보완")
         else:
-            lines.append("※ 남명의 상관견관 풀이 방향: 직장·직업을 옮기거나 일의 자리가 자주 바뀌기 쉬우므로 한 분야를 오래 다지는 것이 보완")
+            lines.append("※ 남명의 상관견관 풀이 방향: 직장·직업을 옮기거나 일터가 자주 바뀌기 쉬우므로 한 분야를 오래 다지는 것이 보완")
         return "\n".join(lines)
     except Exception:
         return "상관견관 해당 없음"
@@ -5859,7 +5859,7 @@ def get_hapban_warning_facts(gans, jjis, ds, gender, haeng_list=None, marital=""
         PAL = ["시주", "일주", "월주", "년주"]
         lines = []
  
-        found = []   # (tag, 부딪힌 설명, 창고 글자, 십성, 천간 글자, 천간 자리, 창고 이름)
+        found = []   # (tag, 부딪힌 설명, 창고 글자, 십성, 천간 글자, 천간 위치, 창고 이름)
  
         def _pair_lines(tag, vault_label, vj, how_text):
             for x in [c for c in JIJANGGAN.get(vj, []) if c != "-"]:
@@ -6518,7 +6518,7 @@ def analyze_love_and_marriage_patterns(bazi_dict):
     if ('卯' in branches) and ('戌' in branches):
         results["fact_summary_text"].append("[卯·戌 합(合) 파동 감지]: 서로 끌리는 합이 있어 인연이 가까워지기 쉬운 구조. 상대의 나이나 혼인 상태 등은 사주만으로 단정하지 말 것.")
     if dj == '戌':
-        results["fact_summary_text"].append("[일지 戌土 배우자 자리 감지]: 배우자 자리가 불의 기운을 갈무리하는 마감의 땅이라, 부부 사이에 열정이 겉으로 드러나기보다 안으로 갈무리되어 표현이 조심스럽거나 서로 온도 차가 생기기 쉬운 자리. 배우자의 건강·성 기능 등은 사주만으로 단정하지 말 것.")
+        results["fact_summary_text"].append("[일지 戌土 배우자궁 감지]: 배우자궁가 불의 기운을 갈무리하는 마감의 땅이라, 부부 사이에 열정이 겉으로 드러나기보다 안으로 갈무리되어 표현이 조심스럽거나 서로 온도 차가 생기기 쉬운 구조. 배우자의 건강·성 기능 등은 사주만으로 단정하지 말 것.")
  
     results["summary_output"] = "\n".join(results["fact_summary_text"]) if results["fact_summary_text"] else "특이 애정 리스크 없음."
     return results
@@ -6597,10 +6597,10 @@ def get_spouse_palace_facts(ds, gans, jjis, gender):
     is_male = (gender == "남성")
     ss = get_ss(ds, dj)
     if is_male:
-        if ss in ("정재", "편재"): good.append(f"배우자궁에 아내별({ss})이 자리해 인연이 직접적임")
+        if ss in ("정재", "편재"): good.append(f"배우자궁에 아내별({ss})이 있어 인연이 직접적임")
         elif ss in ("비견", "겁재"): bad.append(f"배우자궁에 경쟁·분산의 기운({ss})이 앉아 재물·배우자 문제로 다툼 소지")
     else:
-        if ss in ("정관", "편관"): good.append(f"배우자궁에 남편별({ss})이 자리해 인연이 직접적임")
+        if ss in ("정관", "편관"): good.append(f"배우자궁에 남편별({ss})이 있어 인연이 직접적임")
         elif ss in ("상관", "식신"): bad.append(f"배우자궁에 남편별을 누르는 기운({ss})이 앉아 주관이 강해질 수 있음")
 
     # 고신·과숙
@@ -6755,7 +6755,7 @@ def analyze_cognitive_decline_facts(won_guk_ji, daewun_list, sewun_10_list, curr
     水氣(전통적으로 뇌수·정신을 상징)의 고갈 여부를, 특히 말년(대략 60세 이후) 시기에 집중하여 판정.
     """
     has_water = any(ji in won_guk_ji for ji in ['亥', '子'])
-    fact_1 = ("원국에 수기(水氣)가 자리하고 있어 정신적 균형을 지탱하는 바탕은 갖추어져 있으나, 대운의 흐름에 따라 기복이 있을 수 있음."
+    fact_1 = ("원국에 수기(水氣)가 있어 정신적 균형을 지탱하는 바탕은 갖추어져 있으나, 대운의 흐름에 따라 기복이 있을 수 있음."
               if has_water else
               "원국에 수기(水氣)를 담당하는 글자가 없어, 나이가 들수록 총명함과 정신적 균형을 지켜주는 기운이 상대적으로 약한 편.")
 
@@ -6852,7 +6852,7 @@ def get_gwandasinyak_fact(counts, mb, ds, gender="여성", db=None, mg=None):
         return ""
     return (f" || 남편별(관성, {gw}) {gw_cnt}개에 일간이 신약(관다신약): 연애 인연은 빠르게 오는 편이나 배우자 인연이 "
             f"매끄럽지 않기 쉽고, 남성이 많은 곳에서 일하거나 기상이 남자 못지않게 높은 경우가 많음. "
-            f"일찍부터 {gw} 기운의 일이나 바깥 활동으로 자기 자리를 세우는 것이 도움이 되고, 관성이 뒤섞여 있으면 "
+            f"일찍부터 {gw} 기운의 일이나 바깥 활동으로 자기 입지를 세우는 것이 도움이 되고, 관성이 뒤섞여 있으면 "
             f"몸이 상하기 쉽고 마음이 소극적·수동적으로 기울 수 있으니 건강과 마음 관리를 함께 짚을 것(단정하지 말고 조심스럽게)")
 
 def get_weak_health_fact(counts, mb, ds, gender="남성", db=None, mg=None):
@@ -7202,11 +7202,11 @@ class UniversalPrintableGunghap:
         if _cplt_ilji: s1 = 25   # 두 분의 일지가 삼합·방합 완성에 함께 들어 있으면 육합급
         p1 = int((s1 / 25) * 100)
  
-        # 🌟 환경 조화 15점 = 년지(띠 겉궁합) 5 + 월지 5 + 시지 5 — 남명과 여명의 같은 자리끼리 비교
+        # 🌟 환경 조화 15점 = 년지(띠 겉궁합) 5 + 월지 5 + 시지 5 — 남명과 여명의 같은 글자끼리 비교
         _pos5 = {"육합": 5, "방합": 4, "반합": 4, "공합": 3.2, "공협": 3.2, "무": 3, "파": 2, "해": 2, "형": 1, "원진": 1, "충": 0}
         n_rel, w_rel, si_rel = self.get_ji_rel(m_j[0], f_j[0]), self.get_ji_rel(m_j[1], f_j[1]), self.get_ji_rel(m_j[3], f_j[3])
         s2 = _pos5.get(n_rel, 3) + _pos5.get(w_rel, 3) + _pos5.get(si_rel, 3)
-        if _cplt_any and not _cplt_ilji: s2 += 2   # 일지가 아닌 자리로 삼합·방합이 완성되면 +2 (15점 만점 안에서)
+        if _cplt_any and not _cplt_ilji: s2 += 2   # 일지가 아닌 글자로 삼합·방합이 완성되면 +2 (15점 만점 안에서)
         s2 = min(15, s2)
         p2 = int(round((s2 / 15) * 100))
  
@@ -7539,10 +7539,10 @@ def _delivery_shin12(*bases_and_target):
 def _delivery_gui(dm, j, label, extra_pos=0.0):
     """한 지지(j)의 귀인·일반신살 점수(0~1)와 설명. (가점: 천을·문창·건록·학당 / 감점: 양인) ※ 공망은 별도 항목에서 봅니다"""
     pos, neg, good, warn = float(extra_pos), 0.0, [], []
-    if j in _CHEONEUL_MAP.get(dm, ""): pos += 2; good.append(f"{label}에 천을귀인(귀인의 도움을 받는 기운)이 자리함")
-    if j == _MUNCHANG_MAP.get(dm): pos += 2; good.append(f"{label}에 문창귀인(총명함과 학업 성취를 돕는 기운)이 자리함")
-    if j == _GEONROK_MAP.get(dm): pos += 2; good.append(f"{label}에 건록(스스로 서는 든든한 힘)이 자리함")
-    if get_unsung(dm, j) == '장생': pos += 2; good.append(f"{label}에 학당귀인(배움과 지혜를 돕는 기운)이 자리함")
+    if j in _CHEONEUL_MAP.get(dm, ""): pos += 2; good.append(f"{label}에 천을귀인(귀인의 도움을 받는 기운)이 있음")
+    if j == _MUNCHANG_MAP.get(dm): pos += 2; good.append(f"{label}에 문창귀인(총명함과 학업 성취를 돕는 기운)이 있음")
+    if j == _GEONROK_MAP.get(dm): pos += 2; good.append(f"{label}에 건록(스스로 서는 든든한 힘)이 있음")
+    if get_unsung(dm, j) == '장생': pos += 2; good.append(f"{label}에 학당귀인(배움과 지혜를 돕는 기운)이 있음")
     if j == _YANGIN_MAP.get(dm): neg += 2; warn.append(f"{label}에 양인(기운이 지나치게 강하고 날카로운 기운)이 있음")
     return _delivery_clamp01(0.5 + (pos - neg) / 6.0), good, warn
 
@@ -7582,9 +7582,9 @@ def _delivery_gongmang(dm, dj, yj, mj, hj):
                 if x in grp and all(c in others for c in grp if c != x):
                     factor = min(factor, _HAEGONG_FACTOR['삼합'])
         pen += _GONGMANG_BASE[nm] * factor
-        if factor == 0.0: good.append(f"{nm}의 공망(비어 있는 자리)이 충·합으로 채워짐(해공)")
-        elif factor < 1.0: warn.append(f"{nm}에 공망(비어 있는 자리)이 걸렸으나 합으로 일부 풀림")
-        else: warn.append(f"{nm}에 공망(비어 있는 자리)이 걸림")
+        if factor == 0.0: good.append(f"{nm}의 공망(비어 있는 기운)이 충·합으로 채워짐(해공)")
+        elif factor < 1.0: warn.append(f"{nm}에 공망(비어 있는 기운)이 걸렸으나 합으로 일부 풀림")
+        else: warn.append(f"{nm}에 공망(비어 있는 기운)이 걸림")
     return _delivery_clamp01(1.0 - pen / sum(_GONGMANG_BASE.values())), good, warn
 
 def _delivery_inner_rel(jis):
@@ -7623,11 +7623,11 @@ def _score_baby_chart(y_p, m_p, d_p, h_p, male_pack, female_pack, parent_dw=None
     if zwa >= 0.8: good.append(f"일주의 일지에서 일간이 든든히 뿌리내림({un_d})")
     elif zwa <= 0.1: warn.append(f"일주의 일지에서 일간의 뿌리가 약함({un_d})")
     ss_d = get_ss(dm, dj); ilji_ss = _SS_QUALITY.get(ss_d, 0.5)
-    if ilji_ss >= 1.0: good.append(f"일지에 {_jo(ss_d, '이', '가')} 자리해 배우자궁이 안정적")
-    elif ilji_ss <= 0.4: warn.append(f"일지에 {_jo(ss_d, '이', '가')} 자리해 배우자궁에 주의가 필요함")
+    if ilji_ss >= 1.0: good.append(f"일지에 {_jo(ss_d, '이', '가')} 있어 배우자궁이 안정적")
+    elif ilji_ss <= 0.4: warn.append(f"일지에 {_jo(ss_d, '이', '가')} 있어 배우자궁에 주의가 필요함")
     sh_d, sh_names = _delivery_shin12(yj, dj)
-    if sh_names and sh_names[0] in ('장성살', '반안살'): good.append(f"일지에 {sh_names[0]}(든든하고 안정된 기운)이 자리함")
-    elif sh_names and sh_names[0] in ('망신살', '겁살', '재살'): warn.append(f"일지에 {sh_names[0]}(구설이나 손실에 유의할 기운)이 자리함")
+    if sh_names and sh_names[0] in ('장성살', '반안살'): good.append(f"일지에 {sh_names[0]}(든든하고 안정된 기운)이 있음")
+    elif sh_names and sh_names[0] in ('망신살', '겁살', '재살'): warn.append(f"일지에 {sh_names[0]}(구설이나 손실에 유의할 기운)이 있음")
     gui_d, g1, w1 = _delivery_gui(dm, dj, "일지"); good += g1; warn += w1
     flag = 1.0
     if d_p in _SIPAK_DAEPAE: flag = 0.0; warn.append("십악대패일에 해당하여 이 날은 피하는 것이 좋음")
@@ -7645,7 +7645,7 @@ def _score_baby_chart(y_p, m_p, d_p, h_p, male_pack, female_pack, parent_dw=None
     # ═════════ 월지 (원안 17점 기준) ═════════
     un_m = get_unsung(dm, mj); deuk = _UNSUNG_POWER.get(un_m, 0.5)
     if deuk >= 0.8: good.append(f"월령(태어난 달)에서 일간이 힘을 얻는 득령({un_m})")
-    elif deuk <= 0.1: warn.append(f"월령(태어난 달)에서 일간의 힘이 약한 자리({un_m})")
+    elif deuk <= 0.1: warn.append(f"월령(태어난 달)에서 일간의 힘이 약한 상태({un_m})")
     ss_m = get_ss(dm, mj)
     others_ss = [get_ss(dm, c) for c in (yg, mg, hg, yj, dj, hj)]
     if ss_m in _SS_SUNYONG:
@@ -8304,12 +8304,12 @@ _BABY_SS_MEAN = {
     '겁재': "승부욕과 의리, 친구·형제와 나누고 겨루는 기질",
     '식신': "느긋한 표현력과 손재주, 먹을 복과 낙천적인 기질",
     '상관': "재치와 말솜씨, 틀을 깨는 창의력과 고집스러운 반항기",
-    '편재': "활동적이고 사교적이며 넓게 어울리는 기질(육친으로는 아버지 자리)",
+    '편재': "활동적이고 사교적이며 넓게 어울리는 기질(육친으로는 아버지)",
     '정재': "알뜰하고 꼼꼼하며 성실하게 쌓아 가는 기질",
     '편관': "책임감과 도전정신, 규율 속에서 단련되는 기질(압박을 느끼기 쉬움)",
     '정관': "예의 바르고 반듯하며 질서를 지키는 기질",
     '편인': "독특한 발상과 직관, 예체능·기술 쪽 재능(어머니 곁이 다소 허전할 수 있음)",
-    '정인': "배움을 좋아하고 어머니의 보살핌을 잘 받는 안정된 기질(육친으로는 어머니 자리)",
+    '정인': "배움을 좋아하고 어머니의 보살핌을 잘 받는 안정된 기질(육친으로는 어머니)",
 }
 _BABY_UN_MEAN = {
     '장생': "순조롭게 시작하고 배움이 빠른 힘",
@@ -8363,7 +8363,7 @@ def get_sipsung_dist_fact(chart):
         mj = _to_hanja_ji(chart[1][1])
         ms = get_ss(dg, mj)
         mu = get_unsung(dg, mj)
-        out += f" / 월지(태어난 달의 자리, 사회·부모형제 자리) 십성: {ms}" + (f", 12운성: {mu}" if mu and mu != "-" else "")
+        out += f" / 월지(태어난 달의 글자, 사회·부모형제) 십성: {ms}" + (f", 12운성: {mu}" if mu and mu != "-" else "")
     except Exception:
         pass
     return out
@@ -8397,7 +8397,7 @@ def get_baby_sipsung_unsung_line(chart):
     mom, dad = grp["인성"], ss_all.count("편재")
     out = ["아기 십성·12운성(일간 기준): " + " / ".join(parts)]
     out.append("   └ 십성 분포: " + " · ".join(f"{k} {v}개" for k, v in grp.items())
-               + f" / 육친 별: 어머니 자리(인성) {mom}개, 아버지 자리(편재) {dad}개, 형제·또래 자리(비겁) {grp['비겁']}개")
+               + f" / 육친 별: 어머니(인성) {mom}개, 아버지(편재) {dad}개, 형제·또래(비겁) {grp['비겁']}개")
     exp = []
     for nm, label, (g, j) in (("일", "일지(아이의 속마음)", chart[2]), ("월", "월지(부모·사회 환경)", chart[1]), ("시", "시지(표현 방식과 말년)", chart[3])):
         jh = _to_hanja_ji(j); sj = get_ss(dg, jh); un = get_unsung(dg, jh)
@@ -8405,7 +8405,7 @@ def get_baby_sipsung_unsung_line(chart):
         if un in _BABY_UN_MEAN:
             t += f" / 12운성 {un}={_BABY_UN_MEAN[un]}"
         exp.append(t)
-    out.append("   └ 자리별 뜻: " + " | ".join(exp))
+    out.append("   └ 위치별 뜻: " + " | ".join(exp))
     return "\n".join(out)
 
 
