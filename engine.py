@@ -6270,7 +6270,7 @@ def get_jaeseong_status_fact_str(ds_hanja, gans, jjis, yb, year_gongmang_sipseon
     result += f" / 삼재 여부: {curr_samjae}"
     return result
 
-def get_vault_timing_fact_str(ds, jjis, gans, curr_year, dw_j, sewun_j, wolun_j, gender="남성", dw_by_year=None):
+def get_vault_timing_fact_str(ds, jjis, gans, curr_year, dw_j, sewun_j, wolun_j, gender="남성", dw_by_year=None, birth_year=None, lifetime=False):
     """창고(辰戌丑未) 개고·입고 사실문 — 안태옥 박사 이론(일지 기준, 삼형은 연지 제외).
     jjis=[년지,월지,일지,시지], gans=[년간,월간,일간,시간]"""
     # 한글로 넘어와도 한자로 맞춤 (천간과 지지는 한글 '신'이 겹치므로 따로 변환)
@@ -6361,7 +6361,12 @@ def get_vault_timing_fact_str(ds, jjis, gans, curr_year, dw_j, sewun_j, wolun_j,
             won += " 원국에 이미 丑·戌·未 세 글자가 모두 있어 삼형이 갖춰진 상태이며, 이 창고와 다른 글자(丑·戌·未)가 행운에서 들어올 때마다 창고가 다시 흔들려 열림."
 
         hits = []
-        for y in range(curr_year, curr_year + 10):
+        _y0, _y1 = curr_year, curr_year + 9
+        if lifetime and dw_by_year:
+            _y0, _y1 = min(dw_by_year), max(dw_by_year)
+            if birth_year:
+                _y1 = min(_y1, birth_year + 99)
+        for y in range(_y0, _y1 + 1):
             br = _j(JI[(y - 1984) % 12])
             why = None
             if '충' in modes and br == CHUNG[b]:
@@ -6369,7 +6374,7 @@ def get_vault_timing_fact_str(ds, jjis, gans, curr_year, dw_j, sewun_j, wolun_j,
             elif '형' in modes and br in HYUNG[b] and SAMHYUNG <= (set(jjis) | {_j((dw_by_year or {}).get(y, dw_j)), br}):
                 why = "축술미 삼형 성립"
             if why:
-                hits.append(f"{y}년({br}, {why}, 절기상 {br}월 즉 {MONTH_OF[br]} 무렵에 실행)")
+                hits.append(f"{y}년({str(y - birth_year + 1) + '세, ' if (lifetime and birth_year) else ''}{'지난 해, ' if y < curr_year else ''}{br}, {why}, 절기상 {br}월 즉 {MONTH_OF[br]} 무렵에 실행)")
                 year_map.setdefault((y, br), []).append(f"{pos} {b}")
 
         now = []
@@ -6384,7 +6389,7 @@ def get_vault_timing_fact_str(ds, jjis, gans, curr_year, dw_j, sewun_j, wolun_j,
             f"창고 안 지장간 중 천간에 이미 드러난 기운(열리면 입고) = {', '.join(enter) if enter else '없음'} / "
             f"천간에 없이 숨어 있는 기운(열리면 개고) = {', '.join(out) if out else '없음'}. "
             f"여는 글자: {', '.join(opens)} ({tend}).{won} "
-            f"앞으로 10년 중 열리는 해: {'; '.join(hits) if hits else '없음'}. "
+            f"{'평생 열리는 해(지난 해 포함)' if lifetime else '앞으로 10년 중 열리는 해'}: {'; '.join(hits) if hits else '없음'}. "
             f"지금 상태: {', '.join(now) if now else '해당 없음'}"
         )
     summ = []
