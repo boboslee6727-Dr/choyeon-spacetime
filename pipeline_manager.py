@@ -178,10 +178,21 @@ def generate_pdf_bytes(result_html):
         return pdf_bytes
 
 def generate_phone_pdf_bytes(result_html):
-    """감명서를 핸드폰 세로화면 크기(폭 390px)의 PDF로 만듭니다. (A4 PDF와 별도)"""
+    """감명서를 핸드폰 세로화면 크기(폭 390px)의 PDF로 만듭니다. (A4 PDF와 별도)
+    표지만 한 쪽으로 두고, 나머지는 쪽 나눔 없이 길게 이어지게 만듭니다. (아주 길면 큰 덩어리 몇 쪽으로 나뉨)"""
     from playwright.sync_api import sync_playwright
     _ensure_chromium_installed()
     full_html = build_full_html(result_html)
+    _margin = {"top": "8px", "bottom": "8px", "left": "0", "right": "0"}
+    _no_break_css = (
+        ".cover-page, [style*='break-before'], [style*='page-break-before'], .page-break-before "
+        "{ break-before: auto !important; page-break-before: auto !important; } "
+        ".cover-page { break-after: auto !important; page-break-after: auto !important; } "
+        "table, svg, div:has(> svg), div[style*='break-inside'] "
+        "{ break-inside: avoid !important; page-break-inside: avoid !important; } "
+        "h1, h2, h3, .ai-title-l1, .sub-title { break-after: avoid !important; page-break-after: avoid !important; } "
+        "p { orphans: 2; widows: 2; }"
+    )
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page(viewport={"width": 390, "height": 844})
@@ -189,9 +200,29 @@ def generate_phone_pdf_bytes(result_html):
         page.evaluate("document.fonts.ready")
         page.wait_for_timeout(500)
         page.emulate_media(media="screen")
-        pdf_bytes = page.pdf(width="390px", height="780px", print_background=True, margin={"top": "8px", "bottom": "8px", "left": "0", "right": "0"})
+        has_cover = page.evaluate("!!document.querySelector('.cover-page')")
+        cover_bytes = None
+        if has_cover:
+            cover_bytes = page.pdf(width="390px", height="780px", print_background=True, margin=_margin, page_ranges="1")
+            page.evaluate("() => { const c = document.querySelector('.cover-page'); if (c) c.style.setProperty('display', 'none', 'important'); }")
+        page.add_style_tag(content=_no_break_css)
+        page.wait_for_timeout(200)
+        total_h = int(page.evaluate("Math.ceil(document.documentElement.scrollHeight)"))
+        _n = max(1, -(-total_h // 15000))
+        _page_h = min(19000, -(-total_h // _n) + 500)
+        body_bytes = page.pdf(width="390px", height=f"{_page_h}px", print_background=True, margin=_margin)
         browser.close()
-    return pdf_bytes
+    if not cover_bytes:
+        return body_bytes
+    import io
+    from pypdf import PdfReader, PdfWriter
+    writer = PdfWriter()
+    for _pdf in (cover_bytes, body_bytes):
+        for _pg in PdfReader(io.BytesIO(_pdf)).pages:
+            writer.add_page(_pg)
+    _buf = io.BytesIO()
+    writer.write(_buf)
+    return _buf.getvalue()
 
 def generate_and_upload_pdf(order_id, name, result_html, phone=False):
     """감명서 HTML을 실제 PDF 파일로 변환하여 choyeonsaju.com(GitHub Pages)에 저장하고, 신뢰감 있는 공개 주소를 반환합니다."""
