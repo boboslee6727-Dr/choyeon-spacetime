@@ -3041,6 +3041,8 @@ if st.session_state.get('app_running', False):
             clean_report_html = re.sub(r'(?<![가-힣])일간(?!지)', '나 자신', clean_report_html)
             clean_report_html = re.sub(r'나 자신\s*본인', '나 자신', clean_report_html)
             clean_report_html = re.sub(r'동료과', '동료와', clean_report_html)
+            clean_report_html = re.sub(r'배우자\s?궁', '배우자와의 인연', clean_report_html)
+            clean_report_html = re.sub(r'자녀\s?궁', '자녀와의 인연', clean_report_html)
             if str(u_marital) != "기혼":
                 clean_report_html = re.sub(r'(?:장모|처가|시댁|시부모)(?:님|댁)?(?:\s*쪽)?', '배우자 쪽 가족', clean_report_html)
                 clean_report_html = re.sub(r'배우자 쪽 가족(가|는|를|와|로)(?![가-힣])', lambda m: '배우자 쪽 가족' + {'가': '이', '는': '은', '를': '을', '와': '과', '로': '으로'}[m.group(1)], clean_report_html)
