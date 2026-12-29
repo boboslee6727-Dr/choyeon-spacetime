@@ -297,9 +297,9 @@ def _gibok_fact(unit, scope, labels, vals, avg5, cur_i, g, el):
             f"가장 강한 {unit}{_jo(unit)} {hi}, 가장 약한 {unit}{_jo(unit)} {lo}입니다.{flat}{cur}]")
 
 
-def _extra_fact(engine, ds, gans, jjis, g, el, els, unit, scope, labels, vals5):
-    """1-2·1-3·1-4용 덧붙임 글감: 타고난 순위(많은 순서)·도움이 되는 기운의 순위와 글자 위치·다른 기운의 큰 변화. vals5 = {기운: 구간별 값 목록}"""
-    out = ""
+def _five_fact(engine, ds, gans, jjis, g, el, vals5, labels):
+    """다섯 기운 한눈에: 태어날 때 많은 순서 + 기운별 가장 높은 때·낮은 때 + 도움이 되는 기운(용신)의 순위·글자 위치.
+    vals5 = {기운: 구간별 값 목록}, labels = 구간 이름 목록(나이·달·날)"""
     try:
         _nat = {gr: 0.0 for gr in GROUPS}
         for _ch in gans:
@@ -309,35 +309,31 @@ def _extra_fact(engine, ds, gans, jjis, g, el, els, unit, scope, labels, vals5):
         _sc = 100.0 / (SCALE_CHARS / 5.0)
         _NW = {2: "매우 많음", 1: "많은 편", 0: "보통", -1: "적은 편", -2: "매우 적음"}
         _it = sorted(((_nat[gr] * _sc, gr) for gr in GROUPS), key=lambda t: -t[0])
-        _nt = [f"{gr}({GROUP_LABEL[gr]}) {_NW[_tier(v - 100.0, 50.0, 20.0)]}" for v, gr in _it]
+        _parts = []
+        for _v, gr in _it:
+            _tx = f"{GROUP_LABEL[gr]} {_NW[_tier(_v - 100.0, 50.0, 20.0)]}"
+            _s = list(vals5.get(gr, []))
+            if _s and max(_s) - min(_s) >= 12:
+                _hi = max(range(len(_s)), key=lambda i: _s[i])
+                _lo = min(range(len(_s)), key=lambda i: _s[i])
+                _tx += f"[그림에서 가장 높은 때 {labels[_hi]}, 가장 낮은 때 {labels[_lo]}]"
+            else:
+                _tx += "[그림에서 큰 오르내림 없음]"
+            _parts.append(_tx)
         _rk = [t[1] for t in _it].index(g) + 1
         _rk_txt = "가장 많은" if _rk == 1 else ("가장 적은" if _rk == len(_it) else f"{_rk}번째로 많은")
         _pn = ("태어난 시간", "태어난 날", "태어난 달", "태어난 해")
         _pos = [f"{n}의 글자 {c}" for n, c in list(zip(_pn, gans)) + list(zip(_pn, jjis)) if engine.get_color(c) == el]
         _pos_txt = ", ".join(_pos) if _pos else "사주 여덟 글자의 겉에는 없음(풀이에서 이 기운이 겉에 없다고 말하지 말고 '속에 약하게 있다'는 다른 자료가 있을 때만 그렇게 말함)"
-        out += (" 타고난 출발점(태어날 때, 사주 여덟 글자만으로 본 다섯 기운, 많은 순서): " + " > ".join(_nt)
+        return (" 다섯 기운 한눈에(태어날 때 사주 여덟 글자 기준, 많은 순서): " + " > ".join(_parts)
                 + f" — 도움이 되는 기운({GROUP_LABEL[g]})은 이 중 {_rk_txt} 기운이고, 이 기운의 글자는 {_pos_txt}.")
     except Exception:
-        pass
-    try:
-        _sw = []
-        for gr in GROUPS:
-            if gr == g or gr not in vals5:
-                continue
-            v = list(vals5[gr])
-            _hi = max(range(len(v)), key=lambda i: v[i])
-            _lo = min(range(len(v)), key=lambda i: v[i])
-            _sw.append((max(v) - min(v), gr, labels[_hi], labels[_lo]))
-        _sw.sort(key=lambda t: -t[0])
-        _big = [t for t in _sw if t[0] >= 12][:2]
-        if _big:
-            out += (f" 다른 기운의 큰 변화(그림과 같은 기준, {scope}): " + " / ".join(
-                f"{gr}({GROUP_LABEL[gr]})은 {a}에 가장 높고 {b}에 가장 낮음" for _w, gr, a, b in _big) + ".")
-        else:
-            out += f" 다른 기운은 {scope} 큰 오르내림 없이 고른 흐름입니다(억지로 변화를 만들어 말하지 말 것)."
-    except Exception:
-        pass
-    return out
+        return ""
+
+
+def _extra_fact(engine, ds, gans, jjis, g, el, els, unit, scope, labels, vals5):
+    """1-2·1-3·1-4용 덧붙임 글감(다섯 기운 한눈에). vals5 = {기운: 구간별 값 목록}"""
+    return _five_fact(engine, ds, gans, jjis, g, el, vals5, labels)
 
 
 def yong_flow_fact(engine, ds, gans, jjis, by, daewun_list, mode, curr_year, curr_month=None, target_date=None, weekly_days_data=None):
@@ -412,33 +408,13 @@ def yong_flow_fact(engine, ds, gans, jjis, by, daewun_list, mode, curr_year, cur
                 _hi2 = max(_dwm, key=lambda t: t[0])
                 _lo2 = min(_dwm, key=lambda t: t[0])
                 base_txt = base_txt[:-1] + f" 대운 단위로 비교한 가장 좋은 때(평소선 위 면적이 가장 큰 대운): {_hi2[1]}, 가장 약한 때: {_lo2[1]}. 이 기운이 '가장 강한 때'를 말할 때는 이 대운과 앞의 정점 나이로 말해 주십시오.]"
-            # 타고난 출발점: 사주 여덟 글자만으로 본 다섯 기운의 많고 적음 (평균 100 기준)
-            try:
-                _nat = {gr: 0.0 for gr in GROUPS}
-                for _ch in gans:
-                    _add(_nat, _grp(engine, ds, _ch), W_CHAR)
-                for _i, _ch in enumerate(jjis):
-                    _add_ji(_nat, engine, ds, _ch, W_WOLJI if _i == 2 else W_CHAR)
-                _sc = 100.0 / (SCALE_CHARS / 5.0)
-                _NW = {2: "매우 많음", 1: "많은 편", 0: "보통", -1: "적은 편", -2: "매우 적음"}
-                _nt_items = []
-                for gr in GROUPS:
-                    _nv = _nat[gr] * _sc
-                    _nt_items.append((_nv, gr, _NW[_tier(_nv - 100.0, 50.0, 20.0)]))
-                _nt_items.sort(key=lambda t: -t[0])
-                _nt = [f"{gr}({GROUP_LABEL[gr]}) {w}" for _v, gr, w in _nt_items]
-                _rk = [t[1] for t in _nt_items].index(g) + 1
-                _rk_txt = "가장 많은" if _rk == 1 else ("가장 적은" if _rk == len(_nt_items) else f"{_rk}번째로 많은")
-                _pos = []
-                for _pn, _ch in list(zip(("태어난 시간", "태어난 날", "태어난 달", "태어난 해"), gans)) + list(zip(("태어난 시간", "태어난 날", "태어난 달", "태어난 해"), jjis)):
-                    if engine.get_color(_ch) == el:
-                        _pos.append(f"{_pn}의 글자 {_ch}")
-                _pos_txt = ", ".join(_pos) if _pos else "사주 여덟 글자의 겉에는 없음(풀이에서 이 기운이 겉에 없다고 말하지 말고 '속에 약하게 있다'는 다른 자료가 있을 때만 그렇게 말함)"
-                base_txt = (base_txt[:-1] + " 타고난 출발점(태어날 때, 사주 여덟 글자만으로 본 다섯 기운, 많은 순서): " + " > ".join(_nt)
-                            + f" — 도움이 되는 기운({GROUP_LABEL[g]})은 이 중 {_rk_txt} 기운이고, 이 기운의 글자는 {_pos_txt}. "
-                            + "사람마다 출발점이 다르고, 이후 흐르는 시간(대운·세운)이 바뀌면서 다섯 기운의 크기가 달라집니다.]")
-            except Exception:
-                pass
+            # 다섯 기운 한눈에: 태어날 때 많은 순서 + 기운별 가장 높은·낮은 나이 + 도움이 되는 기운의 순위와 글자 위치
+            _ages = list(range(by + 5, _ly + 1))   # 태어난 직후 몇 해는 계산 시작 영향이라 높고 낮은 때에서 뺌
+            _five = _five_fact(engine, ds, gans, jjis, g, el,
+                               {gr: [_sm[gr][y - _yrs[0]] for y in _ages] for gr in GROUPS},
+                               [f"{y - by + 1}세 무렵" for y in _ages])
+            if _five:
+                base_txt = base_txt[:-1] + _five + "]"
             # 다섯 기운 각각이 어느 대운에서 평소보다 강하고 약한지 (각 기운 자신의 그림 전체 평균과 견줌)
             _own5 = {gr: sum(_sm[gr][y - _yrs[0]] for y in range(by, _ly + 1)) / float(_ly - by + 1) for gr in GROUPS}
             _MEAN = {"비겁": "동료·친구·자립심", "식상": "표현·재능·활동", "재성": "재물·실행", "관성": "직장·책임·명예", "인성": "배움·문서·남에게 받는 도움"}
