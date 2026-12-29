@@ -59,8 +59,11 @@ except Exception as e:
     st.code(traceback.format_exc())
 
 # 전역 CSS 적용
+PC_PHONE_VIEW = True   # True: PC에서도 감명서를 폰 세로 화면 모양(폭 390px, 투명 바탕)으로 보여 줌. 원래대로 되돌리려면 False
 if hasattr(html_views, 'get_global_css'):
     st.markdown(html_views.get_global_css(), unsafe_allow_html=True)
+    if PC_PHONE_VIEW:
+        st.markdown(html_views.get_global_css().replace("@media screen and (max-width: 700px)", "@media screen") + "<style>@media screen { .report-page { max-width: 390px !important; margin-left: auto !important; margin-right: auto !important; } } @media screen and (min-width: 701px) { .block-container, div[data-testid=\"stAppViewBlockContainer\"], div[data-testid=\"stMainBlockContainer\"] { padding-left: 2rem !important; padding-right: 2rem !important; } }</style>", unsafe_allow_html=True)
 
 # 라디오 버튼 두 줄 UI 강제 보장 및 표지 줄바꿈 방지 CSS
 st.markdown("""
@@ -158,7 +161,7 @@ except Exception as _api_e:
 CLAUDE_MODEL_NAME = "claude-sonnet-5"  #"claude-haiku-4-5-20251001"
 
 # 📄 쪽 맞춤: True면 감명서 완성 후 쪽 끝이 비거나 넘친 대목의 본문 문단 길이를 AI로 다듬음(PDF 만드는 시간이 늘어남). 끄려면 False
-PAGE_FIT_ON = True
+PAGE_FIT_ON = False
 
 def _call_claude(prompt_text, max_tokens=64000):
     if client is None: return "<div style='color:red;'>🚨 Claude 모델이 초기화되지 않았습니다. (ANTHROPIC_API_KEY 확인)</div>"
@@ -3013,12 +3016,13 @@ if st.session_state.get('app_running', False):
                 for _k, _w in enumerate(_keep):
                     text = text.replace(_w, '\uE000%d\uE001' % _k)
                 for _a, _b in (('자리하고 있', '있'), ('자리해 있', '있'), ('자리한', '있는'), ('자리하는', '있는'), ('자리합니다', '있습니다'),
-                               ('자리했', '있었'), ('자리하며', '있으며'), ('자리하고', '있고'), ('자리해', '있어'), ('자리하기', '머물기'), ('자리할', '있을'), ('자리하게', '있게'), ('자리하면', '있으면'), ('자리하여', '있어'), ('자리하지', '있지')):
+                               ('자리했', '있었'), ('자리하며', '있으며'), ('자리하고', '있고'), ('자리해', '있어'), ('자리하기', '머물기'), ('자리할', '있을'), ('자리하게', '있게'), ('자리하면', '있으면'), ('자리하여', '있어'), ('자리하지', '있지'), ('자리하니', '있으니'), ('자리하였', '있었'), ('자리함', '있음'), ('자리하다', '있다'), ('자리하도록', '있도록')):
                     text = text.replace(_a, _b)
                 text = text.replace('자리를 옮', '몸을 옮')
                 for _a, _b in (('자리하던', '있던'), ('자리했던', '있었던'), ('자리 변화', '입지 변화'), ('자리를 다져', '기반을 다져'), ('자리를 만들', '입지를 만들'), ('소통 자리를', '소통 시간을'), ('소통 자리', '소통 시간'), ('모임 자리를', '모임을'), ('모임 자리', '모임'), ('잠자리에 드', '잠에 드'), ('잠자리', '잠')):
                     text = text.replace(_a, _b)
                 _pj = {'가': '이', '는': '은', '를': '을', '와': '과', '로': '으로'}
+                text = re.sub(r'(와|과)의\s*자리(가|는|를)?(?![가-힣])', lambda m: m.group(1) + '의 인연' + {None: '', '가': '이', '는': '은', '를': '을'}[m.group(2)], text)
                 text = re.sub(r'의\s*자리(가|는|를|와|로)(?![가-힣])', lambda m: ' 쪽' + _pj[m.group(1)], text)
                 text = re.sub(r'의\s*자리', ' 쪽', text)
                 text = re.sub(r'자리(가|는|를|와|로)(?![가-힣])', lambda m: '쪽' + _pj[m.group(1)], text)
