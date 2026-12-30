@@ -62,20 +62,20 @@ def get_global_css():
     .color-금 { background: #9E9E9E !important; color: #FFF !important; }
     .color-수 { background: #212121 !important; color: #FFF !important; }
     .result-table { width: 100%; border-collapse: collapse !important; border: 3px solid #3E2723 !important; margin-bottom: 8px; table-layout: fixed; }
-    .result-table td { border: 1px solid #444 !important; padding: 1px 0 !important; text-align: center; vertical-align: middle; font-weight: 500 !important; font-size: 13px; line-height: 1.2 !important; }
+    .result-table td { border: 1px solid #444 !important; padding: 1px 0 !important; text-align: center; vertical-align: middle; font-weight: 500 !important; font-size: 12px; line-height: 1.2 !important; }
     /* 🌟 대운/세운/월운/일운표의 십성·운성·신살 글자를 원국표와 동일한 굵기로 통일 */
     .un-sub-text { font-weight: 500 !important; font-size: 12px; }
     .result-table td[class^='color-'] { font-weight: 900 !important; }
     .ganji-cell-24 { font-size: 24px !important; font-weight: 900 !important; }
     .top-header-cell { background-color: #1A237E !important; height: 30px !important; }
-    .top-header-cell td { background-color: #1A237E !important; color: #FFFFFF !important; font-weight: 900 !important; font-size: 16px !important; border: 1px solid #444 !important; }
-    .header-cell-main, .header-cell-sub { background-color: #E8EAF6 !important; color: #000000 !important; font-weight: 500 !important; font-size: 14px !important; }
+    .top-header-cell td { background-color: #1A237E !important; color: #FFFFFF !important; font-weight: 900 !important; font-size: 14px !important; border: 1px solid #444 !important; }
+    .header-cell-main, .header-cell-sub { background-color: #E8EAF6 !important; color: #000000 !important; font-weight: 500 !important; font-size: 12.5px !important; }
     /* 🌟 AI 통변 페이지 최상단 대제목(main-report-title) 전용 이중선 구분 */
     .main-report-title { text-align: center !important; width: 100% !important; box-sizing: border-box !important; border-bottom: 4px double #1A237E !important; padding-bottom: 10px !important; margin: 0 0 12px 0 !important; }
     /* 📄 감명서 페이지 기본 프레임 (A4 규격) */
     .report-page { width: 210mm; max-width: 100%; margin: 20px auto; background-color: #FFF !important; padding: 6mm 10mm; box-sizing: border-box; color: #000; }
     /* 📱 폰 세로 화면: A4 종이 모양과 VIP 테두리를 없애고 화면 폭에 맞춤 (PDF·인쇄에는 영향 없음) */
-    @media screen and (max-width: 700px) { .report-page { width: 100% !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } .vip-inset-frame { border: none !important; border-radius: 0 !important; padding: 4px 0 !important; box-shadow: none !important; margin-bottom: 0 !important; } .cover-page { width: 100% !important; height: 700px !important; min-height: 700px !important; max-height: 700px !important; page-break-after: always !important; } .cv-box { border: none !important; box-shadow: none !important; border-radius: 0 !important; width: 100% !important; max-width: none !important; padding: 20px 6px !important; } .cover-page h1, .cover-page p, .mob-wrap { white-space: normal !important; word-break: keep-all !important; } .cover-page h1 { font-size: 22px !important; } .cv-org { font-size: 18px !important; } .cv-day { font-size: 15px !important; margin-top: 18px !important; } .main-report-title h2 { font-size: 20px !important; } .pc-only { display: none !important; } .m-only { display: inline !important; } .dw > div:nth-child(n+9) { display: none !important; } .dw > div, .sw > div { flex: 1 1 0 !important; min-width: 0 !important; } .sw > div div { font-size: 9px !important; letter-spacing: -0.8px; white-space: nowrap !important; } .dw > div div { font-size: 10px !important; letter-spacing: -0.5px; } .dw > div div[class*='oh-'], .dw > div div:nth-child(3), .dw > div div:nth-child(4) { }  .master-bar { flex-wrap: wrap !important; white-space: normal !important; font-size: 11px !important; justify-content: flex-start !important; gap: 2px 10px; } .master-bar > div { white-space: nowrap; } .master-bar > .mb-oh { flex: 0 0 100%; } }
+    @media screen and (max-width: 700px) { .report-page { width: 100% !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } .vip-inset-frame { border: none !important; border-radius: 0 !important; padding: 4px 0 !important; box-shadow: none !important; margin-bottom: 0 !important; } .cover-page { width: 100% !important; height: 700px !important; min-height: 700px !important; max-height: 700px !important; page-break-after: always !important; } .cv-box { border: none !important; box-shadow: none !important; border-radius: 0 !important; width: 100% !important; max-width: none !important; padding: 20px 6px !important; } .cover-page h1, .cover-page p, .mob-wrap { white-space: normal !important; word-break: keep-all !important; } .cover-page h1 { font-size: 22px !important; } .cv-org { font-size: 18px !important; } .cv-day { font-size: 15px !important; margin-top: 18px !important; } .main-report-title h2 { font-size: 20px !important; } .pc-only { display: none !important; } .m-only { display: inline !important; } .dw > div:nth-child(n+9) { display: none !important; } .dw > div, .sw > div { flex: 1 1 0 !important; min-width: 0 !important; } .sw > div div { font-size: 9px !important; letter-spacing: -0.8px; white-space: nowrap !important; } .dw > div div { font-size: 9px !important; letter-spacing: -0.5px; } .dw > div div[class*='oh-'], .dw > div div:nth-child(3), .dw > div div:nth-child(4) { }  .master-bar { flex-wrap: wrap !important; white-space: normal !important; font-size: 11px !important; justify-content: flex-start !important; gap: 2px 10px; } .master-bar > div { white-space: nowrap; } .master-bar > .mb-oh { flex: 0 0 100%; } }
         .m-only { display: none; }
     @media screen and (max-width: 700px) { .report-page, .vip-inset-frame, .choyeon-premium-report { background: transparent !important; background-color: transparent !important; } .block-container, div[data-testid="stAppViewBlockContainer"], div[data-testid="stMainBlockContainer"] { padding-left: 2px !important; padding-right: 2px !important; max-width: 100% !important; } }
     /* 🖨️ 인쇄 / PDF 저장 전용 규칙 */
@@ -217,7 +217,7 @@ def format_ai_text_to_html(text, qna_text="", applicant_name="", extra_names=Non
  
 def td_func(val, engine):
     oh = engine.get_color(val)
-    return f"<td class='color-{oh}' style='font-size: 18px; font-weight: 900; border:1px solid #444 !important;'><span style='color:inherit !important;'>{('?' if val in ['?',' ','-'] else val)}</span></td>"
+    return f"<td class='color-{oh}' style='font-size: 17px; font-weight: 900; border:1px solid #444 !important;'><span style='color:inherit !important;'>{('?' if val in ['?',' ','-'] else val)}</span></td>"
  
 def get_personal_cover(version, report_title, u_icon, u_name, u_sol, u_lun, u_time, today_str):
     """1인용 감명서 표준 표지 (전체 나눔명조 강제 통일 + 타이틀 1줄 강제 방어막)"""
@@ -326,14 +326,14 @@ def generate_saju_table_data(gans, jjis, ds, gender, engine):
                  f"<td style='border:1px solid #444;'><span style='color:inherit !important;'>{engine.get_ss(ds, mb)}</span></td>" \
                  f"<td style='border:1px solid #444;'><span style='color:inherit !important;'>{engine.get_ss(ds, yb)}</span></td>"
  
-    jijanggan_html = "".join([f"<td style='padding:0; border:1px solid #444;'><span style='color:inherit !important;'>{engine.get_jijanggan_full(ds, jjis[i])}</span></td>" for i in range(4)])
+    jijanggan_html = "".join([f"<td style='padding:0; border:1px solid #444;'><span style='color:inherit !important;'>{engine.get_jijanggan_full(ds, jjis[i]).replace('font-size:12px','font-size:11px')}</span></td>" for i in range(4)])
  
     ji_rel_rows = ""
     for l_idx, r_idx in enumerate([1, 2, 0, 3]):
         b_bot = "1px solid #444 !important" if l_idx == 3 else "0px solid transparent !important"
         b_top = "0px solid transparent !important"
         cells = "".join([f"<td style='color:{('#D50000' if ci==r_idx else ('#000' if engine.get_ji_rel_cell(jjis[r_idx], jjis[ci], r_idx, ci)!='-' else '#BBB'))}; font-weight:900; border-top:{b_top}; border-bottom:{b_bot}; border-left:1px solid #444 !important; border-right:1px solid #444 !important;'><span style='color:inherit !important;'>{(('' if r_idx==0 else '←')+'('+jjis[r_idx]+')'+('' if r_idx==3 else '→') if ci==r_idx else engine.get_ji_rel_cell(jjis[r_idx], jjis[ci], r_idx, ci))}</span></td>" for ci in range(4)])
-        lbl = f"<td rowspan='4' class='header-cell-main' style='border-right: 1px solid #444 !important; border-left: 1px solid #444 !important; border-bottom: 1px solid #444 !important; border-top: 0px solid transparent !important; font-size:14px !important;'><span style='color:inherit !important;'>합충형파해</span></td>" if l_idx==0 else ""
+        lbl = f"<td rowspan='4' class='header-cell-main' style='border-right: 1px solid #444 !important; border-left: 1px solid #444 !important; border-bottom: 1px solid #444 !important; border-top: 0px solid transparent !important; font-size:12.5px !important;'><span style='color:inherit !important;'>합충형파해</span></td>" if l_idx==0 else ""
         ji_rel_rows += f"<tr style='border:none;'>{lbl}{cells}</tr>"
  
     unsung = "".join([f"<td style='color:#0D47A1; border:1px solid #444 !important;'><span style='color:inherit !important;'>{engine.get_unsung(ds, jjis[i])}</span></td>" for i in range(4)])
@@ -380,16 +380,16 @@ def generate_saju_table_data(gans, jjis, ds, gender, engine):
             <td style='border:1px solid #444; color:#FFFFFF !important; font-weight:900;'><span style='color:#FFFFFF !important;'>월주</span></td>
             <td style='border:1px solid #444; color:#FFFFFF !important; font-weight:900;'><span style='color:#FFFFFF !important;'>년주</span></td>
         </tr>
-        <tr><td class='header-cell-main' style='border:1px solid #444; background:#f5f5f5; font-weight:900; font-size:14px !important;'><span style='color:inherit !important;'>천간합충<span class='pc-only'>극</span></span></td>{gan_rel}</tr>
-        <tr><td class='header-cell-main' style='border:1px solid #444; background:#f5f5f5; font-weight:900; font-size:14px !important;'><span style='color:inherit !important;'>천간십성</span></td>{gan_ss}</tr>
-        <tr><td class='header-cell-main' style='border:1px solid #444; background:#E8EAF6; color:#1A237E; font-weight:900; font-size:14px !important;'><span style='color:inherit !important;'>천간</span></td>{gan_row_html}</tr>
-        <tr><td class='header-cell-main' style='border:1px solid #444; background:#E8EAF6; color:#1A237E; font-weight:900; font-size:14px !important;'><span style='color:inherit !important;'>지지</span></td>{ji_row_html}</tr>
-        <tr><td class='header-cell-main' style='border:1px solid #444; background:#f5f5f5; font-weight:900; font-size:14px !important;'><span style='color:inherit !important;'>지지십성</span></td>{ji_ss_html}</tr>
-        <tr><td class='header-cell-main' style='padding:0; border:1px solid #444; background:#f5f5f5; font-weight:900; font-size:14px !important;'><span style='color:inherit !important;'>지장간</span></td>{jijanggan_html}</tr>
+        <tr><td class='header-cell-main' style='border:1px solid #444; background:#f5f5f5; font-weight:900; font-size:12.5px !important;'><span style='color:inherit !important;'>천간합충<span class='pc-only'>극</span></span></td>{gan_rel}</tr>
+        <tr><td class='header-cell-main' style='border:1px solid #444; background:#f5f5f5; font-weight:900; font-size:12.5px !important;'><span style='color:inherit !important;'>천간십성</span></td>{gan_ss}</tr>
+        <tr><td class='header-cell-main' style='border:1px solid #444; background:#E8EAF6; color:#1A237E; font-weight:900; font-size:12.5px !important;'><span style='color:inherit !important;'>천간</span></td>{gan_row_html}</tr>
+        <tr><td class='header-cell-main' style='border:1px solid #444; background:#E8EAF6; color:#1A237E; font-weight:900; font-size:12.5px !important;'><span style='color:inherit !important;'>지지</span></td>{ji_row_html}</tr>
+        <tr><td class='header-cell-main' style='border:1px solid #444; background:#f5f5f5; font-weight:900; font-size:12.5px !important;'><span style='color:inherit !important;'>지지십성</span></td>{ji_ss_html}</tr>
+        <tr><td class='header-cell-main' style='padding:0; border:1px solid #444; background:#f5f5f5; font-weight:900; font-size:12.5px !important;'><span style='color:inherit !important;'>지장간</span></td>{jijanggan_html}</tr>
         {ji_rel_rows}
-        <tr><td class='header-cell-main' style='border:1px solid #444 !important; background:#f5f5f5; font-weight:900; font-size:14px !important;'><span style='color:inherit !important;'>십이운성</span></td>{unsung}</tr>
-        <tr><td class='header-cell-main' style='border:1px solid #444 !important; background:#f5f5f5; font-weight:900; font-size:14px !important;'><span style='color:inherit !important;'>십이신살</span></td>{d_shinsal_tds}</tr>
-        <tr><td class='header-cell-main' style='border:1px solid #444 !important; background:#f5f5f5; font-weight:900; font-size:14px !important;'><span style='color:inherit !important;'>일반신살</span></td>{gen_shinsal}</tr>
+        <tr><td class='header-cell-main' style='border:1px solid #444 !important; background:#f5f5f5; font-weight:900; font-size:12.5px !important;'><span style='color:inherit !important;'>십이운성</span></td>{unsung}</tr>
+        <tr><td class='header-cell-main' style='border:1px solid #444 !important; background:#f5f5f5; font-weight:900; font-size:12.5px !important;'><span style='color:inherit !important;'>십이신살</span></td>{d_shinsal_tds}</tr>
+        <tr><td class='header-cell-main' style='border:1px solid #444 !important; background:#f5f5f5; font-weight:900; font-size:12.5px !important;'><span style='color:inherit !important;'>일반신살</span></td>{gen_shinsal}</tr>
     </table>
     """
     table_html = table_html.replace('방합(기세)', "방합<span class='pc-only'>(기세)</span>")
@@ -411,7 +411,7 @@ def get_master_bar(calc_d, m, f, e, mtl, w, guiin, n_gong, i_gong, samjae_color,
         if _re.search(r'희신\([^)]*조후 보충[^)]*\)=', str(yongshin_text)):
             _hs = f"{_hs}(조후)"
         _ys_row = f"""
-    <div style='border:2px solid #3E2723; margin-top:6px; padding:6px 8px; font-weight:500; font-size:12px; border-radius:8px; text-align:center;'>
+    <div style='border:2px solid #3E2723; margin-top:6px; padding:6px 8px; font-weight:500; font-size:11px; border-radius:8px; text-align:center;'>
         ⭐ 용신: {_yong} &nbsp;|&nbsp; 희신: {_hs} &nbsp;|&nbsp; 기신: {_pick('기신')} &nbsp;|&nbsp; 구신: {_pick('구신')} &nbsp;|&nbsp; 한신: {_pick('한신')}
     </div>"""
     _gm_oh = {'子': '水', '寅': '木', '辰': '土', '午': '火', '申': '金'}.get(str(i_gong)[:1], '')
@@ -542,12 +542,12 @@ def get_wolun_cell(tm, ss_gan, gan, gan_cls, ji, ji_cls, ss_ji, unsung, y_shinsa
 
     return f"""
     <div style='flex:1; border-left:{b_left}; text-align:center; padding-bottom:3px; background-color:{bg_col};'>
-        <div style='background-color:#3E2723; color:#FFFFFF; font-weight:500; padding:4px 0; font-size:11px; white-space:nowrap; border-bottom:1px solid #ccc;'>{tm}<span>월</span></div>
-        <div class='un-sub-text' style='padding:2px; font-size:12px;'>{ss_gan}</div>
-        <div class='{gan_cls}' style='font-size:16px; font-weight:900;'>{gan}</div>
-        <div class='{ji_cls}' style='font-size:16px; font-weight:900;'>{ji}</div>
-        <div class='un-sub-text' style='font-size:10px; border-top:1px solid #ccc;'>{u_val}</div>
-        <div class='un-sub-text' style='font-size:10px; color:#1565C0; border-top:1px solid #ccc;'>{d_val}</div>
+        <div style='background-color:#3E2723; color:#FFFFFF; font-weight:500; padding:4px 0; font-size:10px; white-space:nowrap; border-bottom:1px solid #ccc;'>{tm}<span>월</span></div>
+        <div class='un-sub-text' style='padding:2px; font-size:10px;'>{ss_gan}</div>
+        <div class='{gan_cls}' style='font-size:14px; font-weight:900;'>{gan}</div>
+        <div class='{ji_cls}' style='font-size:14px; font-weight:900;'>{ji}</div>
+        <div class='un-sub-text' style='font-size:9px; border-top:1px solid #ccc;'>{u_val}</div>
+        <div class='un-sub-text' style='font-size:9px; color:#1565C0; border-top:1px solid #ccc;'>{d_val}</div>
     </div>
     """
  
