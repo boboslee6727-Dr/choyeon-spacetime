@@ -2987,6 +2987,9 @@ if st.session_state.get('app_running', False):
             clean_report_html = clean_report_html.replace("잠나 책상", "잠자리나 책상")
             clean_report_html = clean_report_html.replace("거리감을로", "거리감으로")
             clean_report_html = clean_report_html.replace("사주 타고난 사주와", "타고난 사주와")
+            clean_report_html = clean_report_html.replace("잠가 한결", "잠자리가 한결")
+            clean_report_html = clean_report_html.replace("모임든", "모임이든")
+            clean_report_html = clean_report_html.replace(" 배움공망'의", " '배움공망'의")
             clean_report_html = _DQ_PROT.sub(
                 lambda m: m.group(1) if m.group(1) else ('>' + m.group(2) + '<' if _TITLE_RE.match(m.group(2)) else '>' + _DQ_RE.sub(_dq_sub, m.group(2)) + '<'),
                 clean_report_html)
