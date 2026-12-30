@@ -6093,7 +6093,7 @@ def get_ilju_master_prompt_context(user_ilju_key, choyeon_db, gender=None):
 신살·귀인의 이름은 이 신청자의 신살 자료에 적힌 것만 쓰고, 이 일주 자료에만 있고 신살 자료에 없는 이름은 글에 쓰지 않습니다.
 """
 
-def get_ilju_extra_context(user_ilju_key, choyeon_db, gender=None):
+def get_ilju_extra_context(user_ilju_key, choyeon_db, gender=None, allowed_shinsal=None):
     """일주 심화 자료(직업·연애/결혼·육친·학업/부모덕·일지 운성·운별 예고·신살별 풀이)를 성별에 맞게 묶어 돌려준다."""
     d = choyeon_db.get("ilju_full_master", {}).get(user_ilju_key, {})
     if not d or "career" not in d:
@@ -6122,7 +6122,7 @@ def get_ilju_extra_context(user_ilju_key, choyeon_db, gender=None):
     if not is_f and f.get("자식_남명"): fm.append(f"자식(남명): {f['자식_남명']}")
     if not is_m and f.get("자식_여명"): fm.append(f"자식(여명): {f['자식_여명']}")
     rv = pick(r, ["길운", "조심운", "건강"], "남명", "여명")
-    sdt = " / ".join(f"{k}: {v}" for k, v in sd.items())
+    sdt = " / ".join(f"{k}: {v}" for k, v in sd.items() if allowed_shinsal is None or re.sub(r"\(.*?\)", "", k) in str(allowed_shinsal))
     return f"""
 📚 [일주 심화 자료 - {user_ilju_key}일주 · {sx or '성별 미상'} 기준]
 - 직업: {ch}
