@@ -3133,6 +3133,8 @@ if st.session_state.get('app_running', False):
                 _parts[_i] = _t
             clean_report_html = "".join(_parts)
             clean_report_html = re.sub(r"(?<![가-힣])자형(?![가-힣]*(?:활동|[을를은는이가도]?\s*(?:있|없)))(?![^<>]*</t[dh]>)", "같은 글자가 겹친 흐름", clean_report_html)
+            _NUM_PROT = re.compile(r'(<(?:table|svg|style|script)\b.*?</(?:table|svg|style|script)>)|>([^<]+)<', re.S)
+            clean_report_html = _NUM_PROT.sub(lambda m: m.group(0) if m.group(1) else ">" + re.sub(r"\(?\d{1,2}/\d{1,2}(?:~\d{1,2}/\d{1,2})?\)?|\d[\d,]*(?:\.\d+)?(?:퍼센트|%|세|년|월|일|원|번째|번|가지|개|시|분)", lambda d: d.group(0) if "/" in d.group(0) else "<span style='white-space:nowrap;'>" + d.group(0) + "</span>", m.group(2)) + "<", clean_report_html)
 
         # 2. 🛡️ 마크다운 코드블록/문단 오인 방지용 정밀 트림
         #    (a) 각 줄 시작 부분의 4칸 이상 공백/탭 제거 (들여쓰기 → 코드블록 오인 차단)
