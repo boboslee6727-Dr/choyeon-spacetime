@@ -62,13 +62,14 @@ def get_global_css():
     .color-금 { background: #9E9E9E !important; color: #FFF !important; }
     .color-수 { background: #212121 !important; color: #FFF !important; }
     .result-table { width: 100%; border-collapse: collapse !important; border: 3px solid #3E2723 !important; margin-bottom: 8px; table-layout: fixed; }
-    .result-table td { border: 1px solid #444 !important; padding: 1px 0 !important; text-align: center; vertical-align: middle; font-weight: 900 !important; font-size: 13px; line-height: 1.2 !important; }
+    .result-table td { border: 1px solid #444 !important; padding: 1px 0 !important; text-align: center; vertical-align: middle; font-weight: 500 !important; font-size: 13px; line-height: 1.2 !important; }
     /* 🌟 대운/세운/월운/일운표의 십성·운성·신살 글자를 원국표와 동일한 굵기로 통일 */
     .un-sub-text { font-weight: 900 !important; font-size: 13px !important; }
+    .result-table td[class^='color-'] { font-weight: 900 !important; }
     .ganji-cell-24 { font-size: 24px !important; font-weight: 900 !important; }
     .top-header-cell { background-color: #1A237E !important; height: 30px !important; }
     .top-header-cell td { background-color: #1A237E !important; color: #FFFFFF !important; font-weight: 900 !important; font-size: 16px !important; border: 1px solid #444 !important; }
-    .header-cell-main, .header-cell-sub { background-color: #E8EAF6 !important; color: #000000 !important; font-weight: 900 !important; font-size: 14px !important; }
+    .header-cell-main, .header-cell-sub { background-color: #E8EAF6 !important; color: #000000 !important; font-weight: 500 !important; font-size: 14px !important; }
     /* 🌟 AI 통변 페이지 최상단 대제목(main-report-title) 전용 이중선 구분 */
     .main-report-title { text-align: center !important; width: 100% !important; box-sizing: border-box !important; border-bottom: 4px double #1A237E !important; padding-bottom: 10px !important; margin: 0 0 12px 0 !important; }
     /* 📄 감명서 페이지 기본 프레임 (A4 규격) */
@@ -155,20 +156,20 @@ def format_ai_text_to_html(text, qna_text="", applicant_name="", extra_names=Non
         
         line_formatted = re.sub(r'^<b>\s*(\d+[.)]\s.*?)\s*</b>\s*$', r'\1', line_formatted)   # **2. 제목**처럼 굵게 감싸 온 번호 제목은 굵게를 벗겨 제목으로 처리
         if re.match(r'^\d+\.\s*', line_formatted):
-            html_lines.append(f"<div class='ai-title-l1' style='font-size: 22px !important; font-weight: 900 !important; color: #000000 !important; text-align: left !important; margin-top: 30px !important; margin-bottom: 14px !important; border-bottom: 3px solid #000000 !important; padding-bottom: 10px !important; letter-spacing: -0.5px !important; line-height: 1.4 !important; display: block !important; width: 100% !important; font-family: \"Noto Serif KR\", serif !important;'><b>{line_formatted}</b></div>")
+            html_lines.append(f"<div class='ai-title-l1' style='font-size: min(22px, 4.6vw) !important; font-weight: 900 !important; color: #000000 !important; text-align: left !important; margin-top: 30px !important; margin-bottom: 14px !important; border-bottom: 3px solid #000000 !important; padding-bottom: 10px !important; letter-spacing: -0.5px !important; line-height: 1.4 !important; display: block !important; width: 100% !important; font-family: \"Noto Serif KR\", serif !important;'><b>{line_formatted}</b></div>")
         elif re.match(r'^\d+\)\s*', line_formatted):
-            html_lines.append(f"<div class='sub-title' style='font-size: 20px !important; font-weight: 800 !important; color: #1A237E !important; margin-top: 24px !important; margin-bottom: 6px !important; line-height: 1.4 !important; font-family: \"Noto Serif KR\", serif !important; display: block !important;'><b>{line_formatted}</b></div>")
+            html_lines.append(f"<div class='sub-title' style='font-size: min(20px, 4.2vw) !important; font-weight: 800 !important; color: #1A237E !important; margin-top: 24px !important; margin-bottom: 6px !important; line-height: 1.4 !important; font-family: \"Noto Serif KR\", serif !important; display: block !important;'><b>{line_formatted}</b></div>")
 
         elif re.match(r'^\(\d+\)\s*', line_formatted) or re.match(r'^\[\d+\]\s*', line_formatted):
             split = _split_title_body(line_formatted)
             if split:
                 title, body = split.group(1), split.group(2)
-                html_lines.append(f"<div style='font-size: 18px !important; font-weight: 800 !important; color: #1A237E !important; line-height: 1.45 !important; margin-top: 20px !important; margin-bottom: 6px !important; font-family: \"Noto Serif KR\", serif !important; display: block !important; text-wrap: balance !important; word-break: keep-all !important;'>{title}</div>")
+                html_lines.append(f"<div style='font-size: min(18px, 3.9vw) !important; font-weight: 800 !important; color: #1A237E !important; line-height: 1.45 !important; margin-top: 20px !important; margin-bottom: 6px !important; font-family: \"Noto Serif KR\", serif !important; display: block !important; text-wrap: balance !important; word-break: keep-all !important;'>{title}</div>")
                 html_lines.append(f"<p class='ai-body-p' style='font-size: 16px !important; font-weight: 500 !important; line-height: 1.85 !important; color: #1A1A1A !important; text-align: justify !important; text-indent: 1.0em !important; margin-bottom: 12px !important; margin-top: 0 !important; font-family: \"Noto Serif KR\", serif !important;'>{body}</p>")
             elif len(re.sub(r'<[^>]*>', '', line_formatted)) > 60:
                 html_lines.append(f"<p class='ai-body-p' style='font-size: 16px !important; font-weight: 500 !important; line-height: 1.85 !important; color: #1A1A1A !important; text-align: justify !important; text-indent: 1.0em !important; margin-bottom: 12px !important; margin-top: 0 !important; font-family: \"Noto Serif KR\", serif !important;'>{line_formatted}</p>")
             else:
-                html_lines.append(f"<div style='font-size: 18px !important; font-weight: 800 !important; color: #1A237E !important; line-height: 1.45 !important; margin-top: 20px !important; margin-bottom: 6px !important; font-family: \"Noto Serif KR\", serif !important; display: block !important; text-wrap: balance !important; word-break: keep-all !important;'>{line_formatted}</div>")
+                html_lines.append(f"<div style='font-size: min(18px, 3.9vw) !important; font-weight: 800 !important; color: #1A237E !important; line-height: 1.45 !important; margin-top: 20px !important; margin-bottom: 6px !important; font-family: \"Noto Serif KR\", serif !important; display: block !important; text-wrap: balance !important; word-break: keep-all !important;'>{line_formatted}</div>")
 
         elif re.match(r'^[①②③④⑤⑥⑦⑧⑨⑩]\s*', line_formatted):
             split = _split_title_body(line_formatted)
@@ -183,10 +184,10 @@ def format_ai_text_to_html(text, qna_text="", applicant_name="", extra_names=Non
             split = _split_title_body(line_formatted)
             if split:
                 title, body = split.group(1), split.group(2)
-                html_lines.append(f"<div style='font-size: 16px !important; font-weight: 700 !important; color: #3F51B5 !important; margin-top: 16px !important; margin-bottom: 6px !important; line-height: 1.45 !important; font-family: \"Noto Serif KR\", serif !important; display: block !important;'><b>{title}</b></div>")
+                html_lines.append(f"<div style='font-size: min(16px, 3.7vw) !important; font-weight: 700 !important; color: #3F51B5 !important; margin-top: 16px !important; margin-bottom: 6px !important; line-height: 1.45 !important; font-family: \"Noto Serif KR\", serif !important; display: block !important;'><b>{title}</b></div>")
                 html_lines.append(f"<p class='ai-body-p' style='font-size: 16px !important; font-weight: 500 !important; line-height: 1.85 !important; color: #1A1A1A !important; text-align: justify !important; text-indent: 1.0em !important; margin-bottom: 12px !important; margin-top: 0 !important; font-family: \"Noto Serif KR\", serif !important;'>{body}</p>")
             else:
-                html_lines.append(f"<div style='font-size: 16px !important; font-weight: 700 !important; color: #3F51B5 !important; margin-top: 16px !important; margin-bottom: 6px !important; line-height: 1.45 !important; font-family: \"Noto Serif KR\", serif !important; display: block !important;'><b>{line_formatted}</b></div>")
+                html_lines.append(f"<div style='font-size: min(16px, 3.7vw) !important; font-weight: 700 !important; color: #3F51B5 !important; margin-top: 16px !important; margin-bottom: 6px !important; line-height: 1.45 !important; font-family: \"Noto Serif KR\", serif !important; display: block !important;'><b>{line_formatted}</b></div>")
 
         else:
             html_lines.append(f"<p class='ai-body-p' style='font-size: 16px !important; font-weight: 500 !important; line-height: 1.85 !important; color: #1A1A1A !important; text-align: justify !important; text-indent: 1.0em !important; margin-bottom: 12px !important; margin-top: 0 !important; font-family: \"Noto Serif KR\", serif !important;'>{line_formatted}</p>")
@@ -397,13 +398,13 @@ def get_master_bar(calc_d, m, f, e, mtl, w, guiin, n_gong, i_gong, samjae_color,
         if _re.search(r'희신\([^)]*조후 보충[^)]*\)=', str(yongshin_text)):
             _hs = f"{_hs}(조후)"
         _ys_row = f"""
-    <div style='border:2px solid #3E2723; margin-top:6px; padding:6px 8px; font-weight:900; font-size:12px; border-radius:8px; text-align:center;'>
+    <div style='border:2px solid #3E2723; margin-top:6px; padding:6px 8px; font-weight:500; font-size:12px; border-radius:8px; text-align:center;'>
         ⭐ 용신: {_yong} &nbsp;|&nbsp; 희신: {_hs} &nbsp;|&nbsp; 기신: {_pick('기신')} &nbsp;|&nbsp; 구신: {_pick('구신')} &nbsp;|&nbsp; 한신: {_pick('한신')}
     </div>"""
     _gm_oh = {'子': '水', '寅': '木', '辰': '土', '午': '火', '申': '金'}.get(str(i_gong)[:1], '')
     _gm_oh = f" (오행 {_gm_oh})" if _gm_oh else ""
     return f"""
-    <div class='master-bar' style='border:2px solid #3E2723; margin-top:8px; padding:8px; display:flex; justify-content:space-between; font-weight:900; font-size:12px; border-radius:8px; white-space:nowrap;'>
+    <div class='master-bar' style='border:2px solid #3E2723; margin-top:8px; padding:8px; display:flex; justify-content:space-between; font-weight:500; font-size:12px; border-radius:8px; white-space:nowrap;'>
         <div class='pc-only' style='display:block;'>🔢 대운수: {calc_d}</div>
         <div class='mb-oh'>💥 오행: 木({m}) 火({f}) 土({e}) 金({mtl}) 水({w})</div>
         <div>🌟 천을귀인: {guiin}</div>
