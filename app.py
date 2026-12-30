@@ -2134,7 +2134,7 @@ if st.session_state.get('app_running', False):
             try:
                 import flow_chart as _fc
                 _md = ("life" if "1-1" in _up else "daewun" if "1-2" in _up else "month" if "1-3" in _up else "week" if "1-4" in _up else None)
-                if not _md or str(_up).startswith("5-"):
+                if not _md or _md == "daewun" or str(_up).startswith("5-"):
                     return "(해당 없음)"
                 _wk = engine.get_weekly_calendar_data(selected_target_date, ds_hanja, yb, db) if (_md == "week" and hasattr(engine, 'get_weekly_calendar_data')) else None
                 return _fc.yong_flow_fact(engine, ds_hanja, gans, jjis, int(sol_y), daewun_data_list, _md, curr_year,
@@ -2543,7 +2543,6 @@ if st.session_state.get('app_running', False):
             {info_h}
             {table_html}
             {master_bar_html}
-            {flow_html}
             <div style='break-before: page; page-break-before: always;'></div>
             """
             body_content = f"{_top_12}{formatted_ai}{closing_part}"
