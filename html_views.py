@@ -53,7 +53,7 @@ def get_global_css():
     .vip-inset-frame { border: 2px solid #3E2723 !important; border-radius: 12px !important; padding: 20px 25px !important; background-color: #FFFFFF !important; box-shadow: 0 4px 10px rgba(0,0,0,0.05); margin-bottom: 20px; }
     .content-box-loose { margin-bottom: 25px !important; }
     /* 🛡️ 본문 p태그와 표지 p태그 충돌 방지 */
-    .ai-body-p, .report-page:not(.cover-page) p { font-size: 15px !important; font-weight: 500 !important; line-height: 1.85 !important; color: #1A1A1A !important; text-align: var(--body-align, justify) !important; text-justify: inter-character !important; text-indent: 1.0em !important; margin-bottom: 12px !important; word-break: break-all !important; }
+    .ai-body-p, .report-page:not(.cover-page) p { font-size: 14.5px !important; font-weight: 500 !important; line-height: 1.85 !important; color: #1A1A1A !important; text-align: var(--body-align, justify) !important; text-justify: inter-character !important; text-indent: 1.0em !important; margin-bottom: 12px !important; word-break: break-all !important; }
     /* 그림 속 작은 글자는 명조체보다 또렷한 고딕체로 (표·본문은 그대로 명조체) */
     .report-page:not(.cover-page) svg text { font-family: 'Nanum Gothic', sans-serif !important; }
     .color-목 { background: #2E7D32 !important; color: #FFF !important; }
@@ -158,25 +158,25 @@ def format_ai_text_to_html(text, qna_text="", applicant_name="", extra_names=Non
         if re.match(r'^\d+\.\s*', line_formatted):
             html_lines.append(f"<div class='ai-title-l1' style='font-size: min(20px, 4.2vw) !important; font-weight: 900 !important; color: #000000 !important; text-align: left !important; margin-top: 30px !important; margin-bottom: 14px !important; border-bottom: 3px solid #000000 !important; padding-bottom: 10px !important; letter-spacing: -0.5px !important; line-height: 1.4 !important; display: block !important; width: 100% !important; font-family: \"Noto Serif KR\", serif !important;'><b>{line_formatted}</b></div>")
         elif re.match(r'^\d+\)\s*', line_formatted):
-            html_lines.append(f"<div class='sub-title' style='font-size: min(18px, 3.8vw) !important; font-weight: 800 !important; color: #1A237E !important; margin-top: 24px !important; margin-bottom: 6px !important; line-height: 1.4 !important; font-family: \"Noto Serif KR\", serif !important; display: block !important;'><b>{line_formatted}</b></div>")
+            html_lines.append(f"<div class='sub-title' style='font-size: min(17px, 4.0vw) !important; font-weight: 800 !important; color: #1A237E !important; margin-top: 24px !important; margin-bottom: 6px !important; line-height: 1.4 !important; font-family: \"Noto Serif KR\", serif !important; display: block !important;'><b>{line_formatted}</b></div>")
 
         elif re.match(r'^\(\d+\)\s*', line_formatted) or re.match(r'^\[\d+\]\s*', line_formatted):
             split = _split_title_body(line_formatted)
             if split:
                 title, body = split.group(1), split.group(2)
-                html_lines.append(f"<div style='font-size: min(17px, 3.6vw) !important; font-weight: 800 !important; color: #1A237E !important; line-height: 1.45 !important; margin-top: 20px !important; margin-bottom: 6px !important; font-family: \"Noto Serif KR\", serif !important; display: block !important; text-wrap: balance !important; word-break: keep-all !important;'><b>{title}</b></div>")
-                html_lines.append(f"<p class='ai-body-p' style='font-size: 15px !important; font-weight: 500 !important; line-height: 1.85 !important; color: #1A1A1A !important; text-align: justify !important; text-indent: 1.0em !important; margin-bottom: 12px !important; margin-top: 0 !important; font-family: \"Noto Serif KR\", serif !important;'>{body}</p>")
+                html_lines.append(f"<div style='font-size: min(16px, 3.9vw) !important; font-weight: 800 !important; color: #1A237E !important; line-height: 1.45 !important; margin-top: 20px !important; margin-bottom: 6px !important; font-family: \"Noto Serif KR\", serif !important; display: block !important; text-wrap: balance !important; word-break: keep-all !important;'><b>{title}</b></div>")
+                html_lines.append(f"<p class='ai-body-p' style='font-size: 14.5px !important; font-weight: 500 !important; line-height: 1.85 !important; color: #1A1A1A !important; text-align: justify !important; text-indent: 1.0em !important; margin-bottom: 12px !important; margin-top: 0 !important; font-family: \"Noto Serif KR\", serif !important;'>{body}</p>")
             elif len(re.sub(r'<[^>]*>', '', line_formatted)) > 60:
-                html_lines.append(f"<p class='ai-body-p' style='font-size: 15px !important; font-weight: 500 !important; line-height: 1.85 !important; color: #1A1A1A !important; text-align: justify !important; text-indent: 1.0em !important; margin-bottom: 12px !important; margin-top: 0 !important; font-family: \"Noto Serif KR\", serif !important;'>{line_formatted}</p>")
+                html_lines.append(f"<p class='ai-body-p' style='font-size: 14.5px !important; font-weight: 500 !important; line-height: 1.85 !important; color: #1A1A1A !important; text-align: justify !important; text-indent: 1.0em !important; margin-bottom: 12px !important; margin-top: 0 !important; font-family: \"Noto Serif KR\", serif !important;'>{line_formatted}</p>")
             else:
-                html_lines.append(f"<div style='font-size: min(17px, 3.6vw) !important; font-weight: 800 !important; color: #1A237E !important; line-height: 1.45 !important; margin-top: 20px !important; margin-bottom: 6px !important; font-family: \"Noto Serif KR\", serif !important; display: block !important; text-wrap: balance !important; word-break: keep-all !important;'><b>{line_formatted}</b></div>")
+                html_lines.append(f"<div style='font-size: min(16px, 3.9vw) !important; font-weight: 800 !important; color: #1A237E !important; line-height: 1.45 !important; margin-top: 20px !important; margin-bottom: 6px !important; font-family: \"Noto Serif KR\", serif !important; display: block !important; text-wrap: balance !important; word-break: keep-all !important;'><b>{line_formatted}</b></div>")
 
         elif re.match(r'^[①②③④⑤⑥⑦⑧⑨⑩]\s*', line_formatted):
             split = _split_title_body(line_formatted)
             if split:
                 title, body = split.group(1), split.group(2)
                 html_lines.append(f"<div style='font-size: 16px !important; font-weight: 700 !important; color: #1A237E !important; margin-top: 16px !important; margin-bottom: 6px !important; line-height: 1.45 !important; font-family: \"Noto Serif KR\", serif !important; display: block !important;'><b>{title}</b></div>")
-                html_lines.append(f"<p class='ai-body-p' style='font-size: 15px !important; font-weight: 500 !important; line-height: 1.85 !important; color: #1A1A1A !important; text-align: justify !important; text-indent: 1.0em !important; margin-bottom: 12px !important; margin-top: 0 !important; font-family: \"Noto Serif KR\", serif !important;'>{body}</p>")
+                html_lines.append(f"<p class='ai-body-p' style='font-size: 14.5px !important; font-weight: 500 !important; line-height: 1.85 !important; color: #1A1A1A !important; text-align: justify !important; text-indent: 1.0em !important; margin-bottom: 12px !important; margin-top: 0 !important; font-family: \"Noto Serif KR\", serif !important;'>{body}</p>")
             else:
                 html_lines.append(f"<div style='font-size: 16px !important; font-weight: 700 !important; color: #1A237E !important; margin-top: 16px !important; margin-bottom: 6px !important; line-height: 1.45 !important; font-family: \"Noto Serif KR\", serif !important; display: block !important;'><b>{line_formatted}</b></div>")
 
@@ -184,13 +184,13 @@ def format_ai_text_to_html(text, qna_text="", applicant_name="", extra_names=Non
             split = _split_title_body(line_formatted)
             if split:
                 title, body = split.group(1), split.group(2)
-                html_lines.append(f"<div style='font-size: min(15px, 3.5vw) !important; font-weight: 700 !important; color: #3F51B5 !important; margin-top: 16px !important; margin-bottom: 6px !important; line-height: 1.45 !important; font-family: \"Noto Serif KR\", serif !important; display: block !important;'><b>{title}</b></div>")
-                html_lines.append(f"<p class='ai-body-p' style='font-size: 15px !important; font-weight: 500 !important; line-height: 1.85 !important; color: #1A1A1A !important; text-align: justify !important; text-indent: 1.0em !important; margin-bottom: 12px !important; margin-top: 0 !important; font-family: \"Noto Serif KR\", serif !important;'>{body}</p>")
+                html_lines.append(f"<div style='font-size: min(15px, 3.85vw) !important; font-weight: 700 !important; color: #3F51B5 !important; margin-top: 16px !important; margin-bottom: 6px !important; line-height: 1.45 !important; font-family: \"Noto Serif KR\", serif !important; display: block !important;'><b>{title}</b></div>")
+                html_lines.append(f"<p class='ai-body-p' style='font-size: 14.5px !important; font-weight: 500 !important; line-height: 1.85 !important; color: #1A1A1A !important; text-align: justify !important; text-indent: 1.0em !important; margin-bottom: 12px !important; margin-top: 0 !important; font-family: \"Noto Serif KR\", serif !important;'>{body}</p>")
             else:
-                html_lines.append(f"<div style='font-size: min(15px, 3.5vw) !important; font-weight: 700 !important; color: #3F51B5 !important; margin-top: 16px !important; margin-bottom: 6px !important; line-height: 1.45 !important; font-family: \"Noto Serif KR\", serif !important; display: block !important;'><b>{line_formatted}</b></div>")
+                html_lines.append(f"<div style='font-size: min(15px, 3.85vw) !important; font-weight: 700 !important; color: #3F51B5 !important; margin-top: 16px !important; margin-bottom: 6px !important; line-height: 1.45 !important; font-family: \"Noto Serif KR\", serif !important; display: block !important;'><b>{line_formatted}</b></div>")
 
         else:
-            html_lines.append(f"<p class='ai-body-p' style='font-size: 15px !important; font-weight: 500 !important; line-height: 1.85 !important; color: #1A1A1A !important; text-align: justify !important; text-indent: 1.0em !important; margin-bottom: 12px !important; margin-top: 0 !important; font-family: \"Noto Serif KR\", serif !important;'>{line_formatted}</p>")
+            html_lines.append(f"<p class='ai-body-p' style='font-size: 14.5px !important; font-weight: 500 !important; line-height: 1.85 !important; color: #1A1A1A !important; text-align: justify !important; text-indent: 1.0em !important; margin-bottom: 12px !important; margin-top: 0 !important; font-family: \"Noto Serif KR\", serif !important;'>{line_formatted}</p>")
 
     parsed_content = "\n".join(html_lines)
     # 소제목(1)·①·◆ 이 쪽 맨 아래에 홀로 남지 않도록 다음 글과 붙여 둠
@@ -843,7 +843,7 @@ def get_external_raw_text_box(other_text):
     if not paragraphs:
         paragraphs = [raw]
     para_html = "".join([
-        f"<p class='ai-body-p' style='font-size: 15px !important; font-weight: 500 !important; line-height: 1.85 !important; color: #1A1A1A !important; text-align: justify !important; text-indent: 1.0em !important; margin-bottom: 12px !important; margin-top: 0 !important; font-family: \"Noto Serif KR\", serif !important;'>{p.replace(chr(10), ' ')}</p>"
+        f"<p class='ai-body-p' style='font-size: 14.5px !important; font-weight: 500 !important; line-height: 1.85 !important; color: #1A1A1A !important; text-align: justify !important; text-indent: 1.0em !important; margin-bottom: 12px !important; margin-top: 0 !important; font-family: \"Noto Serif KR\", serif !important;'>{p.replace(chr(10), ' ')}</p>"
         for p in paragraphs
     ])
     return f"""
