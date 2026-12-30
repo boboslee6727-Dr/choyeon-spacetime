@@ -2413,7 +2413,7 @@ if st.session_state.get('app_running', False):
             target_prompt = getattr(prompts, prompt_var_name, "")
 
         if hasattr(engine, 'build_shinsal_dict_str'):
-            prompt_data["shinsal_dict_str"] = engine.build_shinsal_dict_str(" ".join(str(_v) for _v in prompt_data.values() if isinstance(_v, str)))
+            prompt_data["shinsal_dict_str"] = engine.build_shinsal_dict_str(" ".join(str(_v) for _k, _v in prompt_data.items() if isinstance(_v, str) and _k != "ilju_master_prompt_context"))
         formatted_prompt = target_prompt.format_map(SafeDict(prompt_data))
 
         # 🆕 관리자가 입력한 'AI 수정 지시사항'을 실제로 프롬프트에 반영
