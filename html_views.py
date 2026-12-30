@@ -64,7 +64,7 @@ def get_global_css():
     .result-table { width: 100%; border-collapse: collapse !important; border: 3px solid #3E2723 !important; margin-bottom: 8px; table-layout: fixed; }
     .result-table td { border: 1px solid #444 !important; padding: 1px 0 !important; text-align: center; vertical-align: middle; font-weight: 500 !important; font-size: 13px; line-height: 1.2 !important; }
     /* 🌟 대운/세운/월운/일운표의 십성·운성·신살 글자를 원국표와 동일한 굵기로 통일 */
-    .un-sub-text { font-weight: 900 !important; font-size: 13px !important; }
+    .un-sub-text { font-weight: 500 !important; font-size: 12px; }
     .result-table td[class^='color-'] { font-weight: 900 !important; }
     .ganji-cell-24 { font-size: 24px !important; font-weight: 900 !important; }
     .top-header-cell { background-color: #1A237E !important; height: 30px !important; }
@@ -415,7 +415,7 @@ def get_master_bar(calc_d, m, f, e, mtl, w, guiin, n_gong, i_gong, samjae_color,
  
 def get_un_layout(title, content):
     return f"""
-    <div style='margin-top:5px; margin-bottom:10px; font-size:18px; font-weight:900; color:#1A237E;'>{title}</div>
+    <div style='margin-top:5px; margin-bottom:10px; font-size:min(20px, 4.2vw); font-weight:800; color:#1A237E;'>{title}</div>
     <div class='un-flex dw' style='display:flex; flex-direction:row-reverse; width:100%; border:2px solid #3E2723; background:white; margin-bottom:5px;'>
         {content}
     </div>
@@ -449,7 +449,7 @@ def get_un_cell(title_str, ss_gan, gan, gan_cls, ji, ji_cls, ss_ji, unsung, y_sh
  
     return f"""
     <div style='flex:1; border-left:{b_left}; text-align:center; padding-bottom:3px; background-color:{bg_col};'>
-        <div style='background-color:#3E2723; color:#FFFFFF; font-weight:900; padding:4px 0; font-size:12px; white-space:nowrap; border-bottom:1px solid #ccc;'>{_age_m(title_str)}</div>
+        <div style='background-color:#3E2723; color:#FFFFFF; font-weight:500; padding:4px 0; font-size:12px; white-space:nowrap; border-bottom:1px solid #ccc;'>{_age_m(title_str)}</div>
         <div class='un-sub-text' style='padding:2px; font-size:12px;'>{ss_gan}</div>
         <div class='{gan_cls}' style='font-size:16px; font-weight:900;'>{gan}</div>
         <div class='{ji_cls}' style='font-size:16px; font-weight:900;'>{ji}</div>
@@ -474,13 +474,13 @@ def generate_daewun_layout(daewun_list, direction_str, calc_d, get_oh_class_func
             data["un_sung"], data.get("y_shinsal", "-"), data.get("d_shinsal", "-"), "-", b_left, data.get("is_current", False)
         )
     return ("<div style='page-break-inside: avoid; break-inside: avoid;'>"
-            + get_un_layout(f"<span class='pc-only'>[ 대운의 흐름 (대운수: {calc_d}, {direction_str}) ]</span><span class='m-only'>[ 대운의 흐름 ({direction_str}) ]</span>", un_content)
+            + get_un_layout(f"<span class='pc-only'>[ 평생 운의 흐름 (대운수: {calc_d}, {direction_str}) ]</span><span class='m-only'>[ 평생 운의 흐름 ({direction_str}) ]</span>", un_content)
             + "</div>")
  
 def get_sewun_layout(title, content):
     return f"""
     <div style='page-break-inside: avoid; break-inside: avoid;'>
-    <div style='margin-top:5px; margin-bottom:10px; font-size:18px; font-weight:900; color:#1A237E; break-after: avoid; page-break-after: avoid;'>{title}</div>
+    <div style='margin-top:5px; margin-bottom:10px; font-size:min(20px, 4.2vw); font-weight:800; color:#1A237E; break-after: avoid; page-break-after: avoid;'>{title}</div>
     <div class='un-flex sw' style='display:flex; flex-direction:row-reverse; width:100%; border:2px solid #3E2723; background:white; margin-bottom:5px;'>
         {content}
     </div>
@@ -499,7 +499,7 @@ def get_sewun_cell(title_str, tage, ss_gan, gan, gan_cls, ji, ji_cls, ss_ji, uns
  
     return f"""
     <div style='flex:1; border-left:1px solid #ccc; text-align:center; padding-bottom:3px; background-color:{bg_col};'>
-        <div style='background-color:#3E2723; color:#FFFFFF; font-weight:900; padding:4px 0; font-size:12px; line-height:1.2; border-bottom:1px solid #ccc;'>{_yr_m(title_str)}<br><span class='pc-only'>(</span>{display_tage}<span class='pc-only'>)</span></div>
+        <div style='background-color:#3E2723; color:#FFFFFF; font-weight:500; padding:4px 0; font-size:12px; line-height:1.2; border-bottom:1px solid #ccc;'>{_yr_m(title_str)}<br><span class='pc-only'>(</span>{display_tage}<span class='pc-only'>)</span></div>
         <div class='un-sub-text' style='padding:2px; font-size:12px;'>{ss_gan}</div>
         <div class='{gan_cls}' style='font-size:16px; font-weight:900;'>{gan}</div>
         <div class='{ji_cls}' style='font-size:16px; font-weight:900;'>{ji}</div>
@@ -513,7 +513,7 @@ def get_sewun_cell(title_str, tage, ss_gan, gan, gan_cls, ji, ji_cls, ss_ji, uns
 def get_wolun_layout(title, content):
     return f"""
     <div style='page-break-inside: avoid; break-inside: avoid;'>
-    <div style='margin-top:5px; margin-bottom:10px; font-size:18px; font-weight:900; color:#1A237E; break-after: avoid; page-break-after: avoid;'>{title}</div>
+    <div style='margin-top:5px; margin-bottom:10px; font-size:min(20px, 4.2vw); font-weight:800; color:#1A237E; break-after: avoid; page-break-after: avoid;'>{title}</div>
     <div class='un-flex' style='display:flex; flex-direction:row-reverse; width:100%; border:2px solid #3E2723; background:white; margin-bottom:5px;'>
         {content}
     </div>
@@ -529,7 +529,7 @@ def get_wolun_cell(tm, ss_gan, gan, gan_cls, ji, ji_cls, ss_ji, unsung, y_shinsa
 
     return f"""
     <div style='flex:1; border-left:{b_left}; text-align:center; padding-bottom:3px; background-color:{bg_col};'>
-        <div style='background-color:#3E2723; color:#FFFFFF; font-weight:900; padding:4px 0; font-size:12px; border-bottom:1px solid #ccc;'>{tm}월</div>
+        <div style='background-color:#3E2723; color:#FFFFFF; font-weight:500; padding:4px 0; font-size:11px; white-space:nowrap; border-bottom:1px solid #ccc;'>{tm}<span>월</span></div>
         <div class='un-sub-text' style='padding:2px; font-size:12px;'>{ss_gan}</div>
         <div class='{gan_cls}' style='font-size:16px; font-weight:900;'>{gan}</div>
         <div class='{ji_cls}' style='font-size:16px; font-weight:900;'>{ji}</div>
@@ -552,7 +552,7 @@ def generate_weekly_calendar_html(weekly_days_data, today_day, yb=None, db=None,
         header_bg = header_color_map.get(day['weekday_kr'], '#424242')
         cells += f"""
         <div style='flex:1; border-left:1px solid #ccc; text-align:center; padding-bottom:3px; background-color:{bg_col};'>
-            <div style='background-color:{header_bg}; color:#FFFFFF; font-weight:900; padding:4px 0; font-size:12px; border-bottom:1px solid #ccc;'>{day['day_num']}일({day['weekday_kr']})</div>
+            <div style='background-color:{header_bg}; color:#FFFFFF; font-weight:500; padding:4px 0; font-size:12px; border-bottom:1px solid #ccc;'>{day['day_num']}일({day['weekday_kr']})</div>
             <div class='un-sub-text' style='padding:2px; font-size:12px;'>{day['ss_gan']}</div>
             <div class='{gan_cls}' style='font-size:16px; font-weight:900;'>{day['gan']}</div>
             <div class='{ji_cls}' style='font-size:16px; font-weight:900;'>{day['ji']}</div>
@@ -563,7 +563,7 @@ def generate_weekly_calendar_html(weekly_days_data, today_day, yb=None, db=None,
         """
     return f"""
     <div style='page-break-inside: avoid; break-inside: avoid;'>
-    <div style='margin-top:5px; margin-bottom:10px; font-size:18px; font-weight:900; color:#1A237E; break-after: avoid; page-break-after: avoid;'>[ 이번 주 일운 흐름 ]</div>
+    <div style='margin-top:5px; margin-bottom:10px; font-size:min(20px, 4.2vw); font-weight:800; color:#1A237E; break-after: avoid; page-break-after: avoid;'>[ 이번 주 일운 흐름 ]</div>
     <div style='display:flex; flex-direction:row; width:100%; border:2px solid #3E2723; background:white; margin-bottom:5px;'>
         {cells}
     </div>
