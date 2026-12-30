@@ -303,7 +303,7 @@ def get_info_header(p_icon, name, gender, marital, age, sol_str, lun_str, time_s
     return f"""
     <div style='text-align:center; font-family:"Nanum Gothic", sans-serif; margin-bottom:8px; line-height:1.5;'>
         <span class='mob-wrap' style='font-size:18px; font-weight:900; color:{p_color}; white-space:nowrap;'>{p_icon} {name}님 ({gender}, {(marital + ", ") if marital and marital not in ("선택 없음", "선택") else ""}{age}세)</span><br>
-        <span class='mob-wrap' style='font-size:14px; font-weight:bold; color:#555; white-space:nowrap;'><span class='pc-only'>[</span>양력: {sol_str}<span class='pc-only'> | </span><br class='m-only'>음력: {lun_str} <br class='m-only'>{time_str}<span class='pc-only'>]</span></span>
+        <span class='mob-wrap' style='font-size:14px; font-weight:bold; color:#555; white-space:nowrap;'><span class='pc-only'>[</span>양력: {sol_str}<span class='pc-only'> | </span><br class='m-only'>음력: {lun_str} <br class='m-only'>태어난 시: {time_str}<span class='pc-only'>]</span></span>
     </div>
     """
  
@@ -326,7 +326,7 @@ def generate_saju_table_data(gans, jjis, ds, gender, engine):
                  f"<td style='border:1px solid #444;'><span style='color:inherit !important;'>{engine.get_ss(ds, mb)}</span></td>" \
                  f"<td style='border:1px solid #444;'><span style='color:inherit !important;'>{engine.get_ss(ds, yb)}</span></td>"
  
-    jijanggan_html = "".join([f"<td style='padding:0; border:1px solid #444;'><span style='color:inherit !important;'>{engine.get_jijanggan_full(ds, jjis[i]).replace('font-size:12px','font-size:11px')}</span></td>" for i in range(4)])
+    jijanggan_html = "".join([f"<td style='padding:0; border:1px solid #444;'><span style='color:inherit !important;'>{engine.get_jijanggan_full(ds, jjis[i])}</span></td>" for i in range(4)])
  
     ji_rel_rows = ""
     for l_idx, r_idx in enumerate([1, 2, 0, 3]):
@@ -354,6 +354,8 @@ def generate_saju_table_data(gans, jjis, ds, gender, engine):
             elif _t in _BOK: bok.append(_t)
             else: gui.append(_t)
         def _merge(items):
+            return list(items)
+        def _merge_old(items):
             rows, pend = [], {}
             for t in items:
                 suf = "귀인" if t.endswith("귀인") else ("살" if t.endswith("살") else "")
@@ -368,8 +370,8 @@ def generate_saju_table_data(gans, jjis, ds, gender, engine):
             return [", ".join(items[i:i + 2]) for i in range(0, len(items), 2)]
         rows = [f"<span style='color:#0D47A1;'>{r}</span>" for r in _merge(gui) + _bok_rows(bok)]
         rows += [f"<span style='color:#C62828;'>{r}</span>" for r in _merge(hyung)]
-        return "<br>".join(rows[:4]) if rows else "-"
-    gen_shinsal = "".join([f"<td style='vertical-align:top; padding:2px 1px; border:1px solid #444 !important; font-size:min(12px, 2.7vw); line-height:1.35;'><span style='color:inherit !important;'>{_shinsal_cell(engine.get_general_shinsal_filtered(i, gans, jjis, gender))}</span></td>" for i in range(4)])
+        return "<br>".join(rows[:6]) if rows else "-"
+    gen_shinsal = "".join([f"<td style='vertical-align:top; padding:2px 1px; border:1px solid #444 !important; font-size:12px; line-height:1.35;'><span style='color:inherit !important;'>{_shinsal_cell(engine.get_general_shinsal_filtered(i, gans, jjis, gender))}</span></td>" for i in range(4)])
  
     table_html = f"""
     <table class='result-table' style='width:100%; border-collapse:collapse; text-align:center;'>
@@ -546,6 +548,7 @@ def get_wolun_cell(tm, ss_gan, gan, gan_cls, ji, ji_cls, ss_ji, unsung, y_shinsa
         <div class='un-sub-text' style='padding:2px; font-size:10px;'>{ss_gan}</div>
         <div class='{gan_cls}' style='font-size:14px; font-weight:900;'>{gan}</div>
         <div class='{ji_cls}' style='font-size:14px; font-weight:900;'>{ji}</div>
+        <div class='un-sub-text' style='padding:2px; font-size:10px;'>{ss_ji}</div>
         <div class='un-sub-text' style='font-size:9px; border-top:1px solid #ccc;'>{u_val}</div>
         <div class='un-sub-text' style='font-size:9px; color:#1565C0; border-top:1px solid #ccc;'>{d_val}</div>
     </div>
