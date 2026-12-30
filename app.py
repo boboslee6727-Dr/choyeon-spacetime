@@ -176,7 +176,7 @@ def _call_claude(prompt_text, max_tokens=64000):
                 with client.messages.stream(
                     model=CLAUDE_MODEL_NAME,
                     max_tokens=max_tokens,
-                    messages=[{"role": "user", "content": prompt_text}],
+                    messages=[{"role": "user", "content": [{"type": "text", "text": prompt_text, "cache_control": {"type": "ephemeral"}}]}],
                 ) as stream:
                     for text in stream.text_stream:
                         result_text += text
