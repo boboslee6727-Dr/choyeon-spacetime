@@ -154,7 +154,7 @@ def format_ai_text_to_html(text, qna_text="", applicant_name="", extra_names=Non
                 _name = re.escape(str(_nm).strip())
                 line_formatted = re.sub(rf"(?<!['\">])({_name}님)(?!['\"<])", r"<span style='font-weight:600;'>\1</span>", line_formatted)
         
-        line_formatted = re.sub(r'^<b>\s*(\d+[.)]\s.*?)\s*</b>\s*$', r'\1', line_formatted)   # **2. 제목**처럼 굵게 감싸 온 번호 제목은 굵게를 벗겨 제목으로 처리
+        line_formatted = re.sub(r'^<b>\s*((?:\d+[.)]|\(\d+\))\s.*?)\s*</b>\s*$', r'\1', line_formatted)   # **2. 제목**처럼 굵게 감싸 온 번호 제목은 굵게를 벗겨 제목으로 처리
         if re.match(r'^\d+\.\s*', line_formatted):
             html_lines.append(f"<div class='ai-title-l1' style='font-size: min(22px, 4.6vw) !important; font-weight: 900 !important; color: #000000 !important; text-align: left !important; margin-top: 30px !important; margin-bottom: 14px !important; border-bottom: 3px solid #000000 !important; padding-bottom: 10px !important; letter-spacing: -0.5px !important; line-height: 1.4 !important; display: block !important; width: 100% !important; font-family: \"Noto Serif KR\", serif !important;'><b>{line_formatted}</b></div>")
         elif re.match(r'^\d+\)\s*', line_formatted):
