@@ -2982,6 +2982,7 @@ if st.session_state.get('app_running', False):
                 return "<span style='font-weight:600;'>'" + m.group(0) + "'</span>"
             _DQ_PROT = re.compile(r'(<(?:h[1-6]|table|svg|style|script)\b.*?</(?:h[1-6]|table|svg|style|script)>)|>([^<]+)<', re.S)
             _TITLE_RE = re.compile(r'^\s*(?:\d+[.)]\s|\(\d+\)\s|[◆▶▷■◈●•\[]|\d{4}년\s[가-힣 ]{0,15}풀이\s*$)')
+            clean_report_html = re.sub(r"<span style='white-space:nowrap;'>(\(?\d{1,2}/\d{1,2}[^<]*)</span>", r"\1", clean_report_html)
             clean_report_html = _DQ_PROT.sub(
                 lambda m: m.group(1) if m.group(1) else ('>' + m.group(2) + '<' if _TITLE_RE.match(m.group(2)) else '>' + _DQ_RE.sub(_dq_sub, m.group(2)) + '<'),
                 clean_report_html)
