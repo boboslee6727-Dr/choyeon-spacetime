@@ -2978,8 +2978,9 @@ if st.session_state.get('app_running', False):
                     return "<span style='font-weight:600;'>'" + re.sub(r'(?<=[\d일])\s?([월화수목금토일])요일', r'(\1)', m.group('date')) + "'</span>"
                 return "<span style='font-weight:600;'>'" + m.group(0) + "'</span>"
             _DQ_PROT = re.compile(r'(<(?:h[1-6]|table|svg|style|script)\b.*?</(?:h[1-6]|table|svg|style|script)>)|>([^<]+)<', re.S)
+            _TITLE_RE = re.compile(r'^\s*(?:\d+[.)]\s|\(\d+\)\s|[◆▶▷■◈●•\[]|\d{4}년\s[가-힣 ]{0,15}풀이\s*$)')
             clean_report_html = _DQ_PROT.sub(
-                lambda m: m.group(1) if m.group(1) else '>' + _DQ_RE.sub(_dq_sub, m.group(2)) + '<',
+                lambda m: m.group(1) if m.group(1) else ('>' + m.group(2) + '<' if _TITLE_RE.match(m.group(2)) else '>' + _DQ_RE.sub(_dq_sub, m.group(2)) + '<'),
                 clean_report_html)
             # 그림 선 색깔 말에 색 입히기: ★은 보라, '회색 선' 같은 말은 그 선의 색
             _COLW = {'초록': '#2E7D32', '빨간': '#C62828', '빨강': '#C62828', '노란': '#B07800', '노랑': '#B07800', '회': '#808080', '검은': '#212121', '검정': '#212121'}
