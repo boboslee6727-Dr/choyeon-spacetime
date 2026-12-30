@@ -523,18 +523,17 @@ def get_wolun_cell(tm, ss_gan, gan, gan_cls, ji, ji_cls, ss_ji, unsung, y_shinsa
     u_val = unsung if unsung and str(unsung).strip() else "-"
     y_val = y_shinsal if y_shinsal and str(y_shinsal).strip() else "-"
     d_val = d_shinsal if d_shinsal and str(d_shinsal).strip() and str(d_shinsal).strip() != "None" else "-"
+    d_val = d_val[:-1] if len(d_val) > 2 and d_val.endswith("살") else d_val
     bg_col = "#E8F5E9" if is_current else "transparent"
- 
+
     return f"""
     <div style='flex:1; border-left:{b_left}; text-align:center; padding-bottom:3px; background-color:{bg_col};'>
         <div style='background-color:#3E2723; color:#FFFFFF; font-weight:900; padding:4px 0; font-size:12px; border-bottom:1px solid #ccc;'>{tm}월</div>
         <div class='un-sub-text' style='padding:2px; font-size:12px;'>{ss_gan}</div>
         <div class='{gan_cls}' style='font-size:16px; font-weight:900;'>{gan}</div>
         <div class='{ji_cls}' style='font-size:16px; font-weight:900;'>{ji}</div>
-        <div class='un-sub-text' style='padding:2px; font-size:12px;'>{ss_ji}</div>
-        <div class='un-sub-text' style='font-size:11px; border-top:1px solid #ccc;'>{u_val}</div>
-        <div class='un-sub-text' style='font-size:11px; color:#C62828; border-top:1px solid #ccc;'>{y_val}</div>
-        <div class='un-sub-text' style='font-size:11px; color:#1565C0; border-top:1px solid #ccc;'>{d_val}</div>
+        <div class='un-sub-text' style='font-size:10px; border-top:1px solid #ccc;'>{u_val}</div>
+        <div class='un-sub-text' style='font-size:10px; color:#1565C0; border-top:1px solid #ccc;'>{d_val}</div>
     </div>
     """
  
@@ -547,8 +546,8 @@ def generate_weekly_calendar_html(weekly_days_data, today_day, yb=None, db=None,
         bg_col = "#FFF9C4" if day.get("is_today") else "transparent"
         gan_cls = engine.get_oh_class(day['gan']) if engine and hasattr(engine, 'get_oh_class') else ""
         ji_cls = engine.get_oh_class(day['ji']) if engine and hasattr(engine, 'get_oh_class') else ""
-        y_val = day.get('y_shinsal', '-')
-        d_val = day.get('d_shinsal', '-')
+       d_val = str(day.get('d_shinsal', '-'))
+        d_val = d_val[:-1] if len(d_val) > 2 and d_val.endswith("살") else d_val
         header_bg = header_color_map.get(day['weekday_kr'], '#424242')
         cells += f"""
         <div style='flex:1; border-left:1px solid #ccc; text-align:center; padding-bottom:3px; background-color:{bg_col};'>
@@ -557,9 +556,8 @@ def generate_weekly_calendar_html(weekly_days_data, today_day, yb=None, db=None,
             <div class='{gan_cls}' style='font-size:16px; font-weight:900;'>{day['gan']}</div>
             <div class='{ji_cls}' style='font-size:16px; font-weight:900;'>{day['ji']}</div>
             <div class='un-sub-text' style='padding:2px; font-size:12px;'>{day['ss_ji']}</div>
-            <div class='un-sub-text' style='font-size:11px; border-top:1px solid #ccc;'>{day['unsung']}</div>
-            <div class='un-sub-text' style='font-size:11px; color:#C62828; border-top:1px solid #ccc;'>{y_val}</div>
-            <div class='un-sub-text' style='font-size:11px; color:#1565C0; border-top:1px solid #ccc;'>{d_val}</div>
+            <div class='un-sub-text' style='font-size:10px; border-top:1px solid #ccc;'>{day['unsung']}</div>
+            <div class='un-sub-text' style='font-size:10px; color:#1565C0; border-top:1px solid #ccc;'>{d_val}</div>
         </div>
         """
     return f"""
