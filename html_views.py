@@ -336,7 +336,7 @@ def generate_saju_table_data(gans, jjis, ds, gender, engine):
         lbl = f"<td rowspan='4' class='header-cell-main' style='border-right: 1px solid #444 !important; border-left: 1px solid #444 !important; border-bottom: 1px solid #444 !important; border-top: 0px solid transparent !important; font-size:12.5px !important;'><span style='color:inherit !important;'>합충형파해</span></td>" if l_idx==0 else ""
         ji_rel_rows += f"<tr style='border:none;'>{lbl}{cells}</tr>"
  
-    unsung = "".join([f"<td style='color:#0D47A1; border:1px solid #444 !important;'><span style='color:inherit !important;'>{engine.get_unsung(ds, jjis[i])}</span></td>" for i in range(4)])
+    unsung = "".join([f"<td style='color:#C62828; border:1px solid #444 !important;'><span style='color:inherit !important;'>{engine.get_unsung(ds, jjis[i])}</span></td>" for i in range(4)])
     am_cells = engine.get_amyeonghap_cells(gans, jjis)
     am_row_html = "".join([f"<td style='border:1px solid #444 !important; font-size:12px; line-height:1.3;'><span style='color:#6A1B9A; font-weight:700;'>{am_cells[i]}</span></td>" for i in range(4)])
     y_shinsal_tds = "".join([f"<td style='color:#C62828; border:1px solid #444 !important;'><span style='color:inherit !important;'>{engine.get_12_shinsal(yb, jjis[i])}</span></td>" for i in range(4)])
@@ -469,7 +469,7 @@ def get_un_cell(title_str, ss_gan, gan, gan_cls, ji, ji_cls, ss_ji, unsung, y_sh
         <div class='{gan_cls}' style='font-size:16px; font-weight:900;'>{gan}</div>
         <div class='{ji_cls}' style='font-size:16px; font-weight:900;'>{ji}</div>
         <div class='un-sub-text' style='padding:2px; font-size:12px;'>{ss_ji}</div>
-        <div class='un-sub-text' style='font-size:11px; border-top:1px solid #ccc;'>{u_val}</div>
+        <div class='un-sub-text' style='font-size:11px; color:#C62828; border-top:1px solid #ccc;'>{u_val}</div>
         <div class='un-sub-text' style='font-size:11px; color:#C62828; border-top:1px solid #ccc;'>{_sh2(y_val)}</div>
         <div class='un-sub-text' style='font-size:11px; color:#1565C0; border-top:1px solid #ccc;'>{_sh2(d_val)}</div>
     </div>
@@ -549,7 +549,7 @@ def get_wolun_cell(tm, ss_gan, gan, gan_cls, ji, ji_cls, ss_ji, unsung, y_shinsa
         <div class='{gan_cls}' style='font-size:14px; font-weight:900;'>{gan}</div>
         <div class='{ji_cls}' style='font-size:14px; font-weight:900;'>{ji}</div>
         <div class='un-sub-text' style='padding:2px; font-size:10px;'>{ss_ji}</div>
-        <div class='un-sub-text' style='font-size:10px; border-top:1px solid #ccc;'>{u_val}</div>
+        <div class='un-sub-text' style='font-size:10px; color:#C62828; border-top:1px solid #ccc;'>{u_val}</div>
         <div class='un-sub-text' style='font-size:10px; color:#1565C0; border-top:1px solid #ccc;'>{d_val}</div>
     </div>
     """
@@ -573,7 +573,7 @@ def generate_weekly_calendar_html(weekly_days_data, today_day, yb=None, db=None,
             <div class='{gan_cls}' style='font-size:16px; font-weight:900;'>{day['gan']}</div>
             <div class='{ji_cls}' style='font-size:16px; font-weight:900;'>{day['ji']}</div>
             <div class='un-sub-text' style='padding:2px; font-size:12px;'>{day['ss_ji']}</div>
-            <div class='un-sub-text' style='font-size:10px; border-top:1px solid #ccc;'>{day['unsung']}</div>
+            <div class='un-sub-text' style='font-size:10px; color:#C62828; border-top:1px solid #ccc;'>{day['unsung']}</div>
             <div class='un-sub-text' style='font-size:10px; color:#1565C0; border-top:1px solid #ccc;'>{d_val}</div>
         </div>
         """
