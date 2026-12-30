@@ -383,7 +383,7 @@ baby_gender = "미정"
 if is_admin_mode:
     selected_target_date = st.session_state.get('target_date', dt_mod.datetime.now(pytz.timezone('Asia/Seoul')).date())
     main_category = st.session_state.get('main_category', '1. 사주팔자와 운세 풀이 (개인)')
-    u_product = st.session_state.get('sub_category_1', '1-1. 사주팔자와 총 운세 풀이')
+    u_product = st.session_state.get('sub_category_1', '1-1. 사주와 평생 운세 풀이')
     if "2." in main_category: u_product = st.session_state.get('sub_category_2', '2-1. 재물운 특성화 풀이')
     elif "3." in main_category: u_product = st.session_state.get('sub_category_3', '3-1. 결혼·재혼운 (궁합) 풀이')
     elif "4." in main_category: u_product = st.session_state.get('sub_category_4', '4-1. 이름 풀이')
@@ -455,7 +455,7 @@ else:
             key="main_category", 
             on_change=stop_ai
         )
-        _OPT_1 = ["1-1. 사주팔자와 총 운세 풀이", "1-2. 올해/새해 운세 풀이", "1-3. 이번/다음 달 운세 풀이", "1-4. 이번/다음 주(일) 운세 풀이"]
+        _OPT_1 = ["1-1. 사주와 평생 운세 풀이", "1-2. 올해/새해 운세 풀이", "1-3. 이번/다음 달 운세 풀이", "1-4. 이번/다음 주(일) 운세 풀이"]
         _OPT_2 = ["2-1. 재물운 특성화 풀이", "2-2. 연애운 특성화 풀이", "2-3. 진학운 특성화 풀이", "2-4. 직업운 특성화 풀이", "2-5. 건강운 특성화 풀이", "2-6. 이사 택일", "2-7. 개업 택일"]
         _OPT_3 = ["3-1. 결혼운 (궁합) 풀이", "3-2. 결혼 택일", "3-3. 출산 택일"]
         _OPT_4 = ["4-1. 이름 풀이", "4-2. 이름 바꾸기", "4-3. 신생아 이름짓기"]
@@ -467,7 +467,7 @@ else:
                 _hit = [o for o in _opts if o[:3] == _v[:3]]
                 if _hit:
                     st.session_state[_k] = _hit[0]
-        u_product = "1-1. 사주팔자와 총 운세 풀이"
+        u_product = "1-1. 사주와 평생 운세 풀이"
         if main_category == "1. 사주팔자와 운세 풀이 (개인)":
             u_product = st.radio("상세 풀이 항목:", _OPT_1, key="sub_category_1", on_change=stop_ai)
             if u_product.startswith("1-2"):
@@ -995,7 +995,7 @@ if st.session_state.get('app_running', False):
         lun_str_fmt = f"{lun_y}년 {lun_m:02d}월 {lun_d:02d}일 ({leap_str})"
         time_str_fmt = f"{b_time}" if b_time != "시간 모름" else "시간 미상"
         
-        if u_product.startswith("1-1"): report_title = "사주팔자 및 총 운세 풀이"
+        if u_product.startswith("1-1"): report_title = "사주와 평생 운세 풀이"
         elif u_product.startswith("1-2"): report_title = (f"{curr_year}년 신년 운세 풀이" if new_year_mode else "올 해의 운세 풀이")
         elif u_product.startswith("1-3"): report_title = f"{selected_target_date.year}년 {curr_m}월 운세 풀이"
         elif u_product.startswith("1-4"): report_title = (lambda _s0: f"{_s0.month}/{_s0.day}~{(_s0 + dt_mod.timedelta(days=6)).month}/{(_s0 + dt_mod.timedelta(days=6)).day} 한 주의 운세 풀이")(selected_target_date - dt_mod.timedelta(days=(selected_target_date.weekday() + 1) % 7))
