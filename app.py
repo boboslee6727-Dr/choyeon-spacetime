@@ -163,7 +163,7 @@ CLAUDE_MODEL_NAME = "claude-sonnet-5"  #"claude-haiku-4-5-20251001"
 # 📄 쪽 맞춤: True면 감명서 완성 후 쪽 끝이 비거나 넘친 대목의 본문 문단 길이를 AI로 다듬음(PDF 만드는 시간이 늘어남). 끄려면 False
 PAGE_FIT_ON = False
 
-def _call_claude(prompt_text, max_tokens=64000):
+def _call_claude(prompt_text, max_tokens=128000):
     if client is None: return "<div style='color:red;'>🚨 Claude 모델이 초기화되지 않았습니다. (ANTHROPIC_API_KEY 확인)</div>"
     try:
         result_text = ""
@@ -195,7 +195,7 @@ def _call_claude(prompt_text, max_tokens=64000):
     except Exception as e:
         return f"<div style='color:red;'>🚨 Claude AI 서버 통신 장애: {e}</div>"
 
-def call_claude_api(prompt_text, max_tokens=64000):
+def call_claude_api(prompt_text, max_tokens=128000):
     return _call_claude(prompt_text, max_tokens=max_tokens)
 
 # 🔎 [자동 점검] 손님이 이 화면을 직접 쓰면 False로 바꾸세요. (True=점검 결과를 화면에 보임)
