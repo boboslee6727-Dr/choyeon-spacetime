@@ -2984,6 +2984,7 @@ if st.session_state.get('app_running', False):
             _TITLE_RE = re.compile(r'^\s*(?:\d+[.)]\s|\(\d+\)\s|[◆▶▷■◈●•\[]|\d{4}년\s[가-힣 ]{0,15}풀이\s*$)')
             clean_report_html = re.sub(r"<span style='white-space:nowrap;'>(\(?\d{1,2}/\d{1,2}[^<]*)</span>", r"\1", clean_report_html)
             clean_report_html = clean_report_html.replace("넉넉한이 아니", "넉넉한 편이 아니")
+            clean_report_html = clean_report_html.replace("잠나 책상", "잠자리나 책상")
             clean_report_html = _DQ_PROT.sub(
                 lambda m: m.group(1) if m.group(1) else ('>' + m.group(2) + '<' if _TITLE_RE.match(m.group(2)) else '>' + _DQ_RE.sub(_dq_sub, m.group(2)) + '<'),
                 clean_report_html)
