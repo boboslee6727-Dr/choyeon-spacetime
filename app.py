@@ -2823,9 +2823,7 @@ if st.session_state.get('app_running', False):
                 else:
                     formatted_ai = sub_marker(_정리글, 'DAEWUN_TABLE_HERE', '')
                     formatted_ai = sub_marker(formatted_ai, 'SEWUN_TABLE_HERE', sewun_table_code + flow_html_th)
-                    _wk_days_14 = engine.get_weekly_calendar_data(selected_target_date, ds_hanja, yb, db) if hasattr(engine, 'get_weekly_calendar_data') else []
-            _wk_table_14 = html_views.generate_weekly_calendar_html(_wk_days_14, selected_target_date.day, yb, db, engine) if _wk_days_14 and hasattr(html_views, 'generate_weekly_calendar_html') else ""
-            formatted_ai = sub_marker(formatted_ai, 'WEEKLY_CALENDAR_HERE', _wk_table_14)
+                    formatted_ai = sub_marker(formatted_ai, 'WEEKLY_CALENDAR_HERE', '')
                 formatted_ai = sub_marker(formatted_ai, 'GOLDEN_TEXT_HERE', '')
                 formatted_ai = sub_marker(formatted_ai, 'CHOYEON_SIGN_HERE', '')
                 external_raw_box = f"<div style='margin:10px 0; padding:8px 12px; border:1px solid #bbb; border-radius:8px; font-size:13px; color:#555;'>비교한 풀이: {_kind_5_1_label}</div>" + external_raw_box
