@@ -1908,7 +1908,7 @@ if st.session_state.get('app_running', False):
             sangjin_paryo_facts = "상관상진·파료상관 해당 없음"
 
         ilju_master_context = engine.get_ilju_master_prompt_context(f"{ds}{db}", choyeon_db, gender)
-        ilju_extra_context = engine.get_ilju_extra_context(f"{ds}{db}", choyeon_db, gender) if hasattr(engine, 'get_ilju_extra_context') else ""
+        ilju_extra_context = engine.get_ilju_extra_context(f"{ds}{db}", choyeon_db, gender, shinsal_by_palace_str) if hasattr(engine, 'get_ilju_extra_context') else ""
         seun_first_half, seun_second_half = engine.get_seun_half_periods(target_year_val) if hasattr(engine, 'get_seun_half_periods') else ("전반기(입춘~입추 전)", "후반기(입추~다음해 입춘 전)")
         wolun_first_half, wolun_second_half = engine.get_wolun_half_periods(target_year_val, curr_m) if hasattr(engine, 'get_wolun_half_periods') else ("전반기(절입일~중기 전)", "후반기(중기~다음 절입일 전)")
         wolun_tail_period = ""
