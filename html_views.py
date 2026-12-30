@@ -53,7 +53,7 @@ def get_global_css():
     .vip-inset-frame { border: 2px solid #3E2723 !important; border-radius: 12px !important; padding: 20px 25px !important; background-color: #FFFFFF !important; box-shadow: 0 4px 10px rgba(0,0,0,0.05); margin-bottom: 20px; }
     .content-box-loose { margin-bottom: 25px !important; }
     /* 🛡️ 본문 p태그와 표지 p태그 충돌 방지 */
-    .ai-body-p, .report-page:not(.cover-page) p { font-size: 16px !important; font-weight: 500 !important; line-height: 1.85 !important; color: #1A1A1A !important; text-align: var(--body-align, justify) !important; text-justify: inter-character !important; text-indent: 1.0em !important; margin-bottom: 12px !important; word-break: break-all !important; }
+    .ai-body-p, .report-page:not(.cover-page) p { font-size: 15px !important; font-weight: 500 !important; line-height: 1.85 !important; color: #1A1A1A !important; text-align: var(--body-align, justify) !important; text-justify: inter-character !important; text-indent: 1.0em !important; margin-bottom: 12px !important; word-break: break-all !important; }
     /* 그림 속 작은 글자는 명조체보다 또렷한 고딕체로 (표·본문은 그대로 명조체) */
     .report-page:not(.cover-page) svg text { font-family: 'Nanum Gothic', sans-serif !important; }
     .color-목 { background: #2E7D32 !important; color: #FFF !important; }
@@ -156,41 +156,41 @@ def format_ai_text_to_html(text, qna_text="", applicant_name="", extra_names=Non
         
         line_formatted = re.sub(r'^<b>\s*((?:\d+[.)]|\(\d+\))\s.*?)\s*</b>\s*$', r'\1', line_formatted)   # **2. 제목**처럼 굵게 감싸 온 번호 제목은 굵게를 벗겨 제목으로 처리
         if re.match(r'^\d+\.\s*', line_formatted):
-            html_lines.append(f"<div class='ai-title-l1' style='font-size: min(22px, 4.6vw) !important; font-weight: 900 !important; color: #000000 !important; text-align: left !important; margin-top: 30px !important; margin-bottom: 14px !important; border-bottom: 3px solid #000000 !important; padding-bottom: 10px !important; letter-spacing: -0.5px !important; line-height: 1.4 !important; display: block !important; width: 100% !important; font-family: \"Noto Serif KR\", serif !important;'><b>{line_formatted}</b></div>")
+            html_lines.append(f"<div class='ai-title-l1' style='font-size: min(20px, 4.2vw) !important; font-weight: 900 !important; color: #000000 !important; text-align: left !important; margin-top: 30px !important; margin-bottom: 14px !important; border-bottom: 3px solid #000000 !important; padding-bottom: 10px !important; letter-spacing: -0.5px !important; line-height: 1.4 !important; display: block !important; width: 100% !important; font-family: \"Noto Serif KR\", serif !important;'><b>{line_formatted}</b></div>")
         elif re.match(r'^\d+\)\s*', line_formatted):
-            html_lines.append(f"<div class='sub-title' style='font-size: min(20px, 4.2vw) !important; font-weight: 800 !important; color: #1A237E !important; margin-top: 24px !important; margin-bottom: 6px !important; line-height: 1.4 !important; font-family: \"Noto Serif KR\", serif !important; display: block !important;'><b>{line_formatted}</b></div>")
+            html_lines.append(f"<div class='sub-title' style='font-size: min(18px, 3.8vw) !important; font-weight: 800 !important; color: #1A237E !important; margin-top: 24px !important; margin-bottom: 6px !important; line-height: 1.4 !important; font-family: \"Noto Serif KR\", serif !important; display: block !important;'><b>{line_formatted}</b></div>")
 
         elif re.match(r'^\(\d+\)\s*', line_formatted) or re.match(r'^\[\d+\]\s*', line_formatted):
             split = _split_title_body(line_formatted)
             if split:
                 title, body = split.group(1), split.group(2)
-                html_lines.append(f"<div style='font-size: min(18px, 3.9vw) !important; font-weight: 800 !important; color: #1A237E !important; line-height: 1.45 !important; margin-top: 20px !important; margin-bottom: 6px !important; font-family: \"Noto Serif KR\", serif !important; display: block !important; text-wrap: balance !important; word-break: keep-all !important;'><b>{title}</b></div>")
-                html_lines.append(f"<p class='ai-body-p' style='font-size: 16px !important; font-weight: 500 !important; line-height: 1.85 !important; color: #1A1A1A !important; text-align: justify !important; text-indent: 1.0em !important; margin-bottom: 12px !important; margin-top: 0 !important; font-family: \"Noto Serif KR\", serif !important;'>{body}</p>")
+                html_lines.append(f"<div style='font-size: min(17px, 3.6vw) !important; font-weight: 800 !important; color: #1A237E !important; line-height: 1.45 !important; margin-top: 20px !important; margin-bottom: 6px !important; font-family: \"Noto Serif KR\", serif !important; display: block !important; text-wrap: balance !important; word-break: keep-all !important;'><b>{title}</b></div>")
+                html_lines.append(f"<p class='ai-body-p' style='font-size: 15px !important; font-weight: 500 !important; line-height: 1.85 !important; color: #1A1A1A !important; text-align: justify !important; text-indent: 1.0em !important; margin-bottom: 12px !important; margin-top: 0 !important; font-family: \"Noto Serif KR\", serif !important;'>{body}</p>")
             elif len(re.sub(r'<[^>]*>', '', line_formatted)) > 60:
-                html_lines.append(f"<p class='ai-body-p' style='font-size: 16px !important; font-weight: 500 !important; line-height: 1.85 !important; color: #1A1A1A !important; text-align: justify !important; text-indent: 1.0em !important; margin-bottom: 12px !important; margin-top: 0 !important; font-family: \"Noto Serif KR\", serif !important;'>{line_formatted}</p>")
+                html_lines.append(f"<p class='ai-body-p' style='font-size: 15px !important; font-weight: 500 !important; line-height: 1.85 !important; color: #1A1A1A !important; text-align: justify !important; text-indent: 1.0em !important; margin-bottom: 12px !important; margin-top: 0 !important; font-family: \"Noto Serif KR\", serif !important;'>{line_formatted}</p>")
             else:
-                html_lines.append(f"<div style='font-size: min(18px, 3.9vw) !important; font-weight: 800 !important; color: #1A237E !important; line-height: 1.45 !important; margin-top: 20px !important; margin-bottom: 6px !important; font-family: \"Noto Serif KR\", serif !important; display: block !important; text-wrap: balance !important; word-break: keep-all !important;'><b>{line_formatted}</b></div>")
+                html_lines.append(f"<div style='font-size: min(17px, 3.6vw) !important; font-weight: 800 !important; color: #1A237E !important; line-height: 1.45 !important; margin-top: 20px !important; margin-bottom: 6px !important; font-family: \"Noto Serif KR\", serif !important; display: block !important; text-wrap: balance !important; word-break: keep-all !important;'><b>{line_formatted}</b></div>")
 
         elif re.match(r'^[①②③④⑤⑥⑦⑧⑨⑩]\s*', line_formatted):
             split = _split_title_body(line_formatted)
             if split:
                 title, body = split.group(1), split.group(2)
-                html_lines.append(f"<div style='font-size: 17px !important; font-weight: 700 !important; color: #1A237E !important; margin-top: 16px !important; margin-bottom: 6px !important; line-height: 1.45 !important; font-family: \"Noto Serif KR\", serif !important; display: block !important;'><b>{title}</b></div>")
-                html_lines.append(f"<p class='ai-body-p' style='font-size: 16px !important; font-weight: 500 !important; line-height: 1.85 !important; color: #1A1A1A !important; text-align: justify !important; text-indent: 1.0em !important; margin-bottom: 12px !important; margin-top: 0 !important; font-family: \"Noto Serif KR\", serif !important;'>{body}</p>")
+                html_lines.append(f"<div style='font-size: 16px !important; font-weight: 700 !important; color: #1A237E !important; margin-top: 16px !important; margin-bottom: 6px !important; line-height: 1.45 !important; font-family: \"Noto Serif KR\", serif !important; display: block !important;'><b>{title}</b></div>")
+                html_lines.append(f"<p class='ai-body-p' style='font-size: 15px !important; font-weight: 500 !important; line-height: 1.85 !important; color: #1A1A1A !important; text-align: justify !important; text-indent: 1.0em !important; margin-bottom: 12px !important; margin-top: 0 !important; font-family: \"Noto Serif KR\", serif !important;'>{body}</p>")
             else:
-                html_lines.append(f"<div style='font-size: 17px !important; font-weight: 700 !important; color: #1A237E !important; margin-top: 16px !important; margin-bottom: 6px !important; line-height: 1.45 !important; font-family: \"Noto Serif KR\", serif !important; display: block !important;'><b>{line_formatted}</b></div>")
+                html_lines.append(f"<div style='font-size: 16px !important; font-weight: 700 !important; color: #1A237E !important; margin-top: 16px !important; margin-bottom: 6px !important; line-height: 1.45 !important; font-family: \"Noto Serif KR\", serif !important; display: block !important;'><b>{line_formatted}</b></div>")
 
         elif re.match(r'^[◆▶▷■◈●•]\s*', line_formatted):
             split = _split_title_body(line_formatted)
             if split:
                 title, body = split.group(1), split.group(2)
-                html_lines.append(f"<div style='font-size: min(16px, 3.7vw) !important; font-weight: 700 !important; color: #3F51B5 !important; margin-top: 16px !important; margin-bottom: 6px !important; line-height: 1.45 !important; font-family: \"Noto Serif KR\", serif !important; display: block !important;'><b>{title}</b></div>")
-                html_lines.append(f"<p class='ai-body-p' style='font-size: 16px !important; font-weight: 500 !important; line-height: 1.85 !important; color: #1A1A1A !important; text-align: justify !important; text-indent: 1.0em !important; margin-bottom: 12px !important; margin-top: 0 !important; font-family: \"Noto Serif KR\", serif !important;'>{body}</p>")
+                html_lines.append(f"<div style='font-size: min(15px, 3.5vw) !important; font-weight: 700 !important; color: #3F51B5 !important; margin-top: 16px !important; margin-bottom: 6px !important; line-height: 1.45 !important; font-family: \"Noto Serif KR\", serif !important; display: block !important;'><b>{title}</b></div>")
+                html_lines.append(f"<p class='ai-body-p' style='font-size: 15px !important; font-weight: 500 !important; line-height: 1.85 !important; color: #1A1A1A !important; text-align: justify !important; text-indent: 1.0em !important; margin-bottom: 12px !important; margin-top: 0 !important; font-family: \"Noto Serif KR\", serif !important;'>{body}</p>")
             else:
-                html_lines.append(f"<div style='font-size: min(16px, 3.7vw) !important; font-weight: 700 !important; color: #3F51B5 !important; margin-top: 16px !important; margin-bottom: 6px !important; line-height: 1.45 !important; font-family: \"Noto Serif KR\", serif !important; display: block !important;'><b>{line_formatted}</b></div>")
+                html_lines.append(f"<div style='font-size: min(15px, 3.5vw) !important; font-weight: 700 !important; color: #3F51B5 !important; margin-top: 16px !important; margin-bottom: 6px !important; line-height: 1.45 !important; font-family: \"Noto Serif KR\", serif !important; display: block !important;'><b>{line_formatted}</b></div>")
 
         else:
-            html_lines.append(f"<p class='ai-body-p' style='font-size: 16px !important; font-weight: 500 !important; line-height: 1.85 !important; color: #1A1A1A !important; text-align: justify !important; text-indent: 1.0em !important; margin-bottom: 12px !important; margin-top: 0 !important; font-family: \"Noto Serif KR\", serif !important;'>{line_formatted}</p>")
+            html_lines.append(f"<p class='ai-body-p' style='font-size: 15px !important; font-weight: 500 !important; line-height: 1.85 !important; color: #1A1A1A !important; text-align: justify !important; text-indent: 1.0em !important; margin-bottom: 12px !important; margin-top: 0 !important; font-family: \"Noto Serif KR\", serif !important;'>{line_formatted}</p>")
 
     parsed_content = "\n".join(html_lines)
     # 소제목(1)·①·◆ 이 쪽 맨 아래에 홀로 남지 않도록 다음 글과 붙여 둠
@@ -199,6 +199,8 @@ def format_ai_text_to_html(text, qna_text="", applicant_name="", extra_names=Non
     parsed_content = re.sub(r"연애\s*[·ㆍ/,]\s*결혼운\s*\(?\s*궁합\s*\)?\s*풀이", "결혼운 (궁합) 풀이", parsed_content)
     parsed_content = parsed_content.replace("text-align: justify !important;", "text-align: var(--body-align, justify) !important;")   # 폰에서는 왼쪽 정렬로 글자 사이가 벌어지지 않게
     parsed_content = parsed_content.replace("재물운 특화 분석", "재물운 특성화 풀이")
+    # 날짜(3/6~3/20)는 숫자 중간에서 줄이 바뀌지 않게 한 덩어리로 묶음 (태그 안쪽은 건드리지 않고 글자 부분만)
+    parsed_content = re.sub(r">([^<>]+)<", lambda _m: ">" + re.sub(r"\(?\d{1,2}/\d{1,2}(?:~\d{1,2}/\d{1,2})?\)?", lambda _d: "<span style='white-space:nowrap;'>" + _d.group(0) + "</span>", _m.group(1)) + "<", parsed_content)
     qna_html = ""
     if qna_text:
         clean_qna = qna_text.replace('💡', '').strip()
@@ -340,23 +342,34 @@ def generate_saju_table_data(gans, jjis, ds, gender, engine):
     y_shinsal_tds = "".join([f"<td style='color:#C62828; border:1px solid #444 !important;'><span style='color:inherit !important;'>{engine.get_12_shinsal(yb, jjis[i])}</span></td>" for i in range(4)])
     d_shinsal_tds = "".join([f"<td style='color:#1565C0; border:1px solid #444 !important;'><span style='color:inherit !important;'>{engine.get_12_shinsal(db, jjis[i])}</span></td>" for i in range(4)])
     def _shinsal_cell(names):
-        # 일반신살: 귀인 1줄(2개까지) · 복신 1줄(2개까지) · 흉신 2줄(한 줄에 2개씩, 4개까지) = 최대 4줄
+        # 일반신살: 같은 끝말(귀인·살)은 "문창/천주귀인"처럼 한 줄로 묶고, 귀인 → 복신 → 흉신 순서로 최대 4줄
         names = list(names or [])
         if not names: return "-"
         _BOK = ("암록", "건록", "금여록", "일덕", "금신", "진신")
         gui, bok, hyung = [], [], []
         for n in names:
             _t = re.sub(r"<[^>]+>", "", str(n)).strip()
-            if "C62828" in str(n): hyung.append(n)
-            elif _t in _BOK: bok.append(n)
-            else: gui.append(n)
-        if len(gui) + len(bok) + len(hyung) <= 4:
-            rows = gui + bok + hyung
-        else:
-            def _pair(v): return [", ".join(v[i:i + 2]) for i in range(0, len(v), 2)]
-            rows = (_pair(gui) + _pair(bok) + _pair(hyung))[:4]
-        return "<br>".join(rows)
-    gen_shinsal = "".join([f"<td style='vertical-align:top; padding:2px; border:1px solid #444 !important;'><span style='color:inherit !important;'>{_shinsal_cell(engine.get_general_shinsal_filtered(i, gans, jjis, gender))}</span></td>" for i in range(4)])
+            if not _t: continue
+            if "C62828" in str(n): hyung.append(_t)
+            elif _t in _BOK: bok.append(_t)
+            else: gui.append(_t)
+        def _merge(items):
+            rows, pend = [], {}
+            for t in items:
+                suf = "귀인" if t.endswith("귀인") else ("살" if t.endswith("살") else "")
+                if suf and suf in pend:
+                    k = pend.pop(suf)
+                    rows[k] = rows[k][:-len(suf)] + "/" + t
+                else:
+                    rows.append(t)
+                    if suf: pend[suf] = len(rows) - 1
+            return rows
+        def _bok_rows(items):
+            return [", ".join(items[i:i + 2]) for i in range(0, len(items), 2)]
+        rows = [f"<span style='color:#0D47A1;'>{r}</span>" for r in _merge(gui) + _bok_rows(bok)]
+        rows += [f"<span style='color:#C62828;'>{r}</span>" for r in _merge(hyung)]
+        return "<br>".join(rows[:4]) if rows else "-"
+    gen_shinsal = "".join([f"<td style='vertical-align:top; padding:2px 1px; border:1px solid #444 !important; font-size:min(12px, 2.7vw); line-height:1.35;'><span style='color:inherit !important;'>{_shinsal_cell(engine.get_general_shinsal_filtered(i, gans, jjis, gender))}</span></td>" for i in range(4)])
  
     table_html = f"""
     <table class='result-table' style='width:100%; border-collapse:collapse; text-align:center;'>
@@ -415,7 +428,7 @@ def get_master_bar(calc_d, m, f, e, mtl, w, guiin, n_gong, i_gong, samjae_color,
  
 def get_un_layout(title, content):
     return f"""
-    <div style='margin-top:5px; margin-bottom:10px; font-size:min(20px, 4.2vw); font-weight:800; color:#1A237E;'>{title}</div>
+    <div style='margin-top:5px; margin-bottom:10px; font-size:min(18px, 3.8vw); font-weight:800; color:#1A237E;'>{title}</div>
     <div class='un-flex dw' style='display:flex; flex-direction:row-reverse; width:100%; border:2px solid #3E2723; background:white; margin-bottom:5px;'>
         {content}
     </div>
@@ -480,7 +493,7 @@ def generate_daewun_layout(daewun_list, direction_str, calc_d, get_oh_class_func
 def get_sewun_layout(title, content):
     return f"""
     <div style='page-break-inside: avoid; break-inside: avoid;'>
-    <div style='margin-top:5px; margin-bottom:10px; font-size:min(20px, 4.2vw); font-weight:800; color:#1A237E; break-after: avoid; page-break-after: avoid;'>{title}</div>
+    <div style='margin-top:5px; margin-bottom:10px; font-size:min(18px, 3.8vw); font-weight:800; color:#1A237E; break-after: avoid; page-break-after: avoid;'>{title}</div>
     <div class='un-flex sw' style='display:flex; flex-direction:row-reverse; width:100%; border:2px solid #3E2723; background:white; margin-bottom:5px;'>
         {content}
     </div>
@@ -513,7 +526,7 @@ def get_sewun_cell(title_str, tage, ss_gan, gan, gan_cls, ji, ji_cls, ss_ji, uns
 def get_wolun_layout(title, content):
     return f"""
     <div style='page-break-inside: avoid; break-inside: avoid;'>
-    <div style='margin-top:5px; margin-bottom:10px; font-size:min(20px, 4.2vw); font-weight:800; color:#1A237E; break-after: avoid; page-break-after: avoid;'>{title}</div>
+    <div style='margin-top:5px; margin-bottom:10px; font-size:min(18px, 3.8vw); font-weight:800; color:#1A237E; break-after: avoid; page-break-after: avoid;'>{title}</div>
     <div class='un-flex' style='display:flex; flex-direction:row-reverse; width:100%; border:2px solid #3E2723; background:white; margin-bottom:5px;'>
         {content}
     </div>
@@ -563,7 +576,7 @@ def generate_weekly_calendar_html(weekly_days_data, today_day, yb=None, db=None,
         """
     return f"""
     <div style='page-break-inside: avoid; break-inside: avoid;'>
-    <div style='margin-top:5px; margin-bottom:10px; font-size:min(20px, 4.2vw); font-weight:800; color:#1A237E; break-after: avoid; page-break-after: avoid;'>[ 이번 주 일운 흐름 ]</div>
+    <div style='margin-top:5px; margin-bottom:10px; font-size:min(18px, 3.8vw); font-weight:800; color:#1A237E; break-after: avoid; page-break-after: avoid;'>[ 이번 주 일운 흐름 ]</div>
     <div style='display:flex; flex-direction:row; width:100%; border:2px solid #3E2723; background:white; margin-bottom:5px;'>
         {cells}
     </div>
@@ -830,7 +843,7 @@ def get_external_raw_text_box(other_text):
     if not paragraphs:
         paragraphs = [raw]
     para_html = "".join([
-        f"<p class='ai-body-p' style='font-size: 16px !important; font-weight: 500 !important; line-height: 1.85 !important; color: #1A1A1A !important; text-align: justify !important; text-indent: 1.0em !important; margin-bottom: 12px !important; margin-top: 0 !important; font-family: \"Noto Serif KR\", serif !important;'>{p.replace(chr(10), ' ')}</p>"
+        f"<p class='ai-body-p' style='font-size: 15px !important; font-weight: 500 !important; line-height: 1.85 !important; color: #1A1A1A !important; text-align: justify !important; text-indent: 1.0em !important; margin-bottom: 12px !important; margin-top: 0 !important; font-family: \"Noto Serif KR\", serif !important;'>{p.replace(chr(10), ' ')}</p>"
         for p in paragraphs
     ])
     return f"""
