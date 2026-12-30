@@ -2507,8 +2507,7 @@ def get_general_shinsal_filtered(idx, gans, jjis, gender="남성"):
     # 책 13번 구추방해: 일주 10개 (시주에 있으면 말년·자식에게 비슷하게 작용)
     if idx == 1 and gj in ["乙卯", "乙酉", "戊午", "戊子", "己卯", "己酉", "辛卯", "辛酉", "壬午", "壬子"]: evil.append("구추방해")
     # 책 38번 신병: 일주 3개, 일·시에 같이 있으면 흉이 배로 커짐
-    if idx in (0, 1) and gj in ["乙巳", "乙未", "己巳"]: evil.append("신병")
- 
+     
     # 🚨 흉살 우선순위: 백호/괴강/양인은 무조건 표시, 현침살은 중요도 낮춰 맨 뒤로
     MUST_SHOW_EVIL = ["백호대살", "괴강살", "양인살"]
     EVIL_PRIORITY = [
