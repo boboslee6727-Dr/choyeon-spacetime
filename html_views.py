@@ -546,7 +546,7 @@ def generate_weekly_calendar_html(weekly_days_data, today_day, yb=None, db=None,
         bg_col = "#FFF9C4" if day.get("is_today") else "transparent"
         gan_cls = engine.get_oh_class(day['gan']) if engine and hasattr(engine, 'get_oh_class') else ""
         ji_cls = engine.get_oh_class(day['ji']) if engine and hasattr(engine, 'get_oh_class') else ""
-       d_val = str(day.get('d_shinsal', '-'))
+        d_val = str(day.get('d_shinsal', '-'))
         d_val = d_val[:-1] if len(d_val) > 2 and d_val.endswith("살") else d_val
         header_bg = header_color_map.get(day['weekday_kr'], '#424242')
         cells += f"""
