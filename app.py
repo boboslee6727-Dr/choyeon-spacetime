@@ -2990,6 +2990,13 @@ if st.session_state.get('app_running', False):
             clean_report_html = clean_report_html.replace("잠가 한결", "잠자리가 한결")
             clean_report_html = clean_report_html.replace("모임든", "모임이든")
             clean_report_html = clean_report_html.replace(" 배움공망'의", " '배움공망'의")
+            clean_report_html = clean_report_html.replace("잠는 최대한", "잠자리는 최대한")
+            def _josa_fix(m):
+                _c = ord(m.group(1)) - 0xAC00
+                _has = (_c % 28) != 0
+                _pair = {'은': '은는', '는': '은는', '과': '과와', '와': '과와', '을': '을를', '를': '을를'}[m.group(3)]
+                return m.group(1) + m.group(2) + (_pair[0] if _has else _pair[1])
+            clean_report_html = re.sub(r"([가-힣])(')(은|는|과|와|을|를)(?![가-힣])", _josa_fix, clean_report_html)
             clean_report_html = _DQ_PROT.sub(
                 lambda m: m.group(1) if m.group(1) else ('>' + m.group(2) + '<' if _TITLE_RE.match(m.group(2)) else '>' + _DQ_RE.sub(_dq_sub, m.group(2)) + '<'),
                 clean_report_html)
