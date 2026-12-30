@@ -2971,7 +2971,7 @@ if st.session_state.get('app_running', False):
                 r"(?P<keep>'[^'\n<>]{1,80}'|\d{4}년 \d{1,2}월 \d{1,2}일)"
                 r"|(?P<date>(?<![\d])" + _DAY + r"(?:, \d{1,2}일(?: ?" + _WD + r")?)*)"
                 r"|(?P<ym>(?<![\d])20\d\d년(?: \d{1,2}월)?(?![가-힣]*생)(?!\d)(?! ·))"
-                r"|(?P<mo>(?<![\d])\d{1,2}월(?!\d))")
+                r"|(?P<mo>(?<![\d])(?:\d{1,2}~)?\d{1,2}월(?!\d))")
             def _dq_sub(m):
                 if m.group('keep'):
                     return m.group(0)
