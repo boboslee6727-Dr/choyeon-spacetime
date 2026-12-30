@@ -2572,7 +2572,9 @@ if st.session_state.get('app_running', False):
             formatted_ai = sub_marker(current_ai, 'SEWUN_TABLE_HERE', '')
             formatted_ai = sub_marker(formatted_ai, 'WOLUN_TABLE_HERE', '')
             formatted_ai = sub_marker(formatted_ai, 'DAEWUN_TABLE_HERE', '')
-            formatted_ai = sub_marker(formatted_ai, 'WEEKLY_CALENDAR_HERE', '')
+            _wk_days_14 = engine.get_weekly_calendar_data(selected_target_date, ds_hanja, yb, db) if hasattr(engine, 'get_weekly_calendar_data') else []
+            _wk_table_14 = html_views.generate_weekly_calendar_html(_wk_days_14, selected_target_date.day, yb, db, engine) if _wk_days_14 and hasattr(html_views, 'generate_weekly_calendar_html') else ""
+            formatted_ai = sub_marker(formatted_ai, 'WEEKLY_CALENDAR_HERE', _wk_table_14)
 
             _top_14 = f"""
             {main_title_html}
