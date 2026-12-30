@@ -549,8 +549,8 @@ def get_wolun_cell(tm, ss_gan, gan, gan_cls, ji, ji_cls, ss_ji, unsung, y_shinsa
         <div class='{gan_cls}' style='font-size:14px; font-weight:900;'>{gan}</div>
         <div class='{ji_cls}' style='font-size:14px; font-weight:900;'>{ji}</div>
         <div class='un-sub-text' style='padding:2px; font-size:10px;'>{ss_ji}</div>
-        <div class='un-sub-text' style='font-size:9px; border-top:1px solid #ccc;'>{u_val}</div>
-        <div class='un-sub-text' style='font-size:9px; color:#1565C0; border-top:1px solid #ccc;'>{d_val}</div>
+        <div class='un-sub-text' style='font-size:10px; border-top:1px solid #ccc;'>{u_val}</div>
+        <div class='un-sub-text' style='font-size:10px; color:#1565C0; border-top:1px solid #ccc;'>{d_val}</div>
     </div>
     """
  
