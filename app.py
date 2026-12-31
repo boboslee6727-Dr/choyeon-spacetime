@@ -3150,6 +3150,14 @@ if st.session_state.get('app_running', False):
                 _t = _t.replace("천간 세 글자", "세 글자").replace("겉으로 는 ", "겉으로는 ")
                 _parts[_i] = _t
             clean_report_html = "".join(_parts)
+            def _josa_pick(_w, _j):
+                _f = (ord(_w) - 0xAC00) % 28
+                if _j in ('으로', '로'):
+                    return '으로' if (_f != 0 and _f != 8) else '로'
+                _p = {'은': '은는', '는': '은는', '과': '과와', '와': '과와', '을': '을를', '를': '을를', '이': '이가', '가': '이가'}[_j]
+                return _p[0] if _f != 0 else _p[1]
+            clean_report_html = re.sub(r"([가-힣])(['’])((?:</span>)?)(은|는|과|와|을|를|이|가|으로|로)(?![가-힣])", lambda m: m.group(1) + m.group(2) + m.group(3) + _josa_pick(m.group(1), m.group(4)), clean_report_html)
+            clean_report_html = re.sub(r"([가-힣])으로", lambda m: m.group(1) + ('로' if (ord(m.group(1)) - 0xAC00) % 28 == 8 else '으로'), clean_report_html)
             clean_report_html = re.sub(r"(?<![가-힣])자형(?![가-힣]*(?:활동|[을를은는이가도]?\s*(?:있|없)))(?![^<>]*</t[dh]>)", "같은 글자가 겹친 흐름", clean_report_html)
             _NUM_PROT = re.compile(r'(<(?:table|svg|style|script)\b.*?</(?:table|svg|style|script)>)|>([^<]+)<', re.S)
             clean_report_html = _NUM_PROT.sub(lambda m: m.group(0) if m.group(1) else ">" + re.sub(r"\(?\d{1,2}/\d{1,2}(?:~\d{1,2}/\d{1,2})?\)?|\d[\d,]*(?:\.\d+)?(?:퍼센트|%|세|년|월|일|원|번째|번|가지|개|시|분)", lambda d: "<span style='white-space:nowrap; font-family:inherit !important;'>" + d.group(0) + "</span>", m.group(2)) + "<", clean_report_html)
