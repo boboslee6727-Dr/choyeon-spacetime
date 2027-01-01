@@ -470,7 +470,6 @@ def get_un_cell(title_str, ss_gan, gan, gan_cls, ji, ji_cls, ss_ji, unsung, y_sh
         <div class='{ji_cls}' style='font-size:16px; font-weight:900;'>{ji}</div>
         <div class='un-sub-text' style='padding:2px; font-size:12px;'>{ss_ji}</div>
         <div class='un-sub-text' style='font-size:11px; color:#C62828; border-top:1px solid #ccc;'>{u_val}</div>
-        <div class='un-sub-text' style='font-size:11px; color:#C62828; border-top:1px solid #ccc;'>{_sh2(y_val)}</div>
         <div class='un-sub-text' style='font-size:11px; color:#1565C0; border-top:1px solid #ccc;'>{_sh2(d_val)}</div>
     </div>
     """
@@ -520,7 +519,6 @@ def get_sewun_cell(title_str, tage, ss_gan, gan, gan_cls, ji, ji_cls, ss_ji, uns
         <div class='{ji_cls}' style='font-size:16px; font-weight:900;'>{ji}</div>
         <div class='un-sub-text' style='padding:2px; font-size:12px;'>{ss_ji}</div>
         <div class='un-sub-text' style='font-size:11px; color:#C62828; border-top:1px solid #ccc;'>{u_val}</div>
-        <div class='un-sub-text' style='font-size:11px; color:#C62828; border-top:1px solid #ccc;'>{_sh2(y_val)}</div>
         <div class='un-sub-text' style='font-size:11px; color:#1565C0; border-top:1px solid #ccc;'>{_sh2(d_val)}</div>
     </div>
     """
